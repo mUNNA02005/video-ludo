@@ -3,21 +3,57 @@
 const assert = require('assert');
 const http = require('http');
 const WebSocket = require('ws');
-const { server, legalMoves, applyMove, absPos, SAFE } = require('./server');
+const fs = require('fs');
+const path = require('path');
+const { server, legalMoves, applyMove, absPos, SAFE, TRACK, OFFSETS } = require('./server');
 
 /* --- logic tests --- */
 assert.deepStrictEqual(legalMoves([-1, -1, 10, 57], 6), [0, 1, 2], 'six leaves base');
 assert.deepStrictEqual(legalMoves([-1, -1, 10, 57], 3), [2], 'no six, base stays');
 assert.deepStrictEqual(legalMoves([56, 54], 3), [1], 'exact finish only');
 {
+  /* Direction (owner fix): tokens advance via the LEFT side first.
+     Red start [0,6] -> right along left arm -> up left column of top
+     arm -> across the top -> down right -> across bottom -> up left. */
+  assert.deepStrictEqual(OFFSETS, [0, 39, 26, 13], 'start offsets red/green/yellow/blue');
+  assert.deepStrictEqual(TRACK[absPos(0, 0)], [0, 6], 'red leaves base on left arm');
+  assert.deepStrictEqual(
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(p => TRACK[absPos(0, p)]),
+    [[0,6],[1,6],[2,6],[3,6],[4,6],[5,6],[6,5],[6,4],[6,3],[6,2],[6,1],[6,0],[7,0]],
+    'red heads right along left arm, then up the left side of the top arm');
+  assert.deepStrictEqual(TRACK[absPos(1, 0)], [6, 14], 'green start bottom arm');
+  assert.deepStrictEqual(TRACK[absPos(2, 0)], [14, 8], 'yellow start right arm');
+  assert.deepStrictEqual(TRACK[absPos(3, 0)], [8, 0], 'blue start top arm');
+  // progress 51 = square just before each home column entry
+  assert.deepStrictEqual(TRACK[absPos(0, 51)], [0, 7], 'red home entry from left edge');
+  assert.deepStrictEqual(TRACK[absPos(1, 51)], [7, 14], 'green home entry from bottom');
+  assert.deepStrictEqual(TRACK[absPos(2, 51)], [14, 7], 'yellow home entry from right');
+  assert.deepStrictEqual(TRACK[absPos(3, 51)], [7, 0], 'blue home entry from top');
+  assert.strictEqual(new Set(TRACK.map(c => c.join(','))).size, 52, '52 unique track squares');
+  // client PATH/HOME_COL must match server geometry
+  const appJs = fs.readFileSync(path.join(__dirname, 'public', 'app.js'), 'utf8');
+  assert.ok(appJs.includes('[0,6],[1,6],[2,6],[3,6],[4,6],[5,6]'), 'client path starts on left arm');
+  assert.ok(appJs.includes('const OFFSETS = [0, 39, 26, 13]'), 'client offsets match server');
+  assert.ok(appJs.includes('[[1,7],[2,7],[3,7],[4,7],[5,7]]'), 'red home column is left middle row');
+  // invite link only: no code entry UI, no code in share text
+  assert.ok(!appJs.includes('joinCodeInput'), 'no code-entry field in client');
+  assert.ok(!appJs.includes('Room code'), 'share text has no code');
+  assert.ok(appJs.includes('maybeAutoJoin'), 'invite link auto-joins');
+  // permission remembered
+  assert.ok(appJs.includes("localStorage.setItem('vl_perm', 'granted')"), 'permission choice saved');
+  assert.ok(appJs.includes("localStorage.getItem('vl_perm')"), 'returning visit skips gate');
+  // video/name in home corners
+  assert.ok(appJs.includes('corner-tl') && appJs.includes('buildCorners'), 'corner video tiles');
+}
+{
   // capture: red token lands on green token on a non-safe square
   const room = { seats: [
     { color: 0, tokens: [10, -1, -1, -1] },
-    { color: 1, tokens: [0, -1, -1, -1] }   // green start abs = 13; red 10+3=13
+    { color: 1, tokens: [0, -1, -1, -1] }   // green start abs = 39
   ]};
-  assert.strictEqual(absPos(1, 0), 13);
-  assert.ok(SAFE.has(13), 'start square is safe, so use another square');
-  room.seats[1].tokens[0] = 1;               // green abs = 14
+  assert.strictEqual(absPos(1, 0), 39);
+  assert.ok(SAFE.has(39), 'start square is safe, so use another square');
+  room.seats[1].tokens[0] = 27;              // green abs = (39+27)%52 = 14
   const ev = applyMove(room, 0, 0, 4);       // red 10+4=14 -> capture
   assert.strictEqual(ev.captured.length, 1, 'capture happened');
   assert.strictEqual(room.seats[1].tokens[0], -1, 'captured token back to base');
@@ -58,6 +94,10 @@ function client(name) {
   assert.strictEqual(page.status, 200);
   assert.ok(page.body.includes('Video Ludo'), 'page served');
   assert.ok(!/claude/i.test(page.body), 'no third-party branding in page');
+  assert.ok(!page.body.includes('joinCodeInput'), 'no room-code entry in page');
+  assert.ok(!page.body.includes('Room code'), 'no room code shown to players');
+  assert.ok(page.body.includes('id="corners"'), 'home-corner video layer present');
+  assert.ok(!page.body.includes('id="tiles"'), 'old top tiles removed');
 
   const a = await client('Alice');
   const b = await client('Bob');
@@ -117,6 +157,15 @@ function client(name) {
   e.send({ type: 'startInvite' });
   await e.waitFor(m => m.type === 'state' && m.room.status === 'playing', 'invite early start');
   d.ws.close(); e.ws.close();
+
+  // expired / bogus invite link -> clear Bengali error, no crash
+  const f = await client('Faruk');
+  await f.waitFor(m => m.type === 'hello', 'hello');
+  f.send({ type: 'joinInvite', code: 'ZZZZZZ' });
+  const err = await f.waitFor(m => m.type === 'error', 'bogus invite error');
+  assert.strictEqual(err.code, 'not_found');
+  assert.ok(/invite link/.test(err.text) && /Public Match/.test(err.text), 'Bengali recovery message');
+  f.ws.close();
 
   console.log('live server tests passed');
   a.ws.close(); b.ws.close(); c.ws.close();

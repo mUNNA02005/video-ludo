@@ -1,23 +1,28 @@
 # Video Ludo 🎲
 
 Play Ludo in the mobile browser with **live camera video + voice talk** with other
-players. Public match with strangers, invite friends with a room code, or play
+players. Public match with strangers, invite friends with a link, or play
 against the computer. Completely free to run on a free hosting tier.
 
 ## Features
 
-- 📷 Camera/mic permission screen on open (Allow → preview → lobby), with
-  Bengali help text if permission is blocked, plus a camera-free play option
+- 📷 Camera/mic permission asked **once** on first visit (Allow → preview →
+  lobby); the choice and your name are remembered, so returning visits go
+  straight to the lobby with camera on — no repeated popup. Camera-free
+  choice is remembered too, with Bengali help text if permission is blocked
 - 🌍 Public Match queue (2 or 4 players) with "start now with bots" option
-- 👥 Invite room with 6-character code; share/copy sends the real game link
-  with the code prefilled (`?join=CODE`)
+- 👥 Invite by link only — opening the invite link auto-joins the match
+  room, no code to type or share. Expired/full rooms show a Bengali
+  message with Public Match / Computer options
 - 🎲 Full Ludo rules: roll 6 to leave base, capture, safe squares (★),
   extra turn on 6 / capture / finishing a token, exact roll to finish
 - Classic (4 tokens) and Quick (2 tokens) modes, 2/4 players
 - 🤖 Computer bots (easy / medium / hard)
 - ⏱️ 20-second turn timer with auto-move, dice/token animation, sound,
   emoji reactions, in-match chat
-- 📹 WebRTC peer-to-peer video + voice tiles, camera/mic on-off,
+- 📹 WebRTC peer-to-peer video + voice shown **inside each player's own
+  home corner** on the board (name + live video/avatar, turn glow),
+  camera/mic on-off,
   block and report per player
 - 🪙 Coin profile saved in the browser (localStorage): starting coins,
   entry fee / prize (coins only, not real money), daily free coins,
@@ -55,7 +60,7 @@ it and play, no account needed for players.
    - **Instance Type / Plan:** **Free**
 6. Click **Create Web Service** and wait a few minutes for the first deploy.
 7. Open your link on your mobile Chrome, tap **Allow** for camera/mic, and play.
-   Share the link + invite code with friends.
+   Share the invite link with friends — it joins them directly, no code.
 
 A `render.yaml` is included, so Render can also pick up these settings
 automatically ("Blueprint" deploy).

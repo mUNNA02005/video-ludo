@@ -14,8 +14,33 @@ const PUBLIC = path.join(__dirname, 'public');
    Token progress: -1 = base, 0 = start square, 1..50 = main track,
    51 = square before home entry, 52..56 = home column, 57 = finished. */
 const FINISH = 57;
-const OFFSETS = [0, 13, 26, 39];               // start square per colour
-const SAFE = new Set([0, 8, 13, 21, 26, 34, 39, 47]); // absolute safe squares
+/* Track direction (fixed 2026-12-27 at owner's request): tokens advance
+   via the LEFT side first. Red (top-left base) leaves base onto the left
+   arm at [0,6], moves right along the top row of the left arm, then up
+   the left column of the top arm [6,5]->[6,0], across the top to the
+   right side, down, across the bottom, and back up the left side.
+   Absolute track coordinates [x,y] (x=column, y=row, 0..14), index =
+   absolute square. Client public/app.js PATH must match this exactly. */
+const TRACK = [
+  [0,6],[1,6],[2,6],[3,6],[4,6],[5,6],          // 0-5   left arm, top row ->
+  [6,5],[6,4],[6,3],[6,2],[6,1],[6,0],          // 6-11  top arm, left column ^
+  [7,0],[8,0],                                  // 12-13 across the top ->
+  [8,1],[8,2],[8,3],[8,4],[8,5],                // 14-18 top arm, right column v
+  [9,6],[10,6],[11,6],[12,6],[13,6],[14,6],     // 19-24 right arm, top row ->
+  [14,7],[14,8],                                // 25-26 down the right edge
+  [13,8],[12,8],[11,8],[10,8],[9,8],            // 27-31 right arm, bottom row <-
+  [8,9],[8,10],[8,11],[8,12],[8,13],[8,14],     // 32-37 bottom arm, right column v
+  [7,14],[6,14],                                // 38-39 across the bottom <-
+  [6,13],[6,12],[6,11],[6,10],[6,9],            // 40-44 bottom arm, left column ^
+  [5,8],[4,8],[3,8],[2,8],[1,8],[0,8],          // 45-50 left arm, bottom row <-
+  [0,7]                                         // 51    left edge, before red home
+];
+/* Start square per colour: red [0,6]=0, green [6,14]=39,
+   yellow [14,8]=26, blue [8,0]=13. Square at progress 51 is just
+   before each colour's home column (red [0,7]->[1,7], green
+   [7,14]->[7,13], yellow [14,7]->[13,7], blue [7,0]->[7,1]). */
+const OFFSETS = [0, 39, 26, 13];
+const SAFE = new Set([0, 8, 13, 21, 26, 34, 39, 47]); // starts + star squares
 const COLORS = ['red', 'green', 'yellow', 'blue'];
 
 function absPos(colorIdx, progress) {
@@ -363,10 +388,12 @@ wss.on('connection', ws => {
       case 'joinInvite': {
         const code = String(msg.code || '').toUpperCase().trim();
         const r = rooms.get(invites.get(code));
-        if (!r || r.status !== 'waiting') { send(client, { type: 'error', code: 'not_found', text: 'Room code pawa jay ni / Room not found' }); break; }
+        if (!r) { send(client, { type: 'error', code: 'not_found', text: 'এই invite link-এর match আর নেই (সময় শেষ বা host চলে গেছে)। Public Match বা Computer-এর সঙ্গে খেলো।' }); break; }
+        if (r.seats.some(s => s.client === client)) { broadcastState(r); break; } // already in: link re-opened
+        if (r.status !== 'waiting') { send(client, { type: 'error', code: 'started', text: 'এই match ইতিমধ্যে শুরু হয়ে গেছে। Public Match বা Computer-এর সঙ্গে খেলো।' }); break; }
         leaveRoom(client, true);
         queue = queue.filter(q => q.client !== client);
-        if (!seatClient(r, client)) { send(client, { type: 'error', code: 'full', text: 'Room full' }); break; }
+        if (!seatClient(r, client)) { send(client, { type: 'error', code: 'full', text: 'এই room ভরে গেছে। Public Match বা Computer-এর সঙ্গে খেলো।' }); break; }
         broadcastState(r);
         if (r.seats.every(s => s.client)) { invites.delete(code); startRoom(r); }
         break;
@@ -422,4 +449,4 @@ wss.on('connection', ws => {
 if (require.main === module) {
   server.listen(PORT, () => console.log('Video Ludo listening on port ' + PORT));
 }
-module.exports = { server, absPos, legalMoves, applyMove, botChoose, SAFE, FINISH };
+module.exports = { server, absPos, legalMoves, applyMove, botChoose, SAFE, FINISH, TRACK, OFFSETS };
