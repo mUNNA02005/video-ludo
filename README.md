@@ -1,0 +1,94 @@
+# Video Ludo 🎲
+
+Play Ludo in the mobile browser with **live camera video + voice talk** with other
+players. Public match with strangers, invite friends with a room code, or play
+against the computer. Completely free to run on a free hosting tier.
+
+## Features
+
+- 📷 Camera/mic permission screen on open (Allow → preview → lobby), with
+  Bengali help text if permission is blocked, plus a camera-free play option
+- 🌍 Public Match queue (2 or 4 players) with "start now with bots" option
+- 👥 Invite room with 6-character code; share/copy sends the real game link
+  with the code prefilled (`?join=CODE`)
+- 🎲 Full Ludo rules: roll 6 to leave base, capture, safe squares (★),
+  extra turn on 6 / capture / finishing a token, exact roll to finish
+- Classic (4 tokens) and Quick (2 tokens) modes, 2/4 players
+- 🤖 Computer bots (easy / medium / hard)
+- ⏱️ 20-second turn timer with auto-move, dice/token animation, sound,
+  emoji reactions, in-match chat
+- 📹 WebRTC peer-to-peer video + voice tiles, camera/mic on-off,
+  block and report per player
+- 🪙 Coin profile saved in the browser (localStorage): starting coins,
+  entry fee / prize (coins only, not real money), daily free coins,
+  board theme + dice skin shop, session leaderboard
+
+## Run locally
+
+```bash
+npm install
+npm start          # http://localhost:3000
+npm test           # automated logic + WebSocket checks
+```
+
+Camera works on `localhost` and on HTTPS sites. On a phone, open the deployed
+HTTPS link in **Chrome** (camera may not work inside Messenger/WhatsApp's
+built-in browser).
+
+## Deploy FREE on Render (step by step)
+
+You get a free link like `https://video-ludo.onrender.com` — anyone can open
+it and play, no account needed for players.
+
+1. Put this project folder on GitHub (create a free GitHub account, make a new
+   repository, upload all these files), **or** zip the folder for upload where
+   supported. GitHub is the easiest way for Render.
+2. Go to **render.com** and sign up free (you can sign in with GitHub).
+3. Click **New +** → **Web Service**.
+4. Connect your GitHub repository with this project.
+5. Settings:
+   - **Name:** `video-ludo` (this becomes your link: `video-ludo.onrender.com`;
+     if the name is taken, pick another, e.g. `video-ludo-bd`)
+   - **Runtime:** Node
+   - **Build Command:** `npm install`
+   - **Start Command:** `npm start`
+   - **Instance Type / Plan:** **Free**
+6. Click **Create Web Service** and wait a few minutes for the first deploy.
+7. Open your link on your mobile Chrome, tap **Allow** for camera/mic, and play.
+   Share the link + invite code with friends.
+
+A `render.yaml` is included, so Render can also pick up these settings
+automatically ("Blueprint" deploy).
+
+## Honest free-tier limits (read this)
+
+- **Sleep:** the free service sleeps after about **15 minutes** with no
+  visitors. The next player who opens the link waits about **1 minute** while
+  it wakes up, then everything works. This is normal for free hosting.
+- **Memory resets:** rooms, queue, reports and the session leaderboard live in
+  server memory. When the service sleeps/restarts, they reset. Coin profiles
+  are saved in each player's own browser, so coins survive.
+- **Video on strict networks:** video/voice uses free public STUN servers
+  only (no paid TURN relay). On most home Wi-Fi and mobile data it connects
+  directly. On some strict networks (some office Wi-Fi / carrier setups) the
+  video may not connect — the game, chat and voice-less play still work, and
+  players can retry on another network. Adding a TURN server later fixes this
+  but usually costs money.
+- **No accounts:** players just type a name. Coins are per-browser and can be
+  reset by clearing browser data. There is no real-money anything.
+- **Moderation is basic:** block works instantly on your own screen; reports
+  are stored in server memory/log only (they reset on restart). For a big
+  public launch you would add accounts, a database and real moderation.
+
+## Tech
+
+Single Node.js service (`server.js`): serves the frontend from `public/` and
+runs the authoritative game + WebRTC signaling over WebSockets (`ws`).
+No build step, no database, one dependency.
+
+## Files
+
+- `server.js` — game rules, rooms, queue, bots, signaling, reports
+- `public/index.html`, `public/style.css`, `public/app.js` — mobile-first UI
+- `render.yaml` — Render free deploy config
+- `test.js` — automated checks (`npm test`)
