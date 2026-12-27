@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Video Ludo — ভিডিও লুডু</title>
+<meta name="description" content="Play Ludo with live video and voice in your mobile browser. বন্ধুদের সঙ্গে মুখ দেখে লুডু খেলো।">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23e63946'/><circle cx='30' cy='30' r='11' fill='white'/><circle cx='70' cy='30' r='11' fill='white'/><circle cx='50' cy='50' r='11' fill='white'/><circle cx='30' cy='70' r='11' fill='white'/><circle cx='70' cy='70' r='11' fill='white'/></svg>">
+</head>
+<body>
+
+<!-- Permission gate -->
+<div id="gate" class="overlay">
+  <div class="card">
+    <div class="logo">🎲</div>
+    <h1>Video Ludo</h1>
+    <p class="sub">মুখ দেখে, কথা বলে লুডু খেলো</p>
+    <div id="gateAsk">
+      <p>খেলা শুরুর আগে <b>camera ও microphone</b>-এর অনুমতি দাও।<br>
+      Allow করলে অন্য player-রা তোমাকে দেখতে ও শুনতে পাবে।</p>
+      <button id="allowBtn" class="btn primary big">📷 Allow করো</button>
+      <button id="noCamBtn" class="btn ghost">ক্যামেরা ছাড়া খেলো</button>
+    </div>
+    <div id="gatePreview" class="hidden">
+      <video id="previewVideo" autoplay playsinline muted></video>
+      <p>✅ ক্যামেরা চালু হয়েছে!</p>
+      <button id="enterBtn" class="btn primary big">ম্যাচ খেলতে যাও ▶</button>
+    </div>
+    <div id="gateDenied" class="hidden">
+      <p class="warn">⚠️ Camera/mic-এর অনুমতি পাওয়া যায়নি।</p>
+      <div class="help">
+        <p><b>ঠিক করার উপায়:</b></p>
+        <ol>
+          <li>Link-টা <b>Chrome</b> browser-এ খোলো (Messenger/WhatsApp-এর ভেতরে খুললে camera নাও চলতে পারে)</li>
+          <li>Address bar-এর পাশের 🔒 আইকনে tap করো → <b>Permissions → Camera ও Microphone → Allow</b></li>
+          <li>তারপর page reload করে আবার চেষ্টা করো</li>
+        </ol>
+      </div>
+      <button id="retryBtn" class="btn primary big">আবার অনুমতি চাও</button>
+      <button id="noCamBtn2" class="btn ghost">ক্যামেরা ছাড়া খেলো</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lobby -->
+<div id="lobby" class="screen hidden">
+  <header class="topbar">
+    <div class="brand">🎲 Video Ludo</div>
+    <div class="wallet"><span id="coinBal">🪙 0</span><span id="gemBal">💎 0</span></div>
+  </header>
+
+  <div class="profile card2">
+    <input id="nameInput" maxlength="24" placeholder="তোমার নাম লেখো">
+    <div id="statsLine" class="muted"></div>
+    <button id="dailyBtn" class="btn small gold">🎡 Daily free coins</button>
+  </div>
+
+  <div class="card2">
+    <div class="row label">Mode</div>
+    <div class="seg" id="modeSeg">
+      <button data-v="classic" class="on">Classic (৪ গুটি)</button>
+      <button data-v="quick">Quick (২ গুটি)</button>
+    </div>
+    <div class="row label">Players</div>
+    <div class="seg" id="playersSeg">
+      <button data-v="4" class="on">4 Player</button>
+      <button data-v="2">2 Player</button>
+    </div>
+    <div class="row label">Entry fee (coins)</div>
+    <div class="seg" id="entrySeg">
+      <button data-v="0" class="on">Free</button>
+      <button data-v="50">🪙50</button>
+      <button data-v="200">🪙200</button>
+      <button data-v="1000">🪙1000</button>
+    </div>
+    <div class="row label">Computer শক্তি</div>
+    <div class="seg" id="diffSeg">
+      <button data-v="easy">সহজ</button>
+      <button data-v="medium" class="on">মাঝারি</button>
+      <button data-v="hard">কঠিন</button>
+    </div>
+  </div>
+
+  <button id="publicBtn" class="btn primary big">🌍 Public Match খেলো</button>
+  <div id="queueBox" class="card2 hidden">
+    <p id="queueText">Player খোঁজা হচ্ছে…</p>
+    <button id="startBotsBtn" class="btn gold">🤖 Bot দিয়ে এখনই শুরু</button>
+    <button id="cancelQueueBtn" class="btn ghost">Cancel</button>
+  </div>
+  <button id="botBtn" class="btn big">🤖 Computer-এর সঙ্গে খেলো</button>
+
+  <div class="card2">
+    <h3>👥 বন্ধুদের invite করো</h3>
+    <button id="createInviteBtn" class="btn gold big">Invite room বানাও</button>
+    <div id="inviteBox" class="hidden">
+      <div class="code" id="inviteCode"></div>
+      <div id="inviteSeats" class="muted"></div>
+      <button id="shareInviteBtn" class="btn primary">📤 Share invite</button>
+      <button id="copyInviteBtn" class="btn">📋 Copy invite link</button>
+      <button id="startInviteBtn" class="btn gold big">▶ Match শুরু করো</button>
+    </div>
+    <div class="joinrow">
+      <input id="joinCodeInput" maxlength="6" placeholder="Room code">
+      <button id="joinBtn" class="btn primary">Join</button>
+    </div>
+  </div>
+
+  <div class="card2">
+    <h3>🛒 দোকান (coins দিয়ে)</h3>
+    <div class="label">Board theme</div>
+    <div id="themeShop" class="shop"></div>
+    <div class="label">Dice skin</div>
+    <div id="diceShop" class="shop"></div>
+  </div>
+
+  <div class="card2">
+    <h3>🏆 সেরা খেলোয়াড় (এই session)</h3>
+    <ol id="leaderList" class="leader"></ol>
+    <p class="muted small">Coin শুধু game-এর ভেতরের, আসল টাকা নয়।</p>
+  </div>
+</div>
+
+<!-- Game -->
+<div id="game" class="screen hidden">
+  <header class="topbar">
+    <button id="leaveBtn" class="btn small ghost">⬅ Leave</button>
+    <div id="matchInfo" class="muted"></div>
+    <div class="wallet"><span id="coinBal2">🪙 0</span></div>
+  </header>
+  <div id="tiles"></div>
+  <div id="boardWrap"><div id="board"></div><div id="tokens"></div><div id="confetti"></div></div>
+  <div id="statusLine"></div>
+  <div class="controls">
+    <button id="camBtn" class="btn round">📷</button>
+    <button id="micBtn" class="btn round">🎤</button>
+    <div id="dice" class="dice">🎲</div>
+    <button id="rollBtn" class="btn primary big">Dice ফেলো</button>
+    <button id="chatBtn" class="btn round">💬</button>
+  </div>
+  <div class="emojis" id="emojiRow"></div>
+  <div id="chatBox" class="hidden">
+    <div id="chatLog"></div>
+    <div class="joinrow">
+      <input id="chatInput" maxlength="200" placeholder="Message লেখো…">
+      <button id="chatSend" class="btn primary">Send</button>
+    </div>
+  </div>
+  <div id="winBox" class="overlay hidden">
+    <div class="card">
+      <div class="logo">🏆</div>
+      <h2 id="winText"></h2>
+      <p id="winPrize"></p>
+      <button id="againBtn" class="btn primary big">আবার খেলো</button>
+      <button id="homeBtn" class="btn ghost">Lobby-তে যাও</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>
