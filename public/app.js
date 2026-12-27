@@ -217,8 +217,27 @@ $('publicBtn').onclick = () => { if (!checkEntry()) return; sendName(); send({ t
 $('cancelQueueBtn').onclick = () => { send({ type: 'cancelQueue' }); $('queueBox').classList.add('hidden'); };
 $('startBotsBtn').onclick = () => send({ type: 'startBots' });
 $('botBtn').onclick = () => { if (!checkEntry()) return; sendName(); send({ type: 'botMatch', ...matchOpts() }); };
-$('createInviteBtn').onclick = () => { if (!checkEntry()) return; sendName(); send({ type: 'createInvite', ...matchOpts() }); };
-$('startInviteBtn').onclick = () => send({ type: 'startInvite' });
+/* Play with Friends: one tap -> straight into a waiting match room,
+   invite-link popup appears there. No forms, no code. */
+let invitePopupShownFor = null;
+$('playFriendsBtn').onclick = () => {
+  if (!checkEntry()) return;
+  sendName();
+  invitePopupShownFor = null;
+  send({ type: 'createInvite', ...matchOpts() });
+  toast('👥 Match room তৈরি হচ্ছে…');
+};
+$('startMatchBtn').onclick = () => send({ type: 'startInvite' });
+$('startWithBotsBtn').onclick = () => send({ type: 'startInvite', withBots: true });
+$('cancelWaitBtn').onclick = () => { send({ type: 'leave' }); closeInviteModal(); closePeers(); room = null; showLobby(); };
+$('openInviteBtn').onclick = openInviteModal;
+$('closeInviteBtn').onclick = closeInviteModal;
+function openInviteModal() {
+  if (!inviteCode) return;
+  $('inviteLink').value = inviteText().url;
+  $('inviteModal').classList.remove('hidden');
+}
+function closeInviteModal() { $('inviteModal').classList.add('hidden'); }
 /* Invite = link only. Opening the link auto-joins the room; no code
    is ever typed or shown to players. */
 function inviteText() {
@@ -242,14 +261,22 @@ function maybeAutoJoin() {
   sendName();
   send({ type: 'joinInvite', code: pendingJoin });
 }
+$('joinFriendsBtn').onclick = () => { $('joinBanner').classList.add('hidden'); $('playFriendsBtn').click(); };
 $('joinPublicBtn').onclick = () => { $('joinBanner').classList.add('hidden'); $('publicBtn').click(); };
 $('joinBotBtn').onclick = () => { $('joinBanner').classList.add('hidden'); $('botBtn').click(); };
+$('whatsappBtn').onclick = () => {
+  window.open('https://wa.me/?text=' + encodeURIComponent(inviteText().text), '_blank');
+};
+$('messengerBtn').onclick = async () => {
+  await navigator.clipboard.writeText(inviteText().text);
+  toast('💙 Copy হয়েছে! Messenger-এ paste করে বন্ধুকে পাঠাও');
+};
 $('shareInviteBtn').onclick = async () => {
-  const { text } = inviteText();
-  if (navigator.share) { try { await navigator.share({ title: 'Video Ludo', text }); } catch {} }
+  const { text, url } = inviteText();
+  if (navigator.share) { try { await navigator.share({ title: 'Video Ludo', text, url }); } catch {} }
   else { await navigator.clipboard.writeText(text); toast('Invite copy হয়েছে!'); }
 };
-$('copyInviteBtn').onclick = async () => { await navigator.clipboard.writeText(inviteText().text); toast('Invite link copy হয়েছে!'); };
+$('copyInviteBtn').onclick = async () => { await navigator.clipboard.writeText(inviteText().url); toast('📋 Invite link copy হয়েছে!'); };
 $('dailyBtn').onclick = () => {
   const today = new Date().toDateString();
   if (profile.lastDaily === today) return;
@@ -374,7 +401,17 @@ function renderTiles() {
   for (let color = 0; color < 4; color++) {
     const t = cornerEls[color];
     const entry = byColor[color];
-    if (!entry || !entry.seat.name) { t.classList.add('hidden'); cornerPeer[color] = ''; continue; }
+    if (!entry) { t.classList.add('hidden'); cornerPeer[color] = ''; continue; }
+    if (!entry.seat.name) {
+      // waiting room: show the empty seat so host sees who is missing
+      if (room.status !== 'waiting') { t.classList.add('hidden'); cornerPeer[color] = ''; continue; }
+      t.classList.remove('hidden'); t.classList.remove('turn', 'me');
+      if (cornerPeer[color] !== 'empty') {
+        cornerPeer[color] = 'empty'; t.dataset.peer = '';
+        t.innerHTML = '<div class="avatar" style="background:#555">⏳</div><div class="tname">খালি আসন</div>';
+      }
+      continue;
+    }
     const { seat, si } = entry;
     t.classList.remove('hidden');
     t.classList.toggle('me', seat.id === myId);
@@ -438,7 +475,9 @@ async function handleSignal(from, data) {
   } catch {}
 }
 function ensureMesh() {
-  if (!room || room.status !== 'playing') return;
+  if (!room || (room.status !== 'playing' && room.status !== 'waiting')) return;
+  const present = new Set(room.seats.map(s => s.id));
+  peers.forEach((v, id) => { if (!present.has(id)) { try { v.pc.close(); } catch {} peers.delete(id); } });
   const mySeat = room.seats.findIndex(s => s.id === myId);
   room.seats.forEach((seat, si) => {
     if (seat.id === myId || seat.isBot) return;
@@ -452,7 +491,8 @@ const DICE_FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 function showGame() { $('lobby').classList.add('hidden'); $('game').classList.remove('hidden'); }
 function showLobby() {
   $('game').classList.add('hidden'); $('lobby').classList.remove('hidden');
-  $('queueBox').classList.add('hidden'); $('inviteBox').classList.add('hidden');
+  $('queueBox').classList.add('hidden');
+  $('waitingBox').classList.add('hidden'); closeInviteModal();
   $('winBox').classList.add('hidden');
   send({ type: 'leaderboard' }); renderWallet();
 }
@@ -463,7 +503,12 @@ function handle(msg) {
     case 'inviteCreated':
       inviteCode = msg.code;
       $('inviteLink').value = inviteText().url;
-      $('inviteBox').classList.remove('hidden');
+      break;
+    case 'roomClosed':
+      closeInviteModal(); closePeers(); room = null;
+      showLobby();
+      showJoinBanner('⚠️ ' + msg.text, true);
+      toast('⚠️ ' + msg.text);
       break;
     case 'error':
       toast('⚠️ ' + msg.text);
@@ -486,25 +531,66 @@ function handle(msg) {
   }
 }
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+/* Waiting room (Play with Friends): host waits here with the invite
+   link; friend opening the link lands in this same screen. */
+function renderWaiting(r, mySeat) {
+  if (r.code) inviteCode = r.code;
+  showGame();
+  $('waitingBox').classList.remove('hidden');
+  document.querySelector('.controls').classList.add('hidden');
+  $('emojiRow').classList.add('hidden');
+  $('matchInfo').textContent = '👥 Play with Friends • ' + (r.mode === 'quick' ? 'Quick' : 'Classic') + ' • ' + r.players + 'P' + (r.entry ? ' • Prize 🪙' + r.prize : ' • Free');
+  const humans = r.seats.filter(s => s.name && !s.isBot);
+  const isHost = r.hostId ? r.hostId === myId : mySeat === 0;
+  const friends = humans.filter(s => s.id !== myId);
+  $('waitingSeats').innerHTML = r.seats.map(s =>
+    '<div class="seat' + (s.name ? '' : ' empty') + '">' +
+    (s.name ? escapeHtml(s.name) + (s.id === myId ? ' (তুমি)' : '') + (s.id === r.hostId ? ' 👑' : '') : '⏳ খালি আসন') +
+    '</div>').join('');
+  if (isHost) {
+    if (!friends.length) {
+      $('waitingTitle').innerHTML = '<span class="waitPulse">⏳ Waiting for your friend…</span>';
+      $('waitingSub').textContent = 'বন্ধুর জন্য অপেক্ষা করছি… Invite link-টা WhatsApp/Messenger-এ পাঠাও, সে join করলেই এখানে দেখা যাবে।';
+    } else {
+      closeInviteModal(); // friend arrived: show the waiting room, Start is ready
+      $('waitingTitle').textContent = '🎉 ' + friends.map(s => s.name).join(', ') + ' join করেছে!';
+      $('waitingSub').textContent = r.seats.some(s => !s.name)
+        ? 'এখনই Start করতে পারো, অথবা আরো বন্ধুর জন্য অপেক্ষা করো (' + humans.length + '/' + r.players + ' জন এসেছে)। খালি আসনে bot বসবে।'
+        : 'সবাই এসে গেছে — Start Match চাপো!';
+    }
+    $('openInviteBtn').classList.remove('hidden');
+    $('startMatchBtn').classList.remove('hidden');
+    $('startMatchBtn').disabled = !friends.length;
+    $('startMatchBtn').textContent = friends.length ? '▶ Start Match' : '▶ Start Match (বন্ধু এলে চালু হবে)';
+    $('startWithBotsBtn').classList.remove('hidden');
+    // popup once, right after the room is created
+    if (inviteCode && invitePopupShownFor !== r.id) { invitePopupShownFor = r.id; openInviteModal(); }
+  } else {
+    $('waitingTitle').innerHTML = '<span class="waitPulse">⏳ Waiting for host to start…</span>';
+    $('waitingSub').textContent = '✅ তুমি match-এ join হয়ে গেছ! Host Start করলেই খেলা শুরু হবে।';
+    $('openInviteBtn').classList.add('hidden');
+    $('startMatchBtn').classList.add('hidden');
+    $('startWithBotsBtn').classList.add('hidden');
+    closeInviteModal();
+  }
+  $('statusLine').textContent = '';
+  if (pendingJoin) { // arrived via invite link: clean URL, hide banner
+    $('joinBanner').classList.add('hidden');
+    history.replaceState(null, '', location.pathname);
+  }
+  if (r.entry > profile.coins && !isHost) toast('⚠️ Entry fee ' + r.entry + ' coins — তোমার coins কম!');
+  renderTiles(); renderTokens(); ensureMesh();
+}
 function onState(r) {
   const prev = room; room = r;
   const mySeat = r.seats.findIndex(s => s.id === myId);
-  if (r.status === 'waiting') {
-    if (r.code) {
-      inviteCode = r.code;
-      $('inviteLink').value = inviteText().url;
-      $('inviteBox').classList.remove('hidden');
-      $('inviteSeats').textContent = 'Match-এ আছে: ' + r.seats.map(s => s.name || 'খালি আসন').join(' • ');
-      if (pendingJoin) { // auto-joined via link: clean the URL, hide banner
-        $('joinBanner').classList.add('hidden');
-        history.replaceState(null, '', location.pathname);
-        toast('✅ Match-এ join হয়ে গেছ! Host শুরু করলেই খেলা শুরু।');
-      }
-      if (r.entry > profile.coins && mySeat > 0) toast('⚠️ Entry fee ' + r.entry + ' coins — তোমার coins কম!');
-    }
-    return;
-  }
+  if (r.status === 'waiting') { renderWaiting(r, mySeat); return; }
   if (pendingJoin) { $('joinBanner').classList.add('hidden'); history.replaceState(null, '', location.pathname); }
+  closeInviteModal();
+  $('waitingBox').classList.add('hidden');
+  document.querySelector('.controls').classList.remove('hidden');
+  $('emojiRow').classList.remove('hidden');
   showGame();
   $('matchInfo').textContent = (r.mode === 'quick' ? 'Quick' : 'Classic') + ' • ' + r.players + 'P' + (r.entry ? ' • Prize 🪙' + r.prize : ' • Free');
   if (countedRoom !== r.id) { countedRoom = r.id; profile.games++; profile.xp += 10; saveProfile(); }

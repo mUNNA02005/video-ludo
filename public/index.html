@@ -60,6 +60,7 @@
   <div id="joinBanner" class="card2 hidden">
     <p id="joinBannerText"></p>
     <div id="joinBannerBtns" class="hidden">
+      <button id="joinFriendsBtn" class="btn gold">👥 Play with Friends</button>
       <button id="joinPublicBtn" class="btn primary">🌍 Public Match খেলো</button>
       <button id="joinBotBtn" class="btn">🤖 Computer-এর সঙ্গে খেলো</button>
     </div>
@@ -91,6 +92,7 @@
     </div>
   </div>
 
+  <button id="playFriendsBtn" class="btn gold big friends">👥 Play with Friends<br><span class="small">বন্ধুকে link পাঠিয়ে একসাথে খেলো</span></button>
   <button id="publicBtn" class="btn primary big">🌍 Public Match খেলো</button>
   <div id="queueBox" class="card2 hidden">
     <p id="queueText">Player খোঁজা হচ্ছে…</p>
@@ -98,19 +100,6 @@
     <button id="cancelQueueBtn" class="btn ghost">Cancel</button>
   </div>
   <button id="botBtn" class="btn big">🤖 Computer-এর সঙ্গে খেলো</button>
-
-  <div class="card2">
-    <h3>👥 বন্ধুদের invite করো</h3>
-    <p class="muted small">Invite link পাঠালেই বন্ধু সরাসরি তোমার match-এ join হয়ে যাবে — কোনো code লাগবে না।</p>
-    <button id="createInviteBtn" class="btn gold big">Invite room বানাও</button>
-    <div id="inviteBox" class="hidden">
-      <input id="inviteLink" readonly>
-      <div id="inviteSeats" class="muted"></div>
-      <button id="shareInviteBtn" class="btn primary">📤 Share invite link</button>
-      <button id="copyInviteBtn" class="btn">📋 Copy invite link</button>
-      <button id="startInviteBtn" class="btn gold big">▶ Match শুরু করো</button>
-    </div>
-  </div>
 
   <div class="card2">
     <h3>🛒 দোকান (coins দিয়ে)</h3>
@@ -134,6 +123,15 @@
     <div id="matchInfo" class="muted"></div>
     <div class="wallet"><span id="coinBal2">🪙 0</span></div>
   </header>
+  <div id="waitingBox" class="card2 hidden">
+    <div id="waitingTitle">⏳ Waiting for your friend…</div>
+    <div id="waitingSub" class="muted">বন্ধুর জন্য অপেক্ষা করছি…</div>
+    <div id="waitingSeats"></div>
+    <button id="openInviteBtn" class="btn primary big">📤 Invite link পাঠাও</button>
+    <button id="startMatchBtn" class="btn gold big" disabled>▶ Start Match</button>
+    <button id="startWithBotsBtn" class="btn ghost">🤖 Bot দিয়ে শুরু করো</button>
+    <button id="cancelWaitBtn" class="btn ghost">✖ Cancel / বের হয়ে যাও</button>
+  </div>
   <div id="boardWrap"><div id="board"></div><div id="corners"></div><div id="tokens"></div><div id="confetti"></div></div>
   <div id="statusLine"></div>
   <div class="controls">
@@ -159,6 +157,21 @@
       <button id="againBtn" class="btn primary big">আবার খেলো</button>
       <button id="homeBtn" class="btn ghost">Lobby-তে যাও</button>
     </div>
+  </div>
+</div>
+
+<!-- Invite link popup: share to WhatsApp / Messenger -->
+<div id="inviteModal" class="overlay hidden">
+  <div class="card">
+    <div class="logo">👥</div>
+    <h2>বন্ধুকে invite করো</h2>
+    <p>এই link-টা বন্ধুকে পাঠাও। সে link খুললেই সরাসরি তোমার match-এ join হয়ে যাবে।</p>
+    <input id="inviteLink" readonly>
+    <button id="whatsappBtn" class="btn big whatsapp">💬 WhatsApp-এ পাঠাও</button>
+    <button id="messengerBtn" class="btn big messenger">💙 Messenger-এর জন্য copy করো</button>
+    <button id="shareInviteBtn" class="btn primary big">📤 Share করো</button>
+    <button id="copyInviteBtn" class="btn big">📋 Copy link</button>
+    <button id="closeInviteBtn" class="btn ghost big">বন্ধ করো — Waiting room-এ থাকো</button>
   </div>
 </div>
 

@@ -87,3 +87,20 @@ input{width:100%;padding:13px;border-radius:12px;border:2px solid var(--card2);b
 @keyframes floatUp{to{transform:translateY(-180px);opacity:0}}
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:999px;z-index:70;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:92vw;text-align:center}
 @media(max-width:420px){.tile .tname{font-size:10px}.btn.big{font-size:17px}}
+/* Play with Friends + waiting room + invite popup */
+.btn.friends{font-size:22px;padding:20px 16px;line-height:1.25;box-shadow:0 8px 24px rgba(255,183,3,.35)}
+.btn.friends .small{font-size:13px;font-weight:700}
+.btn.whatsapp{background:#25d366;color:#06351a}
+.btn.messenger{background:#0084ff;color:#fff}
+.btn:disabled{opacity:.45;filter:grayscale(.4)}
+#waitingBox{text-align:center;border:2px solid var(--accent)}
+#waitingTitle{font-size:21px;font-weight:900;margin:4px 0}
+#waitingSub{font-weight:700;margin-bottom:8px}
+#waitingSeats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+#waitingSeats .seat{background:rgba(0,0,0,.3);border-radius:12px;padding:8px 12px;font-weight:800;min-width:96px}
+#waitingSeats .seat.empty{color:var(--muted);border:2px dashed var(--muted);background:transparent}
+#inviteModal{z-index:55}
+#inviteModal h2{margin:4px 0}
+#inviteLink{font-size:13px;margin:10px 0;text-align:center}
+.waitPulse{animation:waitPulse 1.2s infinite alternate}
+@keyframes waitPulse{from{opacity:.55}to{opacity:1}}
