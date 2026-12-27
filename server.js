@@ -11,12 +11,15 @@ const PORT = process.env.PORT || 3000;
 const PUBLIC = path.join(__dirname, 'public');
 
 /* ---------------- Ludo rules (pure logic, exported for tests) ----------------
-   Token progress: -1 = base, 0 = start square, 1..50 = main track,
-   51 = square before home entry, 52..56 = home column, 57 = finished. */
-const FINISH = 57;
+   Token progress: -1 = base, 0 = start square, 1..49 = main track,
+   50 = square before home entry, 51..55 = home column, 56 = finished.
+   (Start square sits one step further forward than the classic spot
+   at owner's request, so the lap is one square shorter.) */
+const FINISH = 56;
+const TRACK_LAST = 50;   // last main-track progress, before home column
 /* Track direction (fixed 2026-12-27 at owner's request): tokens advance
    via the LEFT side first. Red (top-left base) leaves base onto the left
-   arm at [0,6], moves right along the top row of the left arm, then up
+   arm at [1,6], moves right along the top row of the left arm, then up
    the left column of the top arm [6,5]->[6,0], across the top to the
    right side, down, across the bottom, and back up the left side.
    Absolute track coordinates [x,y] (x=column, y=row, 0..14), index =
@@ -33,18 +36,19 @@ const TRACK = [
   [7,14],[6,14],                                // 38-39 across the bottom <-
   [6,13],[6,12],[6,11],[6,10],[6,9],            // 40-44 bottom arm, left column ^
   [5,8],[4,8],[3,8],[2,8],[1,8],[0,8],          // 45-50 left arm, bottom row <-
-  [0,7]                                         // 51    left edge, before red home
+  [0,7]                                         // 51    left edge, red home-entry square
 ];
-/* Start square per colour: red [0,6]=0, green [6,14]=39,
-   yellow [14,8]=26, blue [8,0]=13. Square at progress 51 is just
+/* Start square per colour (one square further forward than the
+   classic corner spot, owner's fix): red [1,6]=1, green [6,13]=40,
+   yellow [13,8]=27, blue [8,1]=14. Square at progress 50 is just
    before each colour's home column (red [0,7]->[1,7], green
    [7,14]->[7,13], yellow [14,7]->[13,7], blue [7,0]->[7,1]). */
-const OFFSETS = [0, 39, 26, 13];
-const SAFE = new Set([0, 8, 13, 21, 26, 34, 39, 47]); // starts + star squares
+const OFFSETS = [1, 40, 27, 14];
+const SAFE = new Set([1, 9, 14, 22, 27, 35, 40, 48]); // starts + star squares
 const COLORS = ['red', 'green', 'yellow', 'blue'];
 
 function absPos(colorIdx, progress) {
-  if (progress < 0 || progress > 51) return -1;
+  if (progress < 0 || progress > TRACK_LAST) return -1;
   return (OFFSETS[colorIdx] + progress) % 52;
 }
 function legalMoves(tokens, dice) {
@@ -63,13 +67,13 @@ function applyMove(room, seatIdx, tokenIdx, dice) {
   const to = from === -1 ? 0 : from + dice;
   seat.tokens[tokenIdx] = to;
   const events = { captured: [], finishedToken: to === FINISH, leftBase: from === -1 };
-  if (to >= 0 && to <= 51) {
+  if (to >= 0 && to <= TRACK_LAST) {
     const abs = absPos(seat.color, to);
     if (!SAFE.has(abs)) {
       room.seats.forEach((other, oi) => {
         if (oi === seatIdx) return;
         other.tokens.forEach((p, ti) => {
-          if (p >= 0 && p <= 51 && absPos(other.color, p) === abs) {
+          if (p >= 0 && p <= TRACK_LAST && absPos(other.color, p) === abs) {
             other.tokens[ti] = -1;
             events.captured.push({ seat: oi, token: ti });
           }
@@ -92,13 +96,13 @@ function botChoose(room, seatIdx, moves, dice, difficulty) {
     let score = to;                                   // prefer advancing
     if (from === -1) score += 30;                     // leave base
     if (to === FINISH) score += 40;                   // finish a token
-    if (to >= 0 && to <= 51) {
+    if (to >= 0 && to <= TRACK_LAST) {
       const abs = absPos(seat.color, to);
       if (SAFE.has(abs)) score += 15;                 // land safe
       room.seats.forEach((other, oi) => {             // capture
         if (oi === seatIdx) return;
         other.tokens.forEach(p => {
-          if (p >= 0 && p <= 51 && absPos(other.color, p) === abs && !SAFE.has(abs)) score += 60;
+          if (p >= 0 && p <= TRACK_LAST && absPos(other.color, p) === abs && !SAFE.has(abs)) score += 60;
         });
       });
       if (difficulty === 'hard') {                    // avoid leaving a safe square
@@ -108,7 +112,7 @@ function botChoose(room, seatIdx, moves, dice, difficulty) {
         room.seats.forEach((other, oi) => {
           if (oi === seatIdx) return;
           other.tokens.forEach(p => {
-            if (p < 0 || p > 51) return;
+            if (p < 0 || p > TRACK_LAST) return;
             const d = (abs - absPos(other.color, p) + 52) % 52;
             if (d >= 1 && d <= 6 && !SAFE.has(abs)) score -= 12;
           });
@@ -449,4 +453,4 @@ wss.on('connection', ws => {
 if (require.main === module) {
   server.listen(PORT, () => console.log('Video Ludo listening on port ' + PORT));
 }
-module.exports = { server, absPos, legalMoves, applyMove, botChoose, SAFE, FINISH, TRACK, OFFSETS };
+module.exports = { server, absPos, legalMoves, applyMove, botChoose, SAFE, FINISH, TRACK_LAST, TRACK, OFFSETS };

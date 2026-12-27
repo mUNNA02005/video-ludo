@@ -5,35 +5,61 @@ const http = require('http');
 const WebSocket = require('ws');
 const fs = require('fs');
 const path = require('path');
-const { server, legalMoves, applyMove, absPos, SAFE, TRACK, OFFSETS } = require('./server');
+const { server, legalMoves, applyMove, absPos, SAFE, FINISH, TRACK_LAST, TRACK, OFFSETS } = require('./server');
 
 /* --- logic tests --- */
-assert.deepStrictEqual(legalMoves([-1, -1, 10, 57], 6), [0, 1, 2], 'six leaves base');
-assert.deepStrictEqual(legalMoves([-1, -1, 10, 57], 3), [2], 'no six, base stays');
-assert.deepStrictEqual(legalMoves([56, 54], 3), [1], 'exact finish only');
+assert.deepStrictEqual(legalMoves([-1, -1, 10, 56], 6), [0, 1, 2], 'six leaves base');
+assert.deepStrictEqual(legalMoves([-1, -1, 10, 56], 3), [2], 'no six, base stays');
+assert.deepStrictEqual(legalMoves([55, 53], 3), [1], 'exact finish only');
 {
   /* Direction (owner fix): tokens advance via the LEFT side first.
      Red start [0,6] -> right along left arm -> up left column of top
      arm -> across the top -> down right -> across bottom -> up left. */
-  assert.deepStrictEqual(OFFSETS, [0, 39, 26, 13], 'start offsets red/green/yellow/blue');
-  assert.deepStrictEqual(TRACK[absPos(0, 0)], [0, 6], 'red leaves base on left arm');
+  // Start square one step further forward (owner fix): offsets +1,
+  // lap one square shorter (progress 0..50 track, 51..55 home, 56 done)
+  assert.deepStrictEqual(OFFSETS, [1, 40, 27, 14], 'start offsets red/green/yellow/blue');
+  assert.strictEqual(TRACK_LAST, 50, 'last track progress');
+  assert.strictEqual(FINISH, 56, 'finish progress');
+  assert.deepStrictEqual(TRACK[absPos(0, 0)], [1, 6], 'red leaves base one square forward on left arm');
   assert.deepStrictEqual(
-    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(p => TRACK[absPos(0, p)]),
-    [[0,6],[1,6],[2,6],[3,6],[4,6],[5,6],[6,5],[6,4],[6,3],[6,2],[6,1],[6,0],[7,0]],
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(p => TRACK[absPos(0, p)]),
+    [[1,6],[2,6],[3,6],[4,6],[5,6],[6,5],[6,4],[6,3],[6,2],[6,1],[6,0],[7,0]],
     'red heads right along left arm, then up the left side of the top arm');
-  assert.deepStrictEqual(TRACK[absPos(1, 0)], [6, 14], 'green start bottom arm');
-  assert.deepStrictEqual(TRACK[absPos(2, 0)], [14, 8], 'yellow start right arm');
-  assert.deepStrictEqual(TRACK[absPos(3, 0)], [8, 0], 'blue start top arm');
-  // progress 51 = square just before each home column entry
-  assert.deepStrictEqual(TRACK[absPos(0, 51)], [0, 7], 'red home entry from left edge');
-  assert.deepStrictEqual(TRACK[absPos(1, 51)], [7, 14], 'green home entry from bottom');
-  assert.deepStrictEqual(TRACK[absPos(2, 51)], [14, 7], 'yellow home entry from right');
-  assert.deepStrictEqual(TRACK[absPos(3, 51)], [7, 0], 'blue home entry from top');
+  assert.deepStrictEqual(TRACK[absPos(1, 0)], [6, 13], 'green start one forward on bottom arm');
+  assert.deepStrictEqual(TRACK[absPos(2, 0)], [13, 8], 'yellow start one forward on right arm');
+  assert.deepStrictEqual(TRACK[absPos(3, 0)], [8, 1], 'blue start one forward on top arm');
+  // progress 50 = square just before each home column entry
+  assert.deepStrictEqual(TRACK[absPos(0, 50)], [0, 7], 'red home entry from left edge');
+  assert.deepStrictEqual(TRACK[absPos(1, 50)], [7, 14], 'green home entry from bottom');
+  assert.deepStrictEqual(TRACK[absPos(2, 50)], [14, 7], 'yellow home entry from right');
+  assert.deepStrictEqual(TRACK[absPos(3, 50)], [7, 0], 'blue home entry from top');
+  // safe squares moved with the starts (starts + stars, all +1)
+  assert.deepStrictEqual([...SAFE].sort((a, b) => a - b), [1, 9, 14, 22, 27, 35, 40, 48], 'safe set shifted +1');
+  OFFSETS.forEach(off => assert.ok(SAFE.has(off), 'every start square is safe'));
+  // full path continuity: every step orthogonally adjacent, track -> home column
+  const HOME_COL_TEST = [
+    [[1,7],[2,7],[3,7],[4,7],[5,7]],
+    [[7,13],[7,12],[7,11],[7,10],[7,9]],
+    [[13,7],[12,7],[11,7],[10,7],[9,7]],
+    [[7,1],[7,2],[7,3],[7,4],[7,5]]
+  ];
+  for (let color = 0; color < 4; color++) {
+    const route = [];
+    for (let prog = 0; prog <= TRACK_LAST; prog++) route.push(TRACK[absPos(color, prog)]);
+    route.push(...HOME_COL_TEST[color]);
+    for (let i = 1; i < route.length; i++) {
+      // adjacent incl. diagonal turns at arm corners, e.g. [5,6]->[6,5]
+      const d = Math.max(Math.abs(route[i][0] - route[i - 1][0]), Math.abs(route[i][1] - route[i - 1][1]));
+      assert.strictEqual(d, 1, 'colour ' + color + ' step ' + i + ' adjacent, no jump/teleport');
+    }
+  }
   assert.strictEqual(new Set(TRACK.map(c => c.join(','))).size, 52, '52 unique track squares');
   // client PATH/HOME_COL must match server geometry
   const appJs = fs.readFileSync(path.join(__dirname, 'public', 'app.js'), 'utf8');
   assert.ok(appJs.includes('[0,6],[1,6],[2,6],[3,6],[4,6],[5,6]'), 'client path starts on left arm');
-  assert.ok(appJs.includes('const OFFSETS = [0, 39, 26, 13]'), 'client offsets match server');
+  assert.ok(appJs.includes('const OFFSETS = [1, 40, 27, 14]'), 'client offsets match server');
+  assert.ok(appJs.includes('const SAFE = new Set([1, 9, 14, 22, 27, 35, 40, 48])'), 'client safe set matches server');
+  assert.ok(appJs.includes('progress >= 51') && appJs.includes('progress === 56'), 'client home/finish progress shifted');
   assert.ok(appJs.includes('[[1,7],[2,7],[3,7],[4,7],[5,7]]'), 'red home column is left middle row');
   // invite link only: no code entry UI, no code in share text
   assert.ok(!appJs.includes('joinCodeInput'), 'no code-entry field in client');
@@ -44,23 +70,32 @@ assert.deepStrictEqual(legalMoves([56, 54], 3), [1], 'exact finish only');
   assert.ok(appJs.includes("localStorage.getItem('vl_perm')"), 'returning visit skips gate');
   // video/name in home corners
   assert.ok(appJs.includes('corner-tl') && appJs.includes('buildCorners'), 'corner video tiles');
+  // base tokens in ONE line along the corner bottom edge (face clear):
+  // single shared Y per colour, 4 spread X slots, no old 2x2 slots
+  assert.ok(appJs.includes('const BASE_LINE_Y = [5.15, 14.15, 14.15, 5.15]'), 'base line Y per colour');
+  assert.ok(appJs.includes('const BASE_LINE_X = [1.05, 2.35, 3.65, 4.95]'), 'base line X slots');
+  assert.ok(!appJs.includes('[1.8,1.8]') && !appJs.includes('[4.2,4.2]'), 'old 2x2 base slots gone');
+  assert.ok(appJs.includes('tokenCount === 2 ? tokenIdx + 1'), 'quick 2 tokens centred in the line');
+  const styleCss = fs.readFileSync(path.join(__dirname, 'public', 'style.css'), 'utf8');
+  assert.ok(/\.tile \.tname\{[^}]*top:0/.test(styleCss), 'name pill on top edge, face centre clear');
+  assert.ok(styleCss.includes('.token.base{width:5.2%'), 'base tokens smaller in the line');
 }
 {
   // capture: red token lands on green token on a non-safe square
   const room = { seats: [
     { color: 0, tokens: [10, -1, -1, -1] },
-    { color: 1, tokens: [0, -1, -1, -1] }   // green start abs = 39
+    { color: 1, tokens: [0, -1, -1, -1] }   // green start abs = 40
   ]};
-  assert.strictEqual(absPos(1, 0), 39);
-  assert.ok(SAFE.has(39), 'start square is safe, so use another square');
-  room.seats[1].tokens[0] = 27;              // green abs = (39+27)%52 = 14
-  const ev = applyMove(room, 0, 0, 4);       // red 10+4=14 -> capture
+  assert.strictEqual(absPos(1, 0), 40);
+  assert.ok(SAFE.has(40), 'start square is safe, so use another square');
+  room.seats[1].tokens[0] = 27;              // green abs = (40+27)%52 = 15
+  const ev = applyMove(room, 0, 0, 4);       // red progress 10+4=14, abs = 1+14 = 15 -> capture
   assert.strictEqual(ev.captured.length, 1, 'capture happened');
   assert.strictEqual(room.seats[1].tokens[0], -1, 'captured token back to base');
   assert.strictEqual(ev.extraTurn, true, 'capture gives extra turn');
 }
 {
-  const room = { seats: [{ color: 0, tokens: [57, 57, 57, 54] }, { color: 2, tokens: [-1, -1, -1, -1] }] };
+  const room = { seats: [{ color: 0, tokens: [56, 56, 56, 53] }, { color: 2, tokens: [-1, -1, -1, -1] }] };
   const ev = applyMove(room, 0, 3, 3);
   assert.strictEqual(ev.won, true, 'all tokens finished = win');
 }
