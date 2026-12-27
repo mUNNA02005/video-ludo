@@ -10,8 +10,8 @@
 </head>
 <body>
 
-<!-- Permission gate -->
-<div id="gate" class="overlay">
+<!-- Permission gate (first visit only; returning players skip it) -->
+<div id="gate" class="overlay hidden">
   <div class="card">
     <div class="logo">🎲</div>
     <h1>Video Ludo</h1>
@@ -54,6 +54,15 @@
     <input id="nameInput" maxlength="24" placeholder="তোমার নাম লেখো">
     <div id="statsLine" class="muted"></div>
     <button id="dailyBtn" class="btn small gold">🎡 Daily free coins</button>
+    <button id="camOnBtn" class="btn small hidden">📷 Camera চালু করো</button>
+  </div>
+
+  <div id="joinBanner" class="card2 hidden">
+    <p id="joinBannerText"></p>
+    <div id="joinBannerBtns" class="hidden">
+      <button id="joinPublicBtn" class="btn primary">🌍 Public Match খেলো</button>
+      <button id="joinBotBtn" class="btn">🤖 Computer-এর সঙ্গে খেলো</button>
+    </div>
   </div>
 
   <div class="card2">
@@ -92,17 +101,14 @@
 
   <div class="card2">
     <h3>👥 বন্ধুদের invite করো</h3>
+    <p class="muted small">Invite link পাঠালেই বন্ধু সরাসরি তোমার match-এ join হয়ে যাবে — কোনো code লাগবে না।</p>
     <button id="createInviteBtn" class="btn gold big">Invite room বানাও</button>
     <div id="inviteBox" class="hidden">
-      <div class="code" id="inviteCode"></div>
+      <input id="inviteLink" readonly>
       <div id="inviteSeats" class="muted"></div>
-      <button id="shareInviteBtn" class="btn primary">📤 Share invite</button>
+      <button id="shareInviteBtn" class="btn primary">📤 Share invite link</button>
       <button id="copyInviteBtn" class="btn">📋 Copy invite link</button>
       <button id="startInviteBtn" class="btn gold big">▶ Match শুরু করো</button>
-    </div>
-    <div class="joinrow">
-      <input id="joinCodeInput" maxlength="6" placeholder="Room code">
-      <button id="joinBtn" class="btn primary">Join</button>
     </div>
   </div>
 
@@ -128,8 +134,7 @@
     <div id="matchInfo" class="muted"></div>
     <div class="wallet"><span id="coinBal2">🪙 0</span></div>
   </header>
-  <div id="tiles"></div>
-  <div id="boardWrap"><div id="board"></div><div id="tokens"></div><div id="confetti"></div></div>
+  <div id="boardWrap"><div id="board"></div><div id="corners"></div><div id="tokens"></div><div id="confetti"></div></div>
   <div id="statusLine"></div>
   <div class="controls">
     <button id="camBtn" class="btn round">📷</button>

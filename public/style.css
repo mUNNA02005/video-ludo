@@ -33,29 +33,31 @@ input{width:100%;padding:13px;border-radius:12px;border:2px solid var(--card2);b
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{flex:1;border:2px solid var(--card2);background:rgba(0,0,0,.25);color:var(--text);border-radius:12px;padding:10px 4px;font-weight:700;cursor:pointer;font-size:14px}
 .seg button.on{background:var(--accent);color:#3a2a00;border-color:var(--accent)}
-.code{font-size:40px;font-weight:900;letter-spacing:8px;text-align:center;background:rgba(0,0,0,.35);border-radius:14px;padding:12px;margin:10px 0;color:var(--accent)}
 .joinrow{display:flex;gap:8px;margin-top:10px}.joinrow input{flex:1;text-transform:uppercase}
 .shop{display:flex;gap:8px;flex-wrap:wrap}
 .shop button{border:2px solid var(--card2);background:rgba(0,0,0,.25);color:var(--text);border-radius:12px;padding:10px;font-weight:700;cursor:pointer}
 .shop button.on{border-color:var(--accent);background:rgba(255,183,3,.18)}
 .leader{margin:6px 0;padding-left:22px}.leader li{padding:3px 0}
-/* video tiles */
-#tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
-.tile{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:3/4;border:3px solid transparent}
-.tile.turn{border-color:var(--accent);box-shadow:0 0 12px var(--accent)}
-.tile video{width:100%;height:100%;object-fit:cover}
+/* player video/name inside each home corner of the board */
+#corners{position:absolute;inset:0;pointer-events:none;z-index:2}
+.tile.corner{position:absolute;width:37%;height:37%;background:#222;border-radius:14px;overflow:hidden;border:3px solid transparent;pointer-events:auto;box-shadow:inset 0 0 0 2px rgba(255,255,255,.65)}
+.corner-tl{left:1.5%;top:1.5%}.corner-bl{left:1.5%;bottom:1.5%}
+.corner-br{right:1.5%;bottom:1.5%}.corner-tr{right:1.5%;top:1.5%}
+.tile.corner.turn{border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--accent),0 0 16px var(--accent)}
+.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .tile.me video{transform:scaleX(-1)}
-.tile .tname{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);font-size:11px;font-weight:700;padding:3px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile .avatar{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px}
-.tile .tbtns{position:absolute;top:2px;right:2px;display:flex;gap:2px}
+.tile .tname{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:800;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
+.tile .avatar{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.tile .tbtns{position:absolute;top:2px;right:2px;display:flex;gap:2px;z-index:3}
 .tile .tbtns button{border:0;background:rgba(0,0,0,.55);color:#fff;border-radius:8px;font-size:11px;padding:3px 5px;cursor:pointer}
-.tile .dot{position:absolute;top:5px;left:5px;width:12px;height:12px;border-radius:50%;border:2px solid #fff}
+#inviteLink{font-size:13px;margin:8px 0}
+#joinBanner p{font-weight:700;margin:4px 0 8px}
 /* board */
 #boardWrap{position:relative;width:100%;aspect-ratio:1;background:var(--board-bg);border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #board{position:absolute;inset:0;display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr)}
 .cell{border:1px solid rgba(0,0,0,.14);background:var(--cell);display:flex;align-items:center;justify-content:center;font-size:11px;color:#888}
 .cell.safe::after{content:'★';color:#999}
-#tokens{position:absolute;inset:0;pointer-events:none}
+#tokens{position:absolute;inset:0;pointer-events:none;z-index:4}
 .token{position:absolute;width:5.6%;height:5.6%;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.45);transform:translate(-50%,-50%);transition:left .38s ease,top .38s ease;pointer-events:auto;cursor:pointer;z-index:3}
 .token::after{content:'';position:absolute;inset:26%;background:rgba(255,255,255,.9);border-radius:50%}
 .token.movable{animation:pulse .7s infinite alternate;z-index:5}

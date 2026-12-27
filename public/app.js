@@ -2,29 +2,32 @@
 const $ = id => document.getElementById(id);
 const COLORS = ['#e63946', '#2a9d8f', '#ffb703', '#4361ee'];
 const COLOR_NAMES = ['লাল', 'সবুজ', 'হলুদ', 'নীল'];
-const OFFSETS = [0, 13, 26, 39];
+/* Direction: tokens advance via the LEFT side first (owner's fix).
+   Red leaves base at [0,6] (left arm), goes right along y=6, up the
+   left column of the top arm [6,5]->[6,0], across the top, down the
+   right side, across the bottom, back up the left. Must match
+   server.js TRACK exactly. Starts: red 0, green 39, yellow 26, blue 13. */
+const OFFSETS = [0, 39, 26, 13];
 const SAFE = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
-const PATH = (() => {
-  const p = [];
-  for (let i = 0; i < 6; i++) p.push([6, i]);
-  for (let i = 0; i < 6; i++) p.push([5 - i, 6]);
-  p.push([0, 7]);
-  for (let i = 0; i < 6; i++) p.push([i, 8]);
-  for (let i = 0; i < 6; i++) p.push([6, 9 + i]);
-  p.push([7, 14]);
-  for (let i = 0; i < 6; i++) p.push([8, 14 - i]);
-  for (let i = 0; i < 6; i++) p.push([9 + i, 8]);
-  p.push([14, 7]);
-  for (let i = 0; i < 6; i++) p.push([14 - i, 6]);
-  for (let i = 0; i < 6; i++) p.push([8, 5 - i]);
-  p.push([7, 0]);
-  return p;
-})();
+const PATH = [
+  [0,6],[1,6],[2,6],[3,6],[4,6],[5,6],
+  [6,5],[6,4],[6,3],[6,2],[6,1],[6,0],
+  [7,0],[8,0],
+  [8,1],[8,2],[8,3],[8,4],[8,5],
+  [9,6],[10,6],[11,6],[12,6],[13,6],[14,6],
+  [14,7],[14,8],
+  [13,8],[12,8],[11,8],[10,8],[9,8],
+  [8,9],[8,10],[8,11],[8,12],[8,13],[8,14],
+  [7,14],[6,14],
+  [6,13],[6,12],[6,11],[6,10],[6,9],
+  [5,8],[4,8],[3,8],[2,8],[1,8],[0,8],
+  [0,7]
+];
 const HOME_COL = [
-  [[7,1],[7,2],[7,3],[7,4],[7,5]],
-  [[1,7],[2,7],[3,7],[4,7],[5,7]],
-  [[7,13],[7,12],[7,11],[7,10],[7,9]],
-  [[13,7],[12,7],[11,7],[10,7],[9,7]]
+  [[1,7],[2,7],[3,7],[4,7],[5,7]],       // red: left arm middle row ->
+  [[7,13],[7,12],[7,11],[7,10],[7,9]],   // green: bottom arm middle column ^
+  [[13,7],[12,7],[11,7],[10,7],[9,7]],   // yellow: right arm middle row <-
+  [[7,1],[7,2],[7,3],[7,4],[7,5]]        // blue: top arm middle column v
 ];
 const BASE_SLOTS = [
   [[1.8,1.8],[4.2,1.8],[1.8,4.2],[4.2,4.2]],
@@ -71,31 +74,93 @@ const sfx = {
   coin: () => { beep(900, .09); beep(1300, .14, .09); }
 };
 
-/* ---------- camera permission gate ---------- */
+/* ---------- camera permission: ask once, remember forever ----------
+   First visit shows the gate. After Allow (or camera-free choice) the
+   choice is saved in localStorage; returning visits skip the gate and
+   silently re-acquire the camera. Browsers also remember the site
+   permission themselves, so no popup appears again. The gate only
+   returns if permission was revoked/denied in browser settings. */
 let localStream = null;
+let lobbyEntered = false;
+const pendingJoin = (() => {
+  const j = new URLSearchParams(location.search).get('join') ||
+    (location.pathname.match(/^\/room\/([A-Za-z0-9]+)/) || [])[1] ||
+    (location.hash.match(/join=([A-Za-z0-9]+)/) || [])[1];
+  return j ? j.toUpperCase() : null;
+})();
+let joinSent = false;
+async function acquireMedia() {
+  localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 640 } }, audio: true });
+  localStorage.setItem('vl_perm', 'granted');
+  return localStream;
+}
 async function askPermission() {
   $('gateAsk').classList.add('hidden'); $('gateDenied').classList.add('hidden');
   try {
-    localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 640 } }, audio: true });
+    await acquireMedia();
     $('previewVideo').srcObject = localStream;
     $('gatePreview').classList.remove('hidden');
   } catch (e) {
+    localStorage.removeItem('vl_perm');
     $('gateDenied').classList.remove('hidden');
   }
 }
 function enterLobby() {
+  if (lobbyEntered) return;
+  lobbyEntered = true;
   $('gate').classList.add('hidden');
   $('lobby').classList.remove('hidden');
+  $('camOnBtn').classList.toggle('hidden', !!localStream);
   connect();
   renderWallet(); renderShop();
-  const join = new URLSearchParams(location.search).get('join') || (location.hash.match(/join=([A-Za-z0-9]+)/) || [])[1];
-  if (join) { $('joinCodeInput').value = join.toUpperCase(); toast('Invite code বসানো হয়েছে — Join চাপো'); }
+  if (pendingJoin) showJoinBanner('👥 Invite match-এ join করা হচ্ছে…');
+}
+function chooseNoCam() {
+  localStorage.setItem('vl_perm', 'nocam');
+  enterLobby();
 }
 $('allowBtn').onclick = askPermission;
 $('retryBtn').onclick = askPermission;
 $('enterBtn').onclick = enterLobby;
-$('noCamBtn').onclick = enterLobby;
-$('noCamBtn2').onclick = enterLobby;
+$('noCamBtn').onclick = chooseNoCam;
+$('noCamBtn2').onclick = chooseNoCam;
+$('camOnBtn').onclick = async () => {
+  try {
+    await acquireMedia();
+    $('camOnBtn').classList.add('hidden');
+    toast('📷 Camera চালু হয়েছে');
+    if (room) renderTiles();
+  } catch { toast('⚠️ Camera অনুমতি পাওয়া যায়নি — Chrome-এর 🔒 Permissions থেকে Allow করো'); }
+};
+async function permissionState() {
+  // 'granted' | 'denied' | 'prompt' | null (query unsupported, e.g. Safari)
+  try {
+    if (!navigator.permissions || !navigator.permissions.query) return null;
+    const [cam, mic] = await Promise.all([
+      navigator.permissions.query({ name: 'camera' }),
+      navigator.permissions.query({ name: 'microphone' })
+    ]);
+    if (cam.state === 'denied' || mic.state === 'denied') return 'denied';
+    if (cam.state === 'granted' && mic.state === 'granted') return 'granted';
+    return 'prompt';
+  } catch { return null; }
+}
+async function initGate() {
+  const saved = localStorage.getItem('vl_perm');
+  if (saved === 'nocam') return enterLobby();
+  const state = await permissionState();
+  if (saved === 'granted' || state === 'granted') {
+    try { await acquireMedia(); return enterLobby(); }
+    catch { localStorage.removeItem('vl_perm'); /* revoked: fall through to gate */ }
+  }
+  if (state === 'denied') {
+    $('gate').classList.remove('hidden');
+    $('gateAsk').classList.add('hidden');
+    $('gateDenied').classList.remove('hidden');
+    return;
+  }
+  $('gate').classList.remove('hidden'); // first visit: ask once
+}
 
 /* ---------- websocket ---------- */
 let ws = null, myId = null, room = null, deductedRoom = null, awardedRoom = null, countedRoom = null;
@@ -104,17 +169,23 @@ function connect() {
   if (ws && ws.readyState <= 1) return;
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
   ws = new WebSocket(proto + '//' + location.host);
-  ws.onopen = () => { sendName(); ws.send(JSON.stringify({ type: 'leaderboard' })); };
+  ws.onopen = () => {
+    sendName();
+    ws.send(JSON.stringify({ type: 'leaderboard' }));
+    maybeAutoJoin();
+  };
   ws.onmessage = ev => handle(JSON.parse(ev.data));
   ws.onclose = () => { setTimeout(connect, 2500); };
 }
 function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
 function sendName() {
-  profile.name = $('nameInput').value.trim() || profile.name || 'Player';
-  send({ type: 'name', name: profile.name });
+  const n = $('nameInput').value.trim() || profile.name;
+  if (n) { profile.name = n; saveProfile(); } // remembered: invite join is one-tap
+  send({ type: 'name', name: n || 'Player' });
 }
 $('nameInput').value = profile.name || '';
-$('nameInput').addEventListener('change', () => { saveProfile(); sendName(); });
+$('nameInput').addEventListener('input', () => { profile.name = $('nameInput').value.trim(); saveProfile(); });
+$('nameInput').addEventListener('change', () => { sendName(); maybeAutoJoin(); });
 
 function sel(id) { return document.querySelector('#' + id + ' button.on').dataset.v; }
 document.querySelectorAll('.seg').forEach(seg => {
@@ -137,16 +208,32 @@ $('cancelQueueBtn').onclick = () => { send({ type: 'cancelQueue' }); $('queueBox
 $('startBotsBtn').onclick = () => send({ type: 'startBots' });
 $('botBtn').onclick = () => { if (!checkEntry()) return; sendName(); send({ type: 'botMatch', ...matchOpts() }); };
 $('createInviteBtn').onclick = () => { if (!checkEntry()) return; sendName(); send({ type: 'createInvite', ...matchOpts() }); };
-$('joinBtn').onclick = () => {
-  const code = $('joinCodeInput').value.trim().toUpperCase();
-  if (code.length !== 6) return toast('৬ অক্ষরের code দাও');
-  sendName(); send({ type: 'joinInvite', code });
-};
 $('startInviteBtn').onclick = () => send({ type: 'startInvite' });
+/* Invite = link only. Opening the link auto-joins the room; no code
+   is ever typed or shown to players. */
 function inviteText() {
-  const url = location.origin + location.pathname + '?join=' + inviteCode;
-  return { url, text: '🎲 Video Ludo খেলতে আসো! এই link খুলে Join করো: ' + url + ' (Room code: ' + inviteCode + ')' };
+  const url = location.origin + '/?join=' + inviteCode;
+  return { url, text: '🎲 Video Ludo খেলতে আসো! এই link-টা খুললেই সরাসরি আমার match-এ join হয়ে যাবে: ' + url };
 }
+function showJoinBanner(text, isError) {
+  const b = $('joinBanner');
+  b.classList.remove('hidden');
+  $('joinBannerText').textContent = text;
+  $('joinBannerBtns').classList.toggle('hidden', !isError);
+}
+function maybeAutoJoin() {
+  if (!pendingJoin || joinSent || !ws || ws.readyState !== 1) return;
+  if (!profile.name) {
+    showJoinBanner('👥 Invite match-এ join করতে তোমার নাম লিখে Enter চাপো — তারপর সরাসরি match-এ ঢুকে যাবে।');
+    $('nameInput').focus();
+    return;
+  }
+  joinSent = true;
+  sendName();
+  send({ type: 'joinInvite', code: pendingJoin });
+}
+$('joinPublicBtn').onclick = () => { $('joinBanner').classList.add('hidden'); $('publicBtn').click(); };
+$('joinBotBtn').onclick = () => { $('joinBanner').classList.add('hidden'); $('botBtn').click(); };
 $('shareInviteBtn').onclick = async () => {
   const { text } = inviteText();
   if (navigator.share) { try { await navigator.share({ title: 'Video Ludo', text }); } catch {} }
@@ -244,23 +331,47 @@ function renderTokens() {
   Object.keys(tokenEls).forEach(k => { if (!seen.has(k)) { tokenEls[k].remove(); delete tokenEls[k]; } });
 }
 
-/* ---------- video tiles + WebRTC ---------- */
+/* ---------- video/name inside each player's home corner + WebRTC ----------
+   Each player's live video (or avatar) and name sit inside their own
+   6x6 home yard on the board, behind their base tokens. */
 const peers = new Map();   // peerId -> {pc}
 const blocked = new Set();
-let tileKey = '';
+const CORNER_POS = ['corner-tl', 'corner-bl', 'corner-br', 'corner-tr']; // by colour
+let cornerEls = [null, null, null, null];
+let cornerPeer = ['', '', '', ''];
+function buildCorners() {
+  const wrap = $('corners');
+  wrap.innerHTML = '';
+  cornerEls = [0, 1, 2, 3].map(color => {
+    const t = document.createElement('div');
+    t.className = 'tile corner ' + CORNER_POS[color] + ' hidden';
+    t.style.borderColor = COLORS[color];
+    wrap.appendChild(t);
+    return t;
+  });
+  cornerPeer = ['', '', '', ''];
+}
+buildCorners();
 function renderTiles() {
   if (!room) return;
-  const key = room.seats.map(s => s.id).join(',');
-  const tiles = $('tiles');
-  if (key !== tileKey) {
-    tileKey = key; tiles.innerHTML = '';
-    tiles.style.gridTemplateColumns = 'repeat(' + room.seats.length + ',1fr)';
-    room.seats.forEach(seat => {
-      const t = document.createElement('div');
-      t.className = 'tile' + (seat.id === myId ? ' me' : '');
+  const byColor = {};
+  room.seats.forEach((seat, si) => { byColor[seat.color] = { seat, si }; });
+  for (let color = 0; color < 4; color++) {
+    const t = cornerEls[color];
+    const entry = byColor[color];
+    if (!entry || !entry.seat.name) { t.classList.add('hidden'); cornerPeer[color] = ''; continue; }
+    const { seat, si } = entry;
+    t.classList.remove('hidden');
+    t.classList.toggle('me', seat.id === myId);
+    t.classList.toggle('turn', room.status === 'playing' && room.turn === si);
+    if (cornerPeer[color] !== seat.id) {
+      cornerPeer[color] = seat.id;
       t.dataset.peer = seat.id;
-      t.innerHTML = '<div class="avatar">' + (seat.isBot ? '🤖' : '👤') + '</div><video autoplay playsinline' + (seat.id === myId ? ' muted' : '') + '></video>' +
-        '<div class="dot" style="background:' + COLORS[seat.color] + '"></div><div class="tname"></div>' +
+      const initial = escapeHtml((seat.name || '?').trim().charAt(0).toUpperCase() || '?');
+      t.innerHTML = '<div class="avatar" style="background:' + COLORS[color] + '">' +
+        (seat.isBot ? '🤖' : initial) + '</div>' +
+        '<video autoplay playsinline' + (seat.id === myId ? ' muted' : '') + '></video>' +
+        '<div class="tname"></div>' +
         (seat.id !== myId && !seat.isBot ? '<div class="tbtns"><button data-act="block" title="Block">🚫</button><button data-act="report" title="Report">⚑</button></div>' : '');
       t.querySelectorAll('.tbtns button').forEach(b => b.onclick = () => {
         if (b.dataset.act === 'block') {
@@ -272,15 +383,13 @@ function renderTiles() {
           if (reason) { send({ type: 'report', target: seat.name, reason }); toast('Report পাঠানো হয়েছে'); }
         }
       });
-      tiles.appendChild(t);
-      if (seat.id === myId && localStream) t.querySelector('video').srcObject = localStream;
-    });
-  }
-  room.seats.forEach((seat, si) => {
-    const t = tiles.children[si]; if (!t) return;
-    t.classList.toggle('turn', room.status === 'playing' && room.turn === si);
+    }
     t.querySelector('.tname').textContent = seat.name + (seat.id === myId ? ' (তুমি)' : '');
-  });
+    if (seat.id === myId && localStream) {
+      const v = t.querySelector('video');
+      if (v.srcObject !== localStream) v.srcObject = localStream;
+    }
+  }
 }
 function ensurePeer(peerId, initiator) {
   if (peers.has(peerId)) return peers.get(peerId).pc;
@@ -321,7 +430,7 @@ function ensureMesh() {
     ensurePeer(seat.id, mySeat < si);
   });
 }
-function closePeers() { peers.forEach(({ pc }) => { try { pc.close(); } catch {} }); peers.clear(); tileKey = ''; }
+function closePeers() { peers.forEach(({ pc }) => { try { pc.close(); } catch {} }); peers.clear(); buildCorners(); }
 
 /* ---------- game state ---------- */
 const DICE_FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
@@ -338,10 +447,15 @@ function handle(msg) {
     case 'queue': $('queueText').textContent = 'Player খোঁজা হচ্ছে… ' + msg.waiting + '/' + msg.needed + ' জন এসেছে'; break;
     case 'inviteCreated':
       inviteCode = msg.code;
-      $('inviteCode').textContent = msg.code;
+      $('inviteLink').value = inviteText().url;
       $('inviteBox').classList.remove('hidden');
       break;
-    case 'error': toast('⚠️ ' + msg.text); break;
+    case 'error':
+      toast('⚠️ ' + msg.text);
+      if (pendingJoin && ['not_found', 'full', 'started'].includes(msg.code)) {
+        showJoinBanner('⚠️ ' + msg.text, true);
+      }
+      break;
     case 'reported': toast('✅ Report জমা হয়েছে'); break;
     case 'leaderboard': {
       const list = msg.list || [];
@@ -363,13 +477,19 @@ function onState(r) {
   if (r.status === 'waiting') {
     if (r.code) {
       inviteCode = r.code;
-      $('inviteCode').textContent = r.code;
+      $('inviteLink').value = inviteText().url;
       $('inviteBox').classList.remove('hidden');
-      $('inviteSeats').textContent = r.seats.map(s => s.name || 'খালি আসন').join(' • ');
+      $('inviteSeats').textContent = 'Match-এ আছে: ' + r.seats.map(s => s.name || 'খালি আসন').join(' • ');
+      if (pendingJoin) { // auto-joined via link: clean the URL, hide banner
+        $('joinBanner').classList.add('hidden');
+        history.replaceState(null, '', location.pathname);
+        toast('✅ Match-এ join হয়ে গেছ! Host শুরু করলেই খেলা শুরু।');
+      }
       if (r.entry > profile.coins && mySeat > 0) toast('⚠️ Entry fee ' + r.entry + ' coins — তোমার coins কম!');
     }
     return;
   }
+  if (pendingJoin) { $('joinBanner').classList.add('hidden'); history.replaceState(null, '', location.pathname); }
   showGame();
   $('matchInfo').textContent = (r.mode === 'quick' ? 'Quick' : 'Classic') + ' • ' + r.players + 'P' + (r.entry ? ' • Prize 🪙' + r.prize : ' • Free');
   if (countedRoom !== r.id) { countedRoom = r.id; profile.games++; profile.xp += 10; saveProfile(); }
@@ -455,3 +575,4 @@ function floatEmoji(e) {
   document.body.appendChild(d); setTimeout(() => d.remove(), 1900);
 }
 renderWallet();
+initGate(); // last: all state above must exist before entering lobby
