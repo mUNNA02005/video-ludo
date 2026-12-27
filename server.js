@@ -140,7 +140,8 @@ function send(client, obj) {
 }
 function roomView(room) {
   return {
-    id: room.id, code: room.code || null, mode: room.mode, players: room.players,
+    id: room.id, code: room.code || null, kind: room.kind || 'public', hostId: room.hostId || null,
+    mode: room.mode, players: room.players,
     entry: room.entry, prize: room.prize, status: room.status,
     turn: room.turn, dice: room.dice, phase: room.phase, movable: room.movable,
     winner: room.winner, deadline: room.deadline, lastEvent: room.lastEvent,
@@ -159,7 +160,7 @@ function makeRoom(opts) {
   const players = opts.players === 2 ? 2 : 4;
   const colorIdx = players === 2 ? [0, 2] : [0, 1, 2, 3];
   const room = {
-    id: 'r' + (nextId++), code: opts.code || null,
+    id: 'r' + (nextId++), code: opts.code || null, kind: opts.kind || 'public', hostId: opts.hostId || null,
     mode: opts.mode === 'quick' ? 'quick' : 'classic',
     players, entry: [0, 50, 200, 1000].includes(opts.entry) ? opts.entry : 0,
     difficulty: ['easy', 'medium', 'hard'].includes(opts.difficulty) ? opts.difficulty : 'medium',
@@ -273,6 +274,20 @@ function leaveRoom(client, silent) {
   const room = rooms.get(client.roomId);
   client.roomId = null;
   if (!room) return;
+  // Host leaves a waiting friends room -> room closes, guests are told.
+  if (room.kind === 'friends' && room.status === 'waiting' && room.hostId === client.id) {
+    clearTimers(room);
+    if (room.code) invites.delete(room.code);
+    room.seats.forEach(s => {
+      if (s.client && s.client !== client) {
+        s.client.roomId = null;
+        send(s.client, { type: 'roomClosed', text: 'Host match ছেড়ে গেছে, তাই এই room বন্ধ হয়ে গেছে। Play with Friends দিয়ে নিজে নতুন match বানাও।' });
+      }
+      s.client = null; s.name = null;
+    });
+    rooms.delete(room.id);
+    return;
+  }
   const seat = room.seats.find(s => s.client === client);
   if (seat) {
     if (room.status === 'waiting') { seat.client = null; seat.name = null; }
@@ -346,9 +361,14 @@ wss.on('connection', ws => {
     try { msg = JSON.parse(raw.toString()); } catch { return; }
     const room = rooms.get(client.roomId);
     switch (msg.type) {
-      case 'name':
+      case 'name': {
         client.name = String(msg.name || 'Player').slice(0, 24) || 'Player';
+        if (room && room.status === 'waiting') {
+          const seat = room.seats.find(s => s.client === client);
+          if (seat) { seat.name = client.name; broadcastState(room); }
+        }
         break;
+      }
       case 'queue': {
         leaveRoom(client, true);
         queue = queue.filter(q => q.client !== client);
@@ -382,7 +402,7 @@ wss.on('connection', ws => {
         leaveRoom(client, true);
         queue = queue.filter(q => q.client !== client);
         const code = makeCode();
-        const r = makeRoom({ ...msg, code });
+        const r = makeRoom({ ...msg, code, kind: 'friends', hostId: client.id });
         invites.set(code, r.id);
         seatClient(r, client);
         send(client, { type: 'inviteCreated', code });
@@ -392,18 +412,25 @@ wss.on('connection', ws => {
       case 'joinInvite': {
         const code = String(msg.code || '').toUpperCase().trim();
         const r = rooms.get(invites.get(code));
-        if (!r) { send(client, { type: 'error', code: 'not_found', text: 'এই invite link-এর match আর নেই (সময় শেষ বা host চলে গেছে)। Public Match বা Computer-এর সঙ্গে খেলো।' }); break; }
+        if (!r) { send(client, { type: 'error', code: 'not_found', text: 'এই invite link-এর match আর নেই (সময় শেষ বা host চলে গেছে)। Play with Friends, Public Match বা Computer-এর সঙ্গে খেলো।' }); break; }
         if (r.seats.some(s => s.client === client)) { broadcastState(r); break; } // already in: link re-opened
-        if (r.status !== 'waiting') { send(client, { type: 'error', code: 'started', text: 'এই match ইতিমধ্যে শুরু হয়ে গেছে। Public Match বা Computer-এর সঙ্গে খেলো।' }); break; }
+        if (r.status !== 'waiting') { send(client, { type: 'error', code: 'started', text: 'এই match ইতিমধ্যে শুরু হয়ে গেছে। Play with Friends, Public Match বা Computer-এর সঙ্গে খেলো।' }); break; }
         leaveRoom(client, true);
         queue = queue.filter(q => q.client !== client);
-        if (!seatClient(r, client)) { send(client, { type: 'error', code: 'full', text: 'এই room ভরে গেছে। Public Match বা Computer-এর সঙ্গে খেলো।' }); break; }
+        if (!seatClient(r, client)) { send(client, { type: 'error', code: 'full', text: 'এই room ভরে গেছে। Play with Friends, Public Match বা Computer-এর সঙ্গে খেলো।' }); break; }
+        // No auto-start: host sees the friend arrive and presses Start Match
+        // (or waits for more friends). Invite stays valid until start.
         broadcastState(r);
-        if (r.seats.every(s => s.client)) { invites.delete(code); startRoom(r); }
         break;
       }
       case 'startInvite': {
         if (!room || room.status !== 'waiting') break;
+        if (room.kind === 'friends' && room.hostId !== client.id) break; // host only
+        const humans = room.seats.filter(s => s.client).length;
+        if (humans < 2 && !msg.withBots) {
+          send(client, { type: 'error', code: 'need_friend', text: 'আগে বন্ধুকে invite link পাঠাও — বন্ধু join করলেই Start করা যাবে।' });
+          break;
+        }
         if (room.code) invites.delete(room.code);
         startRoom(room); // fills empty seats with bots
         break;

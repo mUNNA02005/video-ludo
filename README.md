@@ -11,9 +11,12 @@ against the computer. Completely free to run on a free hosting tier.
   straight to the lobby with camera on — no repeated popup. Camera-free
   choice is remembered too, with Bengali help text if permission is blocked
 - 🌍 Public Match queue (2 or 4 players) with "start now with bots" option
-- 👥 Invite by link only — opening the invite link auto-joins the match
-  room, no code to type or share. Expired/full rooms show a Bengali
-  message with Public Match / Computer options
+- 👥 **Play with Friends** — one tap goes straight into a waiting room
+  ("Waiting for your friend…") with an invite-link popup (WhatsApp /
+  Messenger copy / Share / Copy). The friend opens the link and lands
+  directly in the same waiting room; the host then presses Start Match.
+  No code is ever typed or shown. Expired/full/started links show a
+  Bengali message with Play with Friends / Public Match / Computer options
 - 🎲 Full Ludo rules: roll 6 to leave base, capture, safe squares (★),
   extra turn on 6 / capture / finishing a token, exact roll to finish
 - Classic (4 tokens) and Quick (2 tokens) modes, 2/4 players

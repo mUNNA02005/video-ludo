@@ -65,6 +65,14 @@ assert.deepStrictEqual(legalMoves([55, 53], 3), [1], 'exact finish only');
   assert.ok(!appJs.includes('joinCodeInput'), 'no code-entry field in client');
   assert.ok(!appJs.includes('Room code'), 'share text has no code');
   assert.ok(appJs.includes('maybeAutoJoin'), 'invite link auto-joins');
+  // Play with Friends simple flow: button, waiting room, share popup
+  assert.ok(appJs.includes('playFriendsBtn'), 'Play with Friends button wired');
+  assert.ok(appJs.includes('Waiting for your friend'), 'host waiting text');
+  assert.ok(appJs.includes('Waiting for host to start'), 'guest waiting text');
+  assert.ok(appJs.includes('https://wa.me/?text='), 'WhatsApp share link');
+  assert.ok(appJs.includes('messengerBtn'), 'Messenger copy button');
+  assert.ok(appJs.includes('openInviteModal'), 'invite popup');
+  assert.ok(!appJs.includes('createInviteBtn') && !appJs.includes('inviteBox'), 'old confusing invite UI gone');
   // permission remembered
   assert.ok(appJs.includes("localStorage.setItem('vl_perm', 'granted')"), 'permission choice saved');
   assert.ok(appJs.includes("localStorage.getItem('vl_perm')"), 'returning visit skips gate');
@@ -133,6 +141,10 @@ function client(name) {
   assert.ok(!page.body.includes('Room code'), 'no room code shown to players');
   assert.ok(page.body.includes('id="corners"'), 'home-corner video layer present');
   assert.ok(!page.body.includes('id="tiles"'), 'old top tiles removed');
+  assert.ok(page.body.includes('Play with Friends'), 'Play with Friends option in lobby');
+  assert.ok(page.body.includes('id="waitingBox"') && page.body.includes('Waiting for your friend'), 'waiting room screen');
+  assert.ok(page.body.includes('id="inviteModal"') && page.body.includes('WhatsApp'), 'invite popup with WhatsApp');
+  assert.ok(!page.body.includes('createInviteBtn'), 'old Invite room button removed');
 
   const a = await client('Alice');
   const b = await client('Bob');
@@ -143,7 +155,17 @@ function client(name) {
   const inv = await a.waitFor(m => m.type === 'inviteCreated', 'invite code');
   assert.strictEqual(inv.code.length, 6, '6-char code');
 
+  const hostWait = await a.waitFor(m => m.type === 'state' && m.room.status === 'waiting' && m.room.kind === 'friends', 'host waiting room');
+  assert.strictEqual(hostWait.room.hostId, helloA.id, 'host marked');
+  assert.strictEqual(hostWait.room.seats.filter(x => x.name).length, 1, 'host alone waiting');
   b.send({ type: 'joinInvite', code: inv.code.toLowerCase() });
+  const joined = await a.waitFor(m => m.type === 'state' && m.room.status === 'waiting' && m.room.seats.filter(x => x.name).length === 2, 'friend joined waiting room');
+  assert.ok(joined.room.seats.some(x => x.name === 'Bob'), 'host sees friend arrive');
+  await b.waitFor(m => m.type === 'state' && m.room.status === 'waiting', 'guest in waiting room');
+  b.send({ type: 'startInvite' }); // guest must not start
+  await new Promise(r => setTimeout(r, 300));
+  assert.ok(!a.msgs.some(m => m.type === 'state' && m.room.status === 'playing'), 'guest cannot start match');
+  a.send({ type: 'startInvite' }); // host starts
   const started = await a.waitFor(m => m.type === 'state' && m.room.status === 'playing', 'match start');
   assert.strictEqual(started.room.seats.length, 2);
   assert.strictEqual(started.room.seats[0].tokens.length, 2, 'quick mode = 2 tokens');
@@ -188,10 +210,37 @@ function client(name) {
   const e = await client('Emon');
   await e.waitFor(m => m.type === 'hello', 'hello');
   e.send({ type: 'createInvite', mode: 'classic', players: 4, entry: 0 });
-  await e.waitFor(m => m.type === 'inviteCreated', 'invite 2');
-  e.send({ type: 'startInvite' });
-  await e.waitFor(m => m.type === 'state' && m.room.status === 'playing', 'invite early start');
+  const inv2 = await e.waitFor(m => m.type === 'inviteCreated', 'invite 2');
+  e.send({ type: 'startInvite' }); // alone, no bots flag -> refused
+  const needFriend = await e.waitFor(m => m.type === 'error' && m.code === 'need_friend', 'start refused while alone');
+  assert.ok(/বন্ধু/.test(needFriend.text), 'Bengali need-friend message');
+  e.send({ type: 'startInvite', withBots: true });
+  await e.waitFor(m => m.type === 'state' && m.room.status === 'playing', 'invite bot start');
   d.ws.close(); e.ws.close();
+
+  // waiting-room edge cases: guest leaves -> seat frees; host leaves -> room closes
+  const h = await client('Host');
+  const g = await client('Guest');
+  await h.waitFor(m => m.type === 'hello', 'hello');
+  await g.waitFor(m => m.type === 'hello', 'hello');
+  h.send({ type: 'createInvite', mode: 'classic', players: 4, entry: 0 });
+  const inv3 = await h.waitFor(m => m.type === 'inviteCreated', 'invite 3');
+  g.send({ type: 'joinInvite', code: inv3.code });
+  await h.waitFor(m => m.type === 'state' && m.room.seats.filter(x => x.name).length === 2, 'guest in');
+  g.send({ type: 'leave' });
+  const freed = await h.waitFor(m => m.type === 'state' && m.room.status === 'waiting' && m.room.seats.filter(x => x.name).length === 1, 'seat freed after guest leaves');
+  assert.strictEqual(freed.room.seats[0].name, 'Host', 'host still waiting');
+  g.send({ type: 'joinInvite', code: inv3.code }); // rejoin same link
+  await h.waitFor(m => m.type === 'state' && m.room.seats.filter(x => x.name).length === 2, 'guest rejoined');
+  h.send({ type: 'leave' }); // host leaves -> guest informed, room gone
+  const closed = await g.waitFor(m => m.type === 'roomClosed', 'guest told room closed');
+  assert.ok(/Host/.test(closed.text), 'roomClosed Bengali message');
+  const late = await client('Late');
+  await late.waitFor(m => m.type === 'hello', 'hello');
+  late.send({ type: 'joinInvite', code: inv3.code });
+  const gone = await late.waitFor(m => m.type === 'error', 'closed room link dead');
+  assert.strictEqual(gone.code, 'not_found');
+  h.ws.close(); g.ws.close(); late.ws.close();
 
   // expired / bogus invite link -> clear Bengali error, no crash
   const f = await client('Faruk');
