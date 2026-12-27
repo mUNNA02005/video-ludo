@@ -46,7 +46,9 @@ input{width:100%;padding:13px;border-radius:12px;border:2px solid var(--card2);b
 .tile.corner.turn{border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--accent),0 0 16px var(--accent)}
 .tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .tile.me video{transform:scaleX(-1)}
-.tile .tname{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:800;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
+/* name pill on the TOP edge; base tokens line the bottom edge, so
+   the face in the middle of the corner stays fully clear */
+.tile .tname{position:absolute;left:0;top:0;max-width:72%;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:800;padding:3px 8px 3px 6px;border-radius:0 0 10px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
 .tile .avatar{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.5)}
 .tile .tbtns{position:absolute;top:2px;right:2px;display:flex;gap:2px;z-index:3}
 .tile .tbtns button{border:0;background:rgba(0,0,0,.55);color:#fff;border-radius:8px;font-size:11px;padding:3px 5px;cursor:pointer}
@@ -61,6 +63,10 @@ input{width:100%;padding:13px;border-radius:12px;border:2px solid var(--card2);b
 .token{position:absolute;width:5.6%;height:5.6%;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.45);transform:translate(-50%,-50%);transition:left .38s ease,top .38s ease;pointer-events:auto;cursor:pointer;z-index:3}
 .token::after{content:'';position:absolute;inset:26%;background:rgba(255,255,255,.9);border-radius:50%}
 .token.movable{animation:pulse .7s infinite alternate;z-index:5}
+/* base tokens: one small line along the corner's bottom edge (face
+   stays clear); invisible padding keeps the tap target comfortable */
+.token.base{width:5.2%;height:5.2%}
+.token.base::before{content:'';position:absolute;inset:-7px;border-radius:50%}
 @keyframes pulse{from{box-shadow:0 0 0 2px #fff,0 0 6px var(--accent)}to{box-shadow:0 0 0 4px var(--accent),0 0 18px var(--accent)}}
 #confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:9}
 .conf{position:absolute;top:-4%;width:9px;height:14px;animation:fall 2.6s linear forwards}

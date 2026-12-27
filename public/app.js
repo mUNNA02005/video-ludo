@@ -3,12 +3,14 @@ const $ = id => document.getElementById(id);
 const COLORS = ['#e63946', '#2a9d8f', '#ffb703', '#4361ee'];
 const COLOR_NAMES = ['লাল', 'সবুজ', 'হলুদ', 'নীল'];
 /* Direction: tokens advance via the LEFT side first (owner's fix).
-   Red leaves base at [0,6] (left arm), goes right along y=6, up the
+   Red leaves base at [1,6] (left arm, one square further forward
+   than the classic spot — owner's fix), goes right along y=6, up the
    left column of the top arm [6,5]->[6,0], across the top, down the
    right side, across the bottom, back up the left. Must match
-   server.js TRACK exactly. Starts: red 0, green 39, yellow 26, blue 13. */
-const OFFSETS = [0, 39, 26, 13];
-const SAFE = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
+   server.js TRACK exactly. Starts: red 1, green 40, yellow 27, blue 14.
+   Progress: 0..50 main track, 51..55 home column, 56 finished. */
+const OFFSETS = [1, 40, 27, 14];
+const SAFE = new Set([1, 9, 14, 22, 27, 35, 40, 48]);
 const PATH = [
   [0,6],[1,6],[2,6],[3,6],[4,6],[5,6],
   [6,5],[6,4],[6,3],[6,2],[6,1],[6,0],
@@ -29,11 +31,19 @@ const HOME_COL = [
   [[13,7],[12,7],[11,7],[10,7],[9,7]],   // yellow: right arm middle row <-
   [[7,1],[7,2],[7,3],[7,4],[7,5]]        // blue: top arm middle column v
 ];
+/* Base tokens sit in ONE horizontal line along the bottom edge of
+   their home corner (owner fix), so they never cover the player's
+   video face in the middle of the corner. Corner tiles span roughly
+   grid 0.2-5.8 (left) / 9.2-14.8 (right) and 0.2-5.8 (top) /
+   9.2-14.8 (bottom); the line sits just inside the bottom edge.
+   Quick mode (2 tokens) uses the two middle slots, still one line. */
+const BASE_LINE_Y = [5.15, 14.15, 14.15, 5.15];        // by colour
+const BASE_LINE_X = [1.05, 2.35, 3.65, 4.95];          // left corners
 const BASE_SLOTS = [
-  [[1.8,1.8],[4.2,1.8],[1.8,4.2],[4.2,4.2]],
-  [[1.8,10.8],[4.2,10.8],[1.8,13.2],[4.2,13.2]],
-  [[10.8,10.8],[13.2,10.8],[10.8,13.2],[13.2,13.2]],
-  [[10.8,1.8],[13.2,1.8],[10.8,4.2],[13.2,4.2]]
+  BASE_LINE_X.map(x => [x, BASE_LINE_Y[0]]),
+  BASE_LINE_X.map(x => [x, BASE_LINE_Y[1]]),
+  BASE_LINE_X.map(x => [x + 9, BASE_LINE_Y[2]]),
+  BASE_LINE_X.map(x => [x + 9, BASE_LINE_Y[3]])
 ];
 
 /* ---------- profile (localStorage) ---------- */
@@ -295,10 +305,14 @@ function buildBoard() {
   }
 }
 buildBoard();
-function tokenXY(color, progress, tokenIdx) {
-  if (progress === -1) return BASE_SLOTS[color][tokenIdx % 4];
-  if (progress === 57) return [7.5 + (tokenIdx % 2 ? .45 : -.45), 7.5 + (tokenIdx < 2 ? -.45 : .45)];
-  if (progress >= 52) { const [x, y] = HOME_COL[color][progress - 52]; return [x + .5, y + .5]; }
+function tokenXY(color, progress, tokenIdx, tokenCount) {
+  if (progress === -1) {
+    // one line at the corner's bottom edge; 2-token Quick mode centred
+    const slot = tokenCount === 2 ? tokenIdx + 1 : tokenIdx % 4;
+    return BASE_SLOTS[color][slot];
+  }
+  if (progress === 56) return [7.5 + (tokenIdx % 2 ? .45 : -.45), 7.5 + (tokenIdx < 2 ? -.45 : .45)];
+  if (progress >= 51) { const [x, y] = HOME_COL[color][progress - 51]; return [x + .5, y + .5]; }
   const [x, y] = PATH[(OFFSETS[color] + progress) % 52];
   return [x + .5, y + .5];
 }
@@ -319,7 +333,8 @@ function renderTokens() {
         wrap.appendChild(el); tokenEls[key] = el;
       }
       el.style.background = COLORS[seat.color];
-      let [x, y] = tokenXY(seat.color, p, ti);
+      let [x, y] = tokenXY(seat.color, p, ti, seat.tokens.length);
+      el.classList.toggle('base', p === -1);
       const sk = x.toFixed(1) + ',' + y.toFixed(1);
       const n = stackCount[sk] = (stackCount[sk] || 0) + 1;
       if (n > 1 && p !== -1) { x += (n - 1) * .22; y -= (n - 1) * .22; }
