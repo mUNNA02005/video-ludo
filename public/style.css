@@ -104,3 +104,39 @@ input{width:100%;padding:13px;border-radius:12px;border:2px solid var(--card2);b
 #inviteLink{font-size:13px;margin:10px 0;text-align:center}
 .waitPulse{animation:waitPulse 1.2s infinite alternate}
 @keyframes waitPulse{from{opacity:.55}to{opacity:1}}
+
+/* ===== Live Ludo — Royal Adda Night premium theme =====
+   Deep navy + gold. Default (classic) theme is the premium look;
+   shop themes still override the palette variables. */
+:root{--bg:#0b1030;--card:#141a45;--card2:#1d2560;--muted:#c3c8ee;--accent:#ffb703;--gold:#ffd166;--board-bg:#fff6e3}
+body{background:radial-gradient(900px 520px at 50% -8%,rgba(255,183,3,.20),transparent 60%),radial-gradient(700px 500px at 90% 110%,rgba(67,97,238,.25),transparent 60%),linear-gradient(165deg,#0b1030,#070a24 70%)}
+.brandName{background:linear-gradient(92deg,#ffe29a,#ffb703 55%,#ff8fab);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;letter-spacing:.3px}
+.brand{line-height:1.15}
+.tagline{font-size:11.5px;font-weight:700;color:var(--muted)}
+.card,.card2{border:1px solid rgba(255,209,102,.28);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
+.btn.gold{background:linear-gradient(145deg,#ffe29a,#ffb703 60%,#f59e0b);color:#3a2a00;box-shadow:0 6px 18px rgba(255,183,3,.35)}
+.btn.friends{background:linear-gradient(145deg,#ffe9a8,#ffb703 55%,#f59e0b);border:1px solid rgba(255,255,255,.55)}
+.btn.primary{background:linear-gradient(145deg,#ff5d73,#e63946 65%,#c9184a);box-shadow:0 6px 18px rgba(230,57,70,.35)}
+.soundToggle{padding:5px 9px!important;font-size:15px;border-radius:999px;background:rgba(0,0,0,.35)}
+#boardWrap{border:3px solid rgba(255,183,3,.55);box-shadow:0 14px 36px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.15),0 0 26px rgba(255,183,3,.18)}
+/* premium centre medallion: 4 colour segments (blue top, yellow
+   right, green bottom, red left) inside a gold ring, navy core */
+#centerMedallion{position:absolute;left:40%;top:40%;width:20%;height:20%;z-index:1;pointer-events:none}
+.medalRing{position:absolute;inset:0;border-radius:50%;padding:4.5%;
+  background:conic-gradient(from -45deg,#4361ee 0 90deg,#ffb703 90deg 180deg,#2a9d8f 180deg 270deg,#e63946 270deg 360deg);
+  border:2.5px solid #ffd166;
+  box-shadow:0 0 0 2px rgba(11,16,48,.85),0 0 0 4px rgba(255,209,102,.75),0 6px 18px rgba(0,0,0,.5),inset 0 0 14px rgba(0,0,0,.45)}
+.medalRing::after{content:'';position:absolute;inset:0;border-radius:50%;
+  background:linear-gradient(135deg,rgba(255,255,255,.38),transparent 42%,transparent 68%,rgba(255,255,255,.14))}
+.medalCore{position:relative;width:100%;height:100%;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#26307a,#0b1030 72%);
+  border:2px solid rgba(255,209,102,.9);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ffe29a;text-align:center}
+.medalCrown{font-size:clamp(11px,3.4vw,18px);line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.medalName{font-size:clamp(6.5px,1.9vw,10px);font-weight:900;letter-spacing:1.2px;line-height:1.15;margin-top:1px;
+  background:linear-gradient(92deg,#ffe29a,#ffb703);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* wallet must never wrap under the brand on narrow phones */
+.topbar .brand{min-width:0;flex:1}
+.topbar .wallet{display:flex;align-items:center;flex:none}
+.wallet span{white-space:nowrap;padding:5px 9px;font-size:13px}
+.medalRing{padding:10%}

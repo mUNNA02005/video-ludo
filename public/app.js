@@ -63,26 +63,109 @@ function renderWallet() {
 }
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.remove('hidden'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.add('hidden'), 3200); }
 
-/* ---------- sound (WebAudio, no files) ---------- */
-let audioCtx = null;
-function beep(freq, dur, delay) {
+/* ---------- professional sound pack (WebAudio, no files, free) ----------
+   Royal Adda Night palette: wooden dice, soft token ticks, drum thump
+   on capture, sparkle on six, bell on safe square, turn ding, friend
+   pop, win fanfare + coin jingle, quiet button tap. Master gain keeps
+   everything gentle; mute toggle is remembered. AudioContext is only
+   created/resumed after a user gesture (autoplay policy). */
+let audioCtx = null, masterGain = null;
+let soundOn = localStorage.getItem('vl_sound') !== 'off';
+function ensureAudio() {
+  if (!soundOn) return null;
   try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.frequency.value = freq; o.type = 'sine';
-    g.gain.setValueAtTime(0.12, audioCtx.currentTime + (delay || 0));
-    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (delay || 0) + dur);
-    o.connect(g).connect(audioCtx.destination);
-    o.start(audioCtx.currentTime + (delay || 0)); o.stop(audioCtx.currentTime + (delay || 0) + dur);
-  } catch {}
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.5;               // gentle overall level
+      const comp = audioCtx.createDynamicsCompressor();
+      masterGain.connect(comp).connect(audioCtx.destination);
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  } catch { return null; }
+}
+document.addEventListener('pointerdown', () => ensureAudio(), { passive: true });
+function tone(freq, dur, opts) {
+  const ctx = ensureAudio(); if (!ctx) return;
+  const o = opts || {};
+  const t0 = ctx.currentTime + (o.delay || 0);
+  const osc = ctx.createOscillator(), g = ctx.createGain();
+  osc.type = o.type || 'sine';
+  osc.frequency.setValueAtTime(freq, t0);
+  if (o.slideTo) osc.frequency.exponentialRampToValueAtTime(o.slideTo, t0 + dur);
+  const peak = o.gain || 0.12;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(peak, t0 + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(g).connect(masterGain);
+  osc.start(t0); osc.stop(t0 + dur + 0.05);
+}
+/* short filtered noise burst = wood/plastic knock (dice, token tick) */
+function knock(delay, freq, gain, dur) {
+  const ctx = ensureAudio(); if (!ctx) return;
+  const t0 = ctx.currentTime + (delay || 0);
+  const len = Math.max(1, Math.floor(ctx.sampleRate * (dur || 0.05)));
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
+  bp.frequency.value = freq || 1800; bp.Q.value = 1.1;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(gain || 0.16, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + (dur || 0.05));
+  src.connect(bp).connect(g).connect(masterGain);
+  src.start(t0);
 }
 const sfx = {
-  roll: () => { beep(300, .08); beep(420, .08, .09); },
-  move: () => beep(520, .09),
-  capture: () => { beep(700, .1); beep(350, .16, .1); },
-  win: () => [523, 659, 784, 1046].forEach((f, i) => beep(f, .22, i * .16)),
-  coin: () => { beep(900, .09); beep(1300, .14, .09); }
+  /* wooden dice: shake rattles then a final knock on the board */
+  roll: () => { for (let i = 0; i < 5; i++) knock(i * 0.07, 1400 + Math.random() * 900, 0.10, 0.04);
+                knock(0.38, 900, 0.20, 0.07); tone(190, 0.10, { type: 'triangle', gain: 0.10, delay: 0.38, slideTo: 130 }); },
+  /* one soft tick per square travelled */
+  step: (n) => { const steps = Math.min(6, Math.max(1, n || 1));
+                 for (let i = 0; i < steps; i++) knock(i * 0.09, 2100, 0.11, 0.035); },
+  move: () => knock(0, 2100, 0.11, 0.035),
+  leaveBase: () => { knock(0, 1200, 0.14, 0.05); tone(523, 0.14, { type: 'triangle', gain: 0.10, delay: 0.05 }); },
+  /* capture: low drum thump + falling sweep */
+  capture: () => { tone(150, 0.28, { type: 'sine', gain: 0.30, slideTo: 55 });
+                   knock(0, 500, 0.22, 0.09);
+                   tone(660, 0.20, { type: 'triangle', gain: 0.10, delay: 0.03, slideTo: 220 }); },
+  /* rolling a six: sparkle chime arpeggio */
+  six: () => [880, 1108, 1318, 1760].forEach((f, i) => tone(f, 0.22, { type: 'triangle', gain: 0.09, delay: 0.42 + i * 0.07 })),
+  /* safe square: soft bell with harmonic */
+  safe: () => { tone(1046, 0.45, { gain: 0.10 }); tone(2093, 0.30, { gain: 0.035 }); },
+  finishToken: () => [784, 1046].forEach((f, i) => tone(f, 0.25, { type: 'triangle', gain: 0.10, delay: i * 0.10 })),
+  /* your turn: gentle two-note ding */
+  turn: () => { tone(784, 0.16, { type: 'triangle', gain: 0.09 }); tone(1046, 0.22, { type: 'triangle', gain: 0.09, delay: 0.11 }); },
+  /* friend joined the waiting room: happy pop */
+  joined: () => { tone(520, 0.12, { type: 'sine', gain: 0.14, slideTo: 880 });
+                  tone(1175, 0.18, { type: 'triangle', gain: 0.08, delay: 0.10 }); },
+  start: () => [392, 523, 659].forEach((f, i) => tone(f, 0.20, { type: 'triangle', gain: 0.10, delay: i * 0.10 })),
+  /* win: fanfare + coin jingle */
+  win: () => { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone(f, 0.30, { type: 'triangle', gain: 0.13, delay: i * 0.15 }));
+               for (let i = 0; i < 7; i++) tone(1500 + Math.random() * 900, 0.12, { gain: 0.05, delay: 0.55 + i * 0.09 }); },
+  coin: () => { tone(988, 0.10, { type: 'triangle', gain: 0.10 }); tone(1319, 0.18, { type: 'triangle', gain: 0.10, delay: 0.09 }); },
+  tap: () => knock(0, 2600, 0.05, 0.025)
 };
+function renderSoundToggles() {
+  document.querySelectorAll('.soundToggle').forEach(b => {
+    b.textContent = soundOn ? '🔊' : '🔇';
+    b.classList.toggle('off', !soundOn);
+  });
+}
+document.querySelectorAll('.soundToggle').forEach(b => b.onclick = () => {
+  soundOn = !soundOn;
+  localStorage.setItem('vl_sound', soundOn ? 'on' : 'off');
+  renderSoundToggles();
+  if (soundOn) { ensureAudio(); sfx.tap(); }
+  toast(soundOn ? '🔊 Sound চালু' : '🔇 Sound বন্ধ');
+});
+renderSoundToggles();
+/* quiet tap on every button (specific event sounds play on top) */
+document.addEventListener('click', e => {
+  if (e.target.closest && e.target.closest('.btn') && !e.target.closest('.soundToggle')) sfx.tap();
+}, true);
 
 /* ---------- camera permission: ask once, remember forever ----------
    First visit shows the gate. After Allow (or camera-free choice) the
@@ -173,7 +256,7 @@ async function initGate() {
 }
 
 /* ---------- websocket ---------- */
-let ws = null, myId = null, room = null, deductedRoom = null, awardedRoom = null, countedRoom = null;
+let ws = null, myId = null, room = null, lastSoundSeq = 0, lastWaitingFriends = 0, deductedRoom = null, awardedRoom = null, countedRoom = null;
 let inviteCode = null;
 function connect() {
   if (ws && ws.readyState <= 1) return;
@@ -223,7 +306,7 @@ let invitePopupShownFor = null;
 $('playFriendsBtn').onclick = () => {
   if (!checkEntry()) return;
   sendName();
-  invitePopupShownFor = null;
+  invitePopupShownFor = null; lastWaitingFriends = 0;
   send({ type: 'createInvite', ...matchOpts() });
   toast('👥 Match room তৈরি হচ্ছে…');
 };
@@ -242,7 +325,7 @@ function closeInviteModal() { $('inviteModal').classList.add('hidden'); }
    is ever typed or shown to players. */
 function inviteText() {
   const url = location.origin + '/?join=' + inviteCode;
-  return { url, text: '🎲 Video Ludo খেলতে আসো! এই link-টা খুললেই সরাসরি আমার match-এ join হয়ে যাবে: ' + url };
+  return { url, text: '🎲 Live Ludo খেলতে আসো! মুখোমুখি লুডো, live video-তে — এই link-টা খুললেই সরাসরি আমার match-এ join হয়ে যাবে: ' + url };
 }
 function showJoinBanner(text, isError) {
   const b = $('joinBanner');
@@ -273,7 +356,7 @@ $('messengerBtn').onclick = async () => {
 };
 $('shareInviteBtn').onclick = async () => {
   const { text, url } = inviteText();
-  if (navigator.share) { try { await navigator.share({ title: 'Video Ludo', text, url }); } catch {} }
+  if (navigator.share) { try { await navigator.share({ title: 'Live Ludo', text, url }); } catch {} }
   else { await navigator.clipboard.writeText(text); toast('Invite copy হয়েছে!'); }
 };
 $('copyInviteBtn').onclick = async () => { await navigator.clipboard.writeText(inviteText().url); toast('📋 Invite link copy হয়েছে!'); };
@@ -326,8 +409,7 @@ function buildBoard() {
     OFFSETS.forEach((off, ci) => { const [sx, sy] = PATH[off]; if (sx === x && sy === y) c.style.background = COLORS[ci]; });
     const pi = PATH.findIndex(([px, py]) => px === x && py === y);
     if (pi >= 0 && SAFE.has(pi)) c.classList.add('safe');
-    if (x >= 6 && x <= 8 && y >= 6 && y <= 8) c.style.background = '#ffe9a8';
-    if (x === 7 && y === 7) c.textContent = '🏠';
+    if (x >= 6 && x <= 8 && y >= 6 && y <= 8) { c.style.background = '#0b1030'; c.style.borderColor = 'rgba(255,183,3,.35)'; }
     board.appendChild(c);
   }
 }
@@ -338,7 +420,14 @@ function tokenXY(color, progress, tokenIdx, tokenCount) {
     const slot = tokenCount === 2 ? tokenIdx + 1 : tokenIdx % 4;
     return BASE_SLOTS[color][slot];
   }
-  if (progress === 56) return [7.5 + (tokenIdx % 2 ? .45 : -.45), 7.5 + (tokenIdx < 2 ? -.45 : .45)];
+  if (progress === 56) {
+    /* finished tokens rest neatly in the premium centre medallion,
+       toward their own colour segment (red left, green bottom,
+       yellow right, blue top), in a tiny 2x2 cluster */
+    const FINISH_POS = [[6.75, 7.5], [7.5, 8.25], [8.25, 7.5], [7.5, 6.75]];
+    const [fx, fy] = FINISH_POS[color];
+    return [fx + (tokenIdx % 2 ? .17 : -.17), fy + (tokenIdx < 2 ? -.17 : .17)];
+  }
   if (progress >= 51) { const [x, y] = HOME_COL[color][progress - 51]; return [x + .5, y + .5]; }
   const [x, y] = PATH[(OFFSETS[color] + progress) % 52];
   return [x + .5, y + .5];
@@ -544,6 +633,8 @@ function renderWaiting(r, mySeat) {
   const humans = r.seats.filter(s => s.name && !s.isBot);
   const isHost = r.hostId ? r.hostId === myId : mySeat === 0;
   const friends = humans.filter(s => s.id !== myId);
+  if (isHost && friends.length > lastWaitingFriends) sfx.joined();
+  lastWaitingFriends = friends.length;
   $('waitingSeats').innerHTML = r.seats.map(s =>
     '<div class="seat' + (s.name ? '' : ' empty') + '">' +
     (s.name ? escapeHtml(s.name) + (s.id === myId ? ' (তুমি)' : '') + (s.id === r.hostId ? ' 👑' : '') : '⏳ খালি আসন') +
@@ -597,16 +688,28 @@ function onState(r) {
   if (r.entry > 0 && deductedRoom !== r.id) { deductedRoom = r.id; profile.coins -= r.entry; saveProfile(); }
   renderTiles(); renderTokens(); ensureMesh();
   const diceEl = $('dice');
+  const ev = r.lastEvent;
+  const newEvent = ev && ev.seq && ev.seq !== lastSoundSeq;
+  if (newEvent) lastSoundSeq = ev.seq;
   if (r.dice) {
-    if (!prev || prev.dice !== r.dice || (r.lastEvent && r.lastEvent.kind === 'roll')) {
-      diceEl.classList.remove('rolling'); void diceEl.offsetWidth; diceEl.classList.add('rolling'); sfx.roll();
+    if (newEvent && ev.kind === 'roll') {
+      diceEl.classList.remove('rolling'); void diceEl.offsetWidth; diceEl.classList.add('rolling');
+      sfx.roll();
+      if (ev.dice === 6) sfx.six();
     }
     diceEl.textContent = DICE_FACES[r.dice - 1];
   } else diceEl.textContent = '🎲';
-  if (r.lastEvent && r.lastEvent.kind === 'move' && (!prev || prev.lastEvent !== r.lastEvent)) {
-    if (r.lastEvent.captured && r.lastEvent.captured.length) { sfx.capture(); toast('⚔️ গুটি কাটা হয়েছে!'); }
-    else sfx.move();
+  if (newEvent && ev.kind === 'start') sfx.start();
+  if (newEvent && ev.kind === 'move') {
+    if (ev.leftBase) sfx.leaveBase();
+    else sfx.step(ev.dice);
+    if (ev.captured && ev.captured.length) { setTimeout(() => sfx.capture(), 120); toast('⚔️ গুটি কাটা হয়েছে!'); }
+    else if (ev.finishedToken) setTimeout(() => sfx.finishToken(), 150);
+    else if (ev.safe) setTimeout(() => sfx.safe(), 150);
   }
+  /* your-turn ding when the turn passes to me (not on every state) */
+  if (r.status === 'playing' && r.turn === mySeat && r.phase === 'roll' &&
+      prev && !(prev.status === 'playing' && prev.turn === mySeat && prev.phase === 'roll')) sfx.turn();
   const turnSeat = r.seats[r.turn];
   if (r.status === 'finished') {
     const iWon = r.winner === mySeat;
@@ -677,3 +780,17 @@ function floatEmoji(e) {
 }
 renderWallet();
 initGate(); // last: all state above must exist before entering lobby
+
+/* ---------- PWA offline shell ----------
+   After the first visit the app shell (page, style, script, icons) is
+   cached, so Live Ludo opens even with no internet. Multiplayer,
+   video/voice and invite rooms still need internet — the game itself
+   runs on the server, so offline play is NOT faked here. */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+function offlineNotice() {
+  if (!navigator.onLine) toast('📴 Offline আছো — খেলতে internet লাগবে (multiplayer/video server-এ চলে)');
+}
+window.addEventListener('offline', offlineNotice);
+window.addEventListener('online', () => toast('✅ Online ফিরে এসেছে'));

@@ -3,8 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Video Ludo — ভিডিও লুডু</title>
-<meta name="description" content="Play Ludo with live video and voice in your mobile browser. বন্ধুদের সঙ্গে মুখ দেখে লুডু খেলো।">
+<title>Live Ludo — মুখোমুখি লুডো</title>
+<meta name="theme-color" content="#0b1030">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="description" content="Live Ludo — মুখোমুখি লুডো, বন্ধুদের সাথে live video-তে। Play Ludo face-to-face with live video and voice in your mobile browser.">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23e63946'/><circle cx='30' cy='30' r='11' fill='white'/><circle cx='70' cy='30' r='11' fill='white'/><circle cx='50' cy='50' r='11' fill='white'/><circle cx='30' cy='70' r='11' fill='white'/><circle cx='70' cy='70' r='11' fill='white'/></svg>">
 </head>
@@ -14,8 +17,8 @@
 <div id="gate" class="overlay hidden">
   <div class="card">
     <div class="logo">🎲</div>
-    <h1>Video Ludo</h1>
-    <p class="sub">মুখ দেখে, কথা বলে লুডু খেলো</p>
+    <h1 class="brandName">Live Ludo</h1>
+    <p class="sub">মুখোমুখি লুডো — বন্ধুদের সাথে live video-তে</p>
     <div id="gateAsk">
       <p>খেলা শুরুর আগে <b>camera ও microphone</b>-এর অনুমতি দাও।<br>
       Allow করলে অন্য player-রা তোমাকে দেখতে ও শুনতে পাবে।</p>
@@ -46,8 +49,8 @@
 <!-- Lobby -->
 <div id="lobby" class="screen hidden">
   <header class="topbar">
-    <div class="brand">🎲 Video Ludo</div>
-    <div class="wallet"><span id="coinBal">🪙 0</span><span id="gemBal">💎 0</span></div>
+    <div class="brand">🎲 <span class="brandName">Live Ludo</span><div class="tagline">মুখোমুখি লুডো — বন্ধুদের সাথে live video-তে</div></div>
+    <div class="wallet"><button id="soundBtn" class="btn small soundToggle" title="Sound on/off">🔊</button><span id="coinBal">🪙 0</span><span id="gemBal">💎 0</span></div>
   </header>
 
   <div class="profile card2">
@@ -121,7 +124,7 @@
   <header class="topbar">
     <button id="leaveBtn" class="btn small ghost">⬅ Leave</button>
     <div id="matchInfo" class="muted"></div>
-    <div class="wallet"><span id="coinBal2">🪙 0</span></div>
+    <div class="wallet"><button id="soundBtn2" class="btn small soundToggle" title="Sound on/off">🔊</button><span id="coinBal2">🪙 0</span></div>
   </header>
   <div id="waitingBox" class="card2 hidden">
     <div id="waitingTitle">⏳ Waiting for your friend…</div>
@@ -132,7 +135,7 @@
     <button id="startWithBotsBtn" class="btn ghost">🤖 Bot দিয়ে শুরু করো</button>
     <button id="cancelWaitBtn" class="btn ghost">✖ Cancel / বের হয়ে যাও</button>
   </div>
-  <div id="boardWrap"><div id="board"></div><div id="corners"></div><div id="tokens"></div><div id="confetti"></div></div>
+  <div id="boardWrap"><div id="board"></div><div id="centerMedallion" aria-hidden="true"><div class="medalRing"><div class="medalCore"><div class="medalCrown">👑</div><div class="medalName">LIVE<br>LUDO</div></div></div></div><div id="corners"></div><div id="tokens"></div><div id="confetti"></div></div>
   <div id="statusLine"></div>
   <div class="controls">
     <button id="camBtn" class="btn round">📷</button>
