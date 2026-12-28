@@ -246,3 +246,228 @@ body{background:radial-gradient(900px 520px at 50% -8%,rgba(255,183,3,.20),trans
 #nameInput:focus{outline:2px solid var(--accent);border-color:var(--accent)}
 
 .tagline{white-space:nowrap;font-size:10.5px}
+
+/* ===== Premium redesign 2026-12-28 (owner screenshot style) =====
+   Saturated yards + white inner yard + pin tokens, original premium
+   interpretation: refined gradients, bevels, soft shadows, no cartoon
+   bounce/chunky buttons. Gameplay untouched. */
+body{font-family:'Segoe UI',system-ui,Roboto,'Helvetica Neue',sans-serif;
+  background:radial-gradient(900px 520px at 50% -10%,rgba(212,175,55,.14),transparent 60%),
+  radial-gradient(760px 560px at 92% 112%,rgba(29,99,201,.16),transparent 62%),
+  linear-gradient(168deg,#0d1233,#060818 72%)}
+.brandName{background:linear-gradient(94deg,#f6e2a8,#d4af37 58%,#b8860b);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.gameTitle{font-size:42px;letter-spacing:1.5px;font-weight:800;filter:none}
+.gameTitleSm{font-size:23px;letter-spacing:1px;filter:none}
+.tagline{color:#aab2dd;font-weight:600;letter-spacing:.2px}
+.card,.card2{background:linear-gradient(165deg,rgba(30,38,92,.92),rgba(16,20,56,.96));
+  border:1px solid rgba(212,175,55,.32);border-radius:18px;
+  box-shadow:0 18px 44px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.gameCard{border:1px solid rgba(212,175,55,.5);border-radius:22px;
+  box-shadow:0 26px 60px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.1)}
+#gate{background:radial-gradient(560px 360px at 50% -6%,rgba(212,175,55,.16),transparent 62%),
+  linear-gradient(168deg,#0d1233,#05071a 74%)}
+.gameHero{gap:14px;margin:6px 0 10px}
+.heroDice{font-size:44px;animation:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+.heroPawn{width:26px;height:38px;animation:none}
+.heroPawn::before{left:8%;width:84%;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);
+  border:1.5px solid rgba(255,255,255,.9);
+  background:radial-gradient(circle at 36% 30%,#fff,#dfe5ee 42%,#98a4b8 78%,#5f6b80);
+  box-shadow:0 4px 7px rgba(0,0,0,.5),inset 0 -3px 5px rgba(0,0,0,.28)}
+.heroPawn::after{left:12%;width:76%;height:20%;border:1.5px solid rgba(255,255,255,.85)}
+.hp-red::after{background:radial-gradient(ellipse at 50% 32%,#ff7a8a,#d92038 55%,#7f0d1e)}
+.hp-green::after{background:radial-gradient(ellipse at 50% 32%,#4ade80,#0a9d58 55%,#045c33)}
+.hp-yellow::after{background:radial-gradient(ellipse at 50% 32%,#ffd34d,#f2a900 55%,#9a6200)}
+.hp-blue::after{background:radial-gradient(ellipse at 50% 32%,#6db3f2,#1d63c9 55%,#0d2f6e)}
+.brandDice{animation:none}
+/* refined buttons: flat premium, no chunky cartoon 3D */
+.btn{border-radius:12px;font-weight:700;letter-spacing:.2px;
+  box-shadow:0 8px 20px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.14);
+  transition:transform .08s,box-shadow .08s,filter .08s}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(1px);box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.btn.primary{background:linear-gradient(160deg,#e8324a,#b3122c);color:#fff}
+.btn.gold{background:linear-gradient(160deg,#e9c766,#c99612);color:#2e2100;
+  box-shadow:0 8px 22px rgba(201,150,18,.28),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn.playBtn{font-size:18px;padding:16px;letter-spacing:.6px;
+  box-shadow:0 12px 28px rgba(179,18,44,.4),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.friends{font-size:19px;padding:17px 16px}
+.btn.ghost{box-shadow:none;border-color:rgba(170,178,221,.45);color:#c3c8ee}
+.seg button{border-radius:10px;box-shadow:none;background:rgba(255,255,255,.05);
+  border:1px solid rgba(170,178,221,.28);font-weight:600}
+.seg button.on{background:linear-gradient(160deg,#e9c766,#c99612);color:#2e2100;
+  border-color:rgba(233,199,102,.8);box-shadow:0 6px 16px rgba(201,150,18,.25)}
+.shop button{border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(170,178,221,.28)}
+.shop button.on{border-color:#d4af37;background:rgba(212,175,55,.14)}
+.wallet span{background:rgba(255,255,255,.07);border:1px solid rgba(212,175,55,.35);font-weight:700}
+#nameInput{border-radius:12px;font-weight:600;background:rgba(255,255,255,.06);
+  border:1px solid rgba(170,178,221,.35)}
+#lobby .profile{border:1px solid rgba(212,175,55,.35)}
+.label{color:#aab2dd;font-weight:600;letter-spacing:.4px;text-transform:uppercase;font-size:12px}
+
+/* --- premium board frame + cells --- */
+#boardWrap{border:5px solid #1a2050;border-radius:18px;background:#fffdf6;
+  box-shadow:0 22px 48px rgba(0,0,0,.58),0 0 0 1.5px rgba(212,175,55,.75),
+  0 0 0 7px rgba(13,18,51,.9),0 0 34px rgba(212,175,55,.14),
+  inset 0 0 0 1px rgba(0,0,0,.18)}
+.cell{background:linear-gradient(160deg,#ffffff,#f6f1e4);
+  border:1px solid #ddd5c2;color:#8a8271}
+.cell.yard{background:linear-gradient(150deg,var(--yc-light),var(--yc) 48%,var(--yc-dark));
+  border-color:rgba(0,0,0,.16)}
+.cell.yard-inner{background:linear-gradient(160deg,#ffffff,#f3efe4);
+  border-color:#e3dcc9;box-shadow:inset 0 1px 3px rgba(0,0,0,.08)}
+.cell.home-col{background:linear-gradient(150deg,var(--yc-light),var(--yc) 55%,var(--yc-dark));
+  border-color:rgba(0,0,0,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 3px rgba(0,0,0,.22)}
+.cell.start-cell{background:radial-gradient(circle at 50% 50%,#fff 0 26%,var(--yc-light) 30%,var(--yc) 62%,var(--yc-dark));
+  border-color:rgba(0,0,0,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.cell.safe::after{content:'★';color:#c99612;font-size:13px;
+  text-shadow:0 1px 0 #fff,0 0 4px rgba(201,150,18,.45)}
+.cell.arrow-cell::after{content:attr(data-arrow);color:#9a917c;font-size:12px;font-weight:700}
+.cell.centre-cell{background:#0d1233;border-color:rgba(212,175,55,.3)}
+/* centre medallion: slimmer gold ring, deep navy core */
+.medalRing{border:2px solid #d4af37;padding:9%;
+  background:conic-gradient(from -45deg,#1d63c9 0 90deg,#f2a900 90deg 180deg,#0a9d58 180deg 270deg,#d92038 270deg 360deg);
+  box-shadow:0 0 0 2px rgba(13,18,51,.9),0 0 0 3.5px rgba(212,175,55,.65),0 8px 20px rgba(0,0,0,.5)}
+.medalCore{background:radial-gradient(circle at 38% 30%,#232c6e,#0a0e2c 74%);
+  border:1.5px solid rgba(212,175,55,.85)}
+.medalName{background:linear-gradient(94deg,#f6e2a8,#d4af37);
+  -webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:1.6px}
+
+/* --- corner yard: saturated frame, white inner panel, name plate --- */
+.tile.corner{width:37.4%;height:37.4%;border:0;border-radius:10px;
+  background:linear-gradient(150deg,var(--yc-light),var(--yc) 46%,var(--yc-dark));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -6px 14px rgba(0,0,0,.28),
+  inset 0 0 0 1px rgba(0,0,0,.18)}
+.corner-tl{left:1.3%;top:1.3%}.corner-bl{left:1.3%;bottom:1.3%}
+.corner-br{right:1.3%;bottom:1.3%}.corner-tr{right:1.3%;top:1.3%}
+.tile.corner::before{content:'';position:absolute;inset:15.5% 15.5% 19%;
+  background:linear-gradient(165deg,#ffffff,#f1ecdd);border-radius:8px;
+  box-shadow:inset 0 2px 7px rgba(0,0,0,.16),0 1px 0 rgba(255,255,255,.35);z-index:0}
+.tile video,.tile .avatar{inset:15.5% 15.5% 19%;width:auto;height:auto;border-radius:8px;z-index:1}
+.tile .avatar{background:radial-gradient(circle at 50% 38%,#ffffff,#efe9d8 78%);
+  color:var(--yc-dark);font-size:40px;text-shadow:none;
+  box-shadow:inset 0 2px 7px rgba(0,0,0,.14)}
+.tile .tname{left:50%;transform:translateX(-50%);top:2.2%;max-width:88%;
+  background:rgba(10,13,40,.72);border:1px solid rgba(255,255,255,.35);
+  border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:700;
+  letter-spacing:.3px;backdrop-filter:blur(2px)}
+.tile .tbtns{top:2%;right:2%}
+.tile .tbtns button{background:rgba(10,13,40,.65);border-radius:999px}
+.tile.corner.turn{box-shadow:0 0 0 2.5px #d4af37,0 0 20px rgba(212,175,55,.75),
+  inset 0 1px 0 rgba(255,255,255,.5)}
+/* deco yard: same premium frame + white inner, emblem inside */
+.tile.corner.deco{background:linear-gradient(150deg,var(--yc-light),var(--yc) 46%,var(--yc-dark))}
+.decoArt{inset:15.5% 15.5% 19%;background:linear-gradient(165deg,#ffffff,#f1ecdd);
+  border-radius:8px;box-shadow:inset 0 2px 7px rgba(0,0,0,.16);opacity:1;z-index:1}
+.decoDice{font-size:clamp(18px,5.4vw,30px);animation:none;filter:none}
+.decoName{background:linear-gradient(94deg,#8a6d1f,#c99612);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  letter-spacing:2px;font-size:clamp(10px,3.2vw,16px)}
+.decoPawns span{border:1px solid rgba(0,0,0,.18);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.decoPawns span:nth-child(1){background:radial-gradient(circle at 34% 28%,#fff,#ff7a8a 42%,#d92038 78%)}
+.decoPawns span:nth-child(2){background:radial-gradient(circle at 34% 28%,#fff,#4ade80 42%,#0a9d58 78%)}
+.decoPawns span:nth-child(3){background:radial-gradient(circle at 34% 28%,#fff,#ffd34d 42%,#f2a900 78%)}
+.decoPawns span:nth-child(4){background:radial-gradient(circle at 34% 28%,#fff,#6db3f2 42%,#1d63c9 78%)}
+
+/* --- premium pin token: metallic teardrop pin, coloured gem centre,
+   coloured base ring marking the square. No cartoon bounce. --- */
+.token{width:6.4%;height:8.8%;transform:translate(-50%,-76%)}
+.token::before{left:9%;top:0;width:82%;aspect-ratio:1;
+  border-radius:50% 50% 50% 5px;transform:rotate(-45deg);
+  border:1.5px solid rgba(255,255,255,.95);
+  background:
+    radial-gradient(circle at 62% 30%,rgba(255,255,255,.95) 0 10%,rgba(255,255,255,.28) 30%,transparent 52%),
+    linear-gradient(140deg,#f4f7fb 0%,#c9d3e0 38%,#8d9bb0 72%,#5d6a80 100%);
+  box-shadow:2px 3px 6px rgba(0,0,0,.42),inset 0 -3px 6px rgba(0,0,0,.3),
+  inset 0 2px 4px rgba(255,255,255,.75);z-index:2}
+.token .pin-gem{position:absolute;left:50%;top:5%;width:52%;aspect-ratio:1;
+  transform:translateX(-50%);border-radius:50%;z-index:3;pointer-events:none;
+  border:1.5px solid rgba(255,255,255,.92);
+  background:
+    radial-gradient(circle at 34% 26%,rgba(255,255,255,.98) 0 14%,rgba(255,255,255,.3) 34%,transparent 55%),
+    radial-gradient(circle at 50% 62%,var(--tc-light,#ccc) 0 18%,var(--tc,#888) 52%,var(--tc-dark,#444) 100%);
+  box-shadow:inset 0 -3px 5px rgba(0,0,0,.38),0 1px 3px rgba(0,0,0,.4)}
+.token::after{left:10%;bottom:0;width:80%;height:24%;
+  border:1.5px solid rgba(255,255,255,.92);
+  background:radial-gradient(ellipse at 50% 30%,var(--tc-light,#ccc) 0 16%,var(--tc,#888) 52%,var(--tc-dark,#444) 100%);
+  box-shadow:0 3px 5px rgba(0,0,0,.48),inset 0 -2px 4px rgba(0,0,0,.38);z-index:1}
+.token.base{width:5.7%;height:7.9%}
+.token.base::before{left:9%;top:0;width:82%}
+.token.movable{animation:pinGlow 1s ease-in-out infinite alternate;z-index:6;
+  filter:drop-shadow(0 0 4px rgba(212,175,55,.9)) drop-shadow(0 0 10px rgba(212,175,55,.55))}
+@keyframes pinGlow{
+  from{transform:translate(-50%,-76%) scale(1)}
+  to{transform:translate(-50%,-84%) scale(1.07)}}
+.token.automove{animation:autoGlow .32s ease-in-out infinite alternate;z-index:7;
+  filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px rgba(212,175,55,.9))}
+@keyframes autoGlow{
+  from{transform:translate(-50%,-76%) scale(1.05)}
+  to{transform:translate(-50%,-86%) scale(1.16)}}
+/* dice + controls refined */
+.dice{border-radius:12px;background:linear-gradient(150deg,#ffffff,#e8e2d2);
+  box-shadow:0 10px 22px rgba(0,0,0,.42),inset 0 1px 0 #fff,inset 0 -3px 6px rgba(0,0,0,.14)}
+#statusLine{font-weight:700;letter-spacing:.2px}
+.emojis button{background:rgba(255,255,255,.06);border:1px solid rgba(170,178,221,.22);border-radius:10px}
+#toast{background:rgba(10,13,40,.94);border:1px solid rgba(212,175,55,.5)}
+/* hero pin gems (coloured centre on metallic pin) */
+.hp-red::before{background:radial-gradient(circle at 62% 38%,#ff7a8a 0 17%,#d92038 24% 34%,transparent 38%),linear-gradient(140deg,#f4f7fb,#c9d3e0 45%,#8d9bb0 78%,#5d6a80)}
+.hp-green::before{background:radial-gradient(circle at 62% 38%,#4ade80 0 17%,#0a9d58 24% 34%,transparent 38%),linear-gradient(140deg,#f4f7fb,#c9d3e0 45%,#8d9bb0 78%,#5d6a80)}
+.hp-yellow::before{background:radial-gradient(circle at 62% 38%,#ffd34d 0 17%,#f2a900 24% 34%,transparent 38%),linear-gradient(140deg,#f4f7fb,#c9d3e0 45%,#8d9bb0 78%,#5d6a80)}
+.hp-blue::before{background:radial-gradient(circle at 62% 38%,#6db3f2 0 17%,#1d63c9 24% 34%,transparent 38%),linear-gradient(140deg,#f4f7fb,#c9d3e0 45%,#8d9bb0 78%,#5d6a80)}
+
+/* --- professional manual media controls (SVG, clear on/off) --- */
+.mediaBtn{position:relative;display:inline-flex;align-items:center;justify-content:center;
+  gap:6px;color:#e8ecff;background:rgba(255,255,255,.07);
+  border:1px solid rgba(170,178,221,.4);cursor:pointer}
+.mediaBtn svg{width:22px;height:22px;flex:none}
+.mediaBtn:hover{filter:brightness(1.12)}
+.mediaBtn.off{color:#ff8fa3;background:rgba(217,32,56,.16);border-color:rgba(255,122,138,.65)}
+.mediaBtn.off svg .waves{opacity:0}
+.mediaBtn.off::after{content:'';position:absolute;left:12%;top:50%;width:76%;height:2.5px;
+  background:#ff3b57;border-radius:2px;transform:rotate(-38deg);
+  box-shadow:0 0 0 1.5px rgba(10,13,40,.85);pointer-events:none}
+.btn.round.mediaBtn{width:48px;height:48px;border-radius:50%;padding:0}
+.soundToggle.mediaBtn{width:38px;height:38px;border-radius:999px;padding:0}
+.soundToggle.mediaBtn svg{width:19px;height:19px}
+.mediaBar{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.mediaBar .mediaBtn{flex:1;max-width:128px;padding:9px 6px;border-radius:12px;
+  font-size:13px;font-weight:700}
+.mediaBar .mediaBtn svg{width:20px;height:20px}
+.controls{gap:7px}
+.dice{width:54px;height:54px}
+@media(max-width:380px){.btn.round.mediaBtn{width:44px;height:44px}.dice{width:48px;height:48px}}
+
+/* lobby media slash: over the icon only, not the label */
+.mediaBar .mediaBtn.off::after{left:14px;width:28px}
+/* --- settings panel --- */
+.settingsBtn{width:38px;height:38px;border-radius:999px;padding:0}
+.settingsBtn svg{width:20px;height:20px}
+#settingsModal{z-index:65}
+.settingsCard{text-align:left;max-width:400px}
+.settingsHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.settingsHead h2{margin:0;font-size:21px;letter-spacing:.4px}
+.settingsClose{width:36px;height:36px;border-radius:50%;font-size:15px}
+.setRow{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:11px 2px;border-bottom:1px solid rgba(170,178,221,.14);font-weight:600;font-size:15px}
+.setGroup{margin:16px 0 2px;color:#d4af37;font-size:12px;font-weight:700;
+  letter-spacing:1.2px;text-transform:uppercase}
+.setToggle{min-width:64px;padding:7px 0;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(170,178,221,.45);background:rgba(255,255,255,.06);
+  color:#aab2dd;font-weight:800;font-size:12.5px;letter-spacing:1px}
+.setToggle.on{background:linear-gradient(160deg,#e9c766,#c99612);color:#2e2100;border-color:rgba(233,199,102,.85)}
+.setRow select{background:rgba(255,255,255,.07);color:#e8ecff;max-width:52%;
+  border:1px solid rgba(170,178,221,.4);border-radius:10px;padding:9px 10px;
+  font-size:14.5px;font-weight:600}
+.setRow select option{color:#111}
+.setRow input[type=range]{width:46%;accent-color:#d4af37}
+/* token style variants */
+body.token-style-pawn .token::before{border-radius:50%;transform:none;left:14%;width:72%;
+  background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.98) 0 12%,rgba(255,255,255,.3) 30%,transparent 50%),
+  radial-gradient(circle at 50% 62%,var(--tc-light) 0 18%,var(--tc) 52%,var(--tc-dark) 100%)}
+body.token-style-pawn .token .pin-gem{display:none}
+body.token-style-pawn .token::after{left:4%;width:92%;height:30%}
+body.token-style-orb .token::before{border-radius:50%;transform:none;left:11%;width:78%;
+  background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.98) 0 13%,rgba(255,255,255,.32) 32%,transparent 54%),
+  radial-gradient(circle at 50% 64%,var(--tc-light) 0 20%,var(--tc) 55%,var(--tc-dark) 100%)}
+body.token-style-orb .token .pin-gem{display:none}
+body.token-style-orb .token::after{left:16%;width:68%;height:18%}

@@ -1,9 +1,11 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const COLORS = ['#e63946', '#2a9d8f', '#ffb703', '#4361ee'];
-/* light/dark shades per colour for the glossy 3D pawn look */
-const COLOR_LIGHT = ['#ff8fa3', '#7fe0cd', '#ffe29a', '#9db8ff'];
-const COLOR_DARK = ['#8f1020', '#0f5a4d', '#b97a00', '#1d2f8f'];
+/* Premium board palette (owner reference style, original shades):
+   saturated red / green / yellow / royal-blue yards, refined deep. */
+const COLORS = ['#d92038', '#0a9d58', '#f2a900', '#1d63c9'];
+/* light/dark shades per colour for the metallic pin token gem */
+const COLOR_LIGHT = ['#ff7a8a', '#4ade80', '#ffd34d', '#6db3f2'];
+const COLOR_DARK = ['#7f0d1e', '#045c33', '#9a6200', '#0d2f6e'];
 const COLOR_NAMES = ['লাল', 'সবুজ', 'হলুদ', 'নীল'];
 /* Direction: tokens advance via the LEFT side first (owner's fix).
    Red leaves base at [1,6] (left arm, one square further forward
@@ -74,13 +76,22 @@ function toast(t) { const el = $('toast'); el.textContent = t; el.classList.remo
    created/resumed after a user gesture (autoplay policy). */
 let audioCtx = null, masterGain = null;
 let soundOn = localStorage.getItem('vl_sound') !== 'off';
+/* user settings (persisted): volume, vibration, token style,
+   language, camera/mic/speaker defaults. Theme/dice live in profile. */
+let settings = { volume: 55, vibrate: true, token: 'pin', lang: 'bn',
+                 camDef: true, micDef: true, speakerDef: true };
+try { Object.assign(settings, JSON.parse(localStorage.getItem('vl_settings')) || {}); } catch {}
+function saveSettings() { localStorage.setItem('vl_settings', JSON.stringify(settings)); }
+function buzz(pattern) {
+  if (settings.vibrate && navigator.vibrate) { try { navigator.vibrate(pattern); } catch {} }
+}
 function ensureAudio() {
   if (!soundOn) return null;
   try {
     if (!audioCtx) {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       masterGain = audioCtx.createGain();
-      masterGain.gain.value = 0.5;               // gentle overall level
+      masterGain.gain.value = settings.volume / 100 * 0.9; // user volume
       const comp = audioCtx.createDynamicsCompressor();
       masterGain.connect(comp).connect(audioCtx.destination);
     }
@@ -168,8 +179,8 @@ const sfx = {
 };
 function renderSoundToggles() {
   document.querySelectorAll('.soundToggle').forEach(b => {
-    b.textContent = soundOn ? '🔊' : '🔇';
     b.classList.toggle('off', !soundOn);
+    b.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
   });
 }
 document.querySelectorAll('.soundToggle').forEach(b => b.onclick = () => {
@@ -192,6 +203,58 @@ document.addEventListener('click', e => {
    permission themselves, so no popup appears again. The gate only
    returns if permission was revoked/denied in browser settings. */
 let localStream = null;
+/* Manual media controls: own camera, own mic, hearing others
+   (speaker). Speaker state is remembered; cam/mic follow the live
+   WebRTC tracks so every button (lobby + game) stays in sync. */
+let speakerOn = localStorage.getItem('vl_speaker') ? localStorage.getItem('vl_speaker') !== 'off' : settings.speakerDef;
+function mediaState() {
+  const vt = localStream && localStream.getVideoTracks()[0];
+  const at = localStream && localStream.getAudioTracks()[0];
+  return { cam: !!(vt && vt.enabled), mic: !!(at && at.enabled), speaker: speakerOn };
+}
+function renderMediaControls() {
+  const st = mediaState();
+  document.querySelectorAll('[data-media]').forEach(b => {
+    const on = st[b.dataset.media];
+    b.classList.toggle('off', !on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function applySpeaker() {
+  document.querySelectorAll('.tile.corner').forEach(t => {
+    const v = t.querySelector('video'); if (!v) return;
+    const peer = t.dataset.peer || '';
+    v.muted = !speakerOn || blocked.has(peer) || t.classList.contains('me');
+  });
+}
+async function toggleMedia(kind) {
+  if (kind === 'speaker') {
+    speakerOn = !speakerOn;
+    localStorage.setItem('vl_speaker', speakerOn ? 'on' : 'off');
+    applySpeaker(); renderMediaControls();
+    toast(speakerOn ? 'Speaker চালু — অন্যদের কথা শুনবে' : 'Speaker বন্ধ — অন্যদের কথা শুনবে না');
+    return;
+  }
+  if (!localStream) {
+    try {
+      await acquireMedia();
+      $('camOnBtn').classList.add('hidden');
+      if (room) renderTiles();
+      toast('Camera ও mic চালু হয়েছে');
+    } catch { toast('⚠️ Camera অনুমতি পাওয়া যায়নি — Chrome-এর 🔒 Permissions থেকে Allow করো'); }
+    renderMediaControls();
+    return;
+  }
+  const t = kind === 'cam' ? localStream.getVideoTracks()[0] : localStream.getAudioTracks()[0];
+  if (!t) return toast(kind === 'cam' ? 'Camera track নেই' : 'Mic track নেই');
+  t.enabled = !t.enabled;
+  renderMediaControls();
+  toast(kind === 'cam'
+    ? (t.enabled ? 'Camera চালু' : 'Camera বন্ধ — অন্যরা তোমাকে দেখবে না')
+    : (t.enabled ? 'Mic চালু' : 'Mic mute — অন্যরা তোমার কথা শুনবে না'));
+}
+document.querySelectorAll('[data-media]').forEach(b =>
+  b.onclick = () => toggleMedia(b.dataset.media));
 let lobbyEntered = false;
 const pendingJoin = (() => {
   const j = new URLSearchParams(location.search).get('join') ||
@@ -202,6 +265,8 @@ const pendingJoin = (() => {
 let joinSent = false;
 async function acquireMedia() {
   localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 640 } }, audio: true });
+  localStream.getVideoTracks().forEach(t => t.enabled = settings.camDef);
+  localStream.getAudioTracks().forEach(t => t.enabled = settings.micDef);
   localStorage.setItem('vl_perm', 'granted');
   return localStream;
 }
@@ -239,6 +304,7 @@ $('camOnBtn').onclick = async () => {
   try {
     await acquireMedia();
     $('camOnBtn').classList.add('hidden');
+    renderMediaControls();
     toast('📷 Camera চালু হয়েছে');
     if (room) renderTiles();
   } catch { toast('⚠️ Camera অনুমতি পাওয়া যায়নি — Chrome-এর 🔒 Permissions থেকে Allow করো'); }
@@ -390,7 +456,8 @@ $('dailyBtn').onclick = () => {
 const THEMES = [['classic', 'Classic', 0], ['royal', '👑 Royal', 500], ['ocean', '🌊 Ocean', 800], ['forest', '🌿 Forest', 800]];
 const DICES = [['classic', 'Classic', 0], ['gold', '✨ Gold', 300], ['neon', '💠 Neon', 600]];
 function applyTheme() {
-  document.body.className = profile.theme === 'classic' ? '' : 'theme-' + profile.theme;
+  document.body.classList.remove('theme-royal', 'theme-ocean', 'theme-forest');
+  if (profile.theme !== 'classic') document.body.classList.add('theme-' + profile.theme);
   $('dice').className = 'dice' + (profile.dice === 'classic' ? '' : ' skin-' + profile.dice);
 }
 function renderShop() {
@@ -413,21 +480,130 @@ function renderShop() {
 }
 applyTheme();
 
+/* ---------- settings panel ---------- */
+const I18N = {
+  bn: { sound: 'Game sound', volume: 'Sound volume', vibrate: 'Vibration', theme: 'Board theme',
+        dice: 'Dice skin', token: 'Token style', language: 'ভাষা',
+        mediaDefaults: 'Camera / mic / speaker defaults',
+        settingsNote: 'সব setting এই phone-এ save থাকে, সঙ্গে সঙ্গে কাজ করে।',
+        roll: 'Dice ফেলো', leave: '⬅ Leave', namePh: 'তোমার নাম লেখো',
+        friends: '👥 Play with Friends<br><span class="small">বন্ধুকে link পাঠিয়ে একসাথে খেলো</span>',
+        public: '🌍 Public Match খেলো', bot: '🤖 Computer-এর সঙ্গে খেলো' },
+  en: { sound: 'Game sound', volume: 'Sound volume', vibrate: 'Vibration', theme: 'Board theme',
+        dice: 'Dice skin', token: 'Token style', language: 'Language',
+        mediaDefaults: 'Camera / mic / speaker defaults',
+        settingsNote: 'All settings are saved on this phone and apply immediately.',
+        roll: 'Roll dice', leave: '⬅ Leave', namePh: 'Write your name',
+        friends: '👥 Play with Friends<br><span class="small">Send the link and play together</span>',
+        public: '🌍 Play Public Match', bot: '🤖 Play vs Computer' }
+};
+function applySettings() {
+  document.body.classList.remove('token-style-pin', 'token-style-pawn', 'token-style-orb');
+  document.body.classList.add('token-style-' + settings.token);
+  if (masterGain) masterGain.gain.value = settings.volume / 100 * 0.9;
+  const t = I18N[settings.lang] || I18N.bn;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    if (t[el.dataset.i18n]) el.textContent = t[el.dataset.i18n];
+  });
+  $('rollBtn').textContent = t.roll;
+  $('leaveBtn').textContent = t.leave;
+  $('nameInput').placeholder = t.namePh;
+  $('playFriendsBtn').innerHTML = t.friends;
+  $('publicBtn').textContent = t.public;
+  $('botBtn').textContent = t.bot;
+  renderSettingsPanel();
+}
+function fillSettingSelect(el, items, current, kind) {
+  el.innerHTML = items.map(([id, label, price]) => {
+    const owned = profile.owned.includes(kind + ':' + id) || price === 0;
+    return '<option value="' + id + '"' + (owned ? '' : ' disabled') + '>' +
+      label.replace(/^\S+ /, '') + (owned ? '' : ' (🪙' + price + ')') + '</option>';
+  }).join('');
+  el.value = current;
+}
+function renderSettingsPanel() {
+  const setT = (id, on) => { const b = $(id); if (!b) return;
+    b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.textContent = on ? 'ON' : 'OFF'; };
+  setT('setSound', soundOn); setT('setVibrate', settings.vibrate);
+  setT('setCamDef', settings.camDef); setT('setMicDef', settings.micDef);
+  setT('setSpeakerDef', settings.speakerDef);
+  $('setVolume').value = settings.volume;
+  $('setToken').value = settings.token;
+  $('setLang').value = settings.lang;
+  fillSettingSelect($('setTheme'), THEMES, profile.theme, 'theme');
+  fillSettingSelect($('setDice'), DICES, profile.dice, 'dice');
+}
+document.querySelectorAll('.settingsBtn').forEach(b => b.onclick = () => {
+  renderSettingsPanel(); $('settingsModal').classList.remove('hidden');
+});
+$('closeSettingsBtn').onclick = () => $('settingsModal').classList.add('hidden');
+$('settingsModal').addEventListener('click', e => {
+  if (e.target === $('settingsModal')) $('settingsModal').classList.add('hidden');
+});
+$('setSound').onclick = () => document.querySelector('.soundToggle').click();
+$('setVolume').oninput = e => {
+  settings.volume = +e.target.value; saveSettings();
+  if (masterGain) masterGain.gain.value = settings.volume / 100 * 0.9;
+};
+$('setVolume').onchange = () => { if (soundOn) { ensureAudio(); sfx.tap(); } };
+$('setVibrate').onclick = () => { settings.vibrate = !settings.vibrate; saveSettings(); renderSettingsPanel(); buzz(40); };
+$('setTheme').onchange = e => { profile.theme = e.target.value; saveProfile(); applyTheme(); renderShop(); };
+$('setDice').onchange = e => { profile.dice = e.target.value; saveProfile(); applyTheme(); renderShop(); };
+$('setToken').onchange = e => { settings.token = e.target.value; saveSettings(); applySettings(); };
+$('setLang').onchange = e => { settings.lang = e.target.value; saveSettings(); applySettings(); };
+$('setCamDef').onclick = () => { settings.camDef = !settings.camDef; saveSettings(); renderSettingsPanel(); };
+$('setMicDef').onclick = () => { settings.micDef = !settings.micDef; saveSettings(); renderSettingsPanel(); };
+$('setSpeakerDef').onclick = () => {
+  settings.speakerDef = !settings.speakerDef; saveSettings();
+  speakerOn = settings.speakerDef;
+  localStorage.setItem('vl_speaker', speakerOn ? 'on' : 'off');
+  applySpeaker(); renderMediaControls(); renderSettingsPanel();
+};
+applySettings();
+
 /* ---------- board ---------- */
 function buildBoard() {
   const board = $('board'); board.innerHTML = '';
-  const pale = ['#f8d7da', '#d3f0e8', '#fff0c2', '#dbe4ff'];
+  /* yard colour by corner: red TL, green BL, yellow BR, blue TR */
+  const yardOf = (x, y) => (x < 6 && y < 6) ? 0 : (x < 6 && y > 8) ? 1
+    : (x > 8 && y > 8) ? 2 : (x > 8 && y < 6) ? 3 : -1;
+  const ARROWS = { '0,7': '→', '7,0': '↓', '14,7': '←', '7,14': '↑' };
   for (let y = 0; y < 15; y++) for (let x = 0; x < 15; x++) {
     const c = document.createElement('div'); c.className = 'cell';
-    if (x < 6 && y < 6) c.style.background = pale[0];
-    else if (x < 6 && y > 8) c.style.background = pale[1];
-    else if (x > 8 && y > 8) c.style.background = pale[2];
-    else if (x > 8 && y < 6) c.style.background = pale[3];
-    HOME_COL.forEach((col, ci) => col.forEach(([hx, hy]) => { if (hx === x && hy === y) c.style.background = COLORS[ci]; }));
-    OFFSETS.forEach((off, ci) => { const [sx, sy] = PATH[off]; if (sx === x && sy === y) c.style.background = COLORS[ci]; });
+    const yard = yardOf(x, y);
+    if (yard >= 0) {
+      /* saturated yard frame, clean white inner yard (reference style) */
+      const lx = x % 9, ly = y % 9;
+      const inner = lx >= 1 && lx <= 4 && ly >= 1 && ly <= 4;
+      c.classList.add('yard', 'yard-' + yard);
+      if (inner) c.classList.add('yard-inner');
+      c.style.setProperty('--yc', COLORS[yard]);
+      c.style.setProperty('--yc-light', COLOR_LIGHT[yard]);
+      c.style.setProperty('--yc-dark', COLOR_DARK[yard]);
+    }
+    HOME_COL.forEach((col, ci) => col.forEach(([hx, hy]) => {
+      if (hx === x && hy === y) {
+        c.classList.add('home-col');
+        c.style.setProperty('--yc', COLORS[ci]);
+        c.style.setProperty('--yc-light', COLOR_LIGHT[ci]);
+        c.style.setProperty('--yc-dark', COLOR_DARK[ci]);
+      }
+    }));
+    OFFSETS.forEach((off, ci) => {
+      const [sx, sy] = PATH[off];
+      if (sx === x && sy === y) {
+        c.classList.add('start-cell');
+        c.style.setProperty('--yc', COLORS[ci]);
+        c.style.setProperty('--yc-light', COLOR_LIGHT[ci]);
+        c.style.setProperty('--yc-dark', COLOR_DARK[ci]);
+      }
+    });
     const pi = PATH.findIndex(([px, py]) => px === x && py === y);
-    if (pi >= 0 && SAFE.has(pi)) c.classList.add('safe');
-    if (x >= 6 && x <= 8 && y >= 6 && y <= 8) { c.style.background = '#0b1030'; c.style.borderColor = 'rgba(255,183,3,.35)'; }
+    if (pi >= 0 && SAFE.has(pi) && !c.classList.contains('start-cell')) c.classList.add('safe');
+    const arrow = ARROWS[x + ',' + y];
+    if (arrow) { c.classList.add('arrow-cell'); c.dataset.arrow = arrow; }
+    if (x >= 6 && x <= 8 && y >= 6 && y <= 8) c.classList.add('centre-cell');
     board.appendChild(c);
   }
 }
@@ -463,6 +639,7 @@ function renderTokens() {
       let el = tokenEls[key];
       if (!el) {
         el = document.createElement('div'); el.className = 'token';
+        el.innerHTML = '<span class="pin-gem"></span>';
         el.onclick = () => { if (room && room.turn === mySeat && room.phase === 'move') send({ type: 'move', token: ti }); };
         wrap.appendChild(el); tokenEls[key] = el;
       }
@@ -497,6 +674,9 @@ function buildCorners() {
     const t = document.createElement('div');
     t.className = 'tile corner ' + CORNER_POS[color] + ' hidden';
     t.style.borderColor = COLORS[color];
+    t.style.setProperty('--yc', COLORS[color]);
+    t.style.setProperty('--yc-light', COLOR_LIGHT[color]);
+    t.style.setProperty('--yc-dark', COLOR_DARK[color]);
     wrap.appendChild(t);
     return t;
   });
@@ -544,8 +724,8 @@ function renderTiles() {
       cornerPeer[color] = seat.id;
       t.dataset.peer = seat.id;
       const initial = escapeHtml((seat.name || '?').trim().charAt(0).toUpperCase() || '?');
-      t.innerHTML = '<div class="avatar" style="background:' + COLORS[color] + '">' +
-        (seat.isBot ? '🤖' : initial) + '</div>' +
+      t.innerHTML = '<div class="avatar">' +
+        initial + '</div>' +
         '<video autoplay playsinline' + (seat.id === myId ? ' muted' : '') + '></video>' +
         '<div class="tname"></div>' +
         (seat.id !== myId && !seat.isBot ? '<div class="tbtns"><button data-act="block" title="Block">🚫</button><button data-act="report" title="Report">⚑</button></div>' : '');
@@ -561,6 +741,8 @@ function renderTiles() {
       });
     }
     t.querySelector('.tname').textContent = seat.name + (seat.id === myId ? ' (তুমি)' : '');
+    { const v = t.querySelector('video');
+      if (v) v.muted = seat.id === myId || !speakerOn || blocked.has(seat.id); }
     if (seat.id === myId && localStream) {
       const v = t.querySelector('video');
       if (v.srcObject !== localStream) v.srcObject = localStream;
@@ -742,6 +924,8 @@ function onState(r) {
     if (ev.captured && ev.captured.length) { setTimeout(() => sfx.capture(), 120); toast('⚔️ গুটি কাটা হয়েছে!'); }
     else if (ev.finishedToken) setTimeout(() => sfx.finishToken(), 150);
     else if (ev.safe) setTimeout(() => sfx.safe(), 150);
+    if (ev.captured && ev.captured.length) buzz([60, 40, 90]);
+    if (ev.dice === 6) buzz(45);
   }
   /* your-turn ding when the turn passes to me (not on every state) */
   if (r.status === 'playing' && r.turn === mySeat && r.phase === 'roll' &&
@@ -818,16 +1002,7 @@ $('rollBtn').onclick = () => send({ type: 'roll' });
 $('leaveBtn').onclick = () => { send({ type: 'leave' }); closePeers(); room = null; showLobby(); };
 $('againBtn').onclick = () => { closePeers(); room = null; showLobby(); $('publicBtn').click(); };
 $('homeBtn').onclick = () => { send({ type: 'leave' }); closePeers(); room = null; showLobby(); };
-$('camBtn').onclick = () => {
-  if (!localStream) return toast('Camera চালু নেই');
-  const t = localStream.getVideoTracks()[0]; if (!t) return;
-  t.enabled = !t.enabled; $('camBtn').classList.toggle('off', !t.enabled);
-};
-$('micBtn').onclick = () => {
-  if (!localStream) return toast('Mic চালু নেই');
-  const t = localStream.getAudioTracks()[0]; if (!t) return;
-  t.enabled = !t.enabled; $('micBtn').classList.toggle('off', !t.enabled);
-};
+renderMediaControls(); // cam/mic/speaker buttons wired via [data-media]
 $('chatBtn').onclick = () => $('chatBox').classList.toggle('hidden');
 function addChat(name, text) {
   const log = $('chatLog');
