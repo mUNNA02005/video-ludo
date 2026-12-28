@@ -1,5 +1,5 @@
 'use strict';
-/* Video Ludo — standalone game server.
+/* Live Ludo — standalone game server.
    One Node.js service: static frontend + WebSocket game/signaling server.
    All state is in memory (free-tier friendly). No database needed. */
 const http = require('http');
@@ -165,7 +165,7 @@ function makeRoom(opts) {
     players, entry: [0, 50, 200, 1000].includes(opts.entry) ? opts.entry : 0,
     difficulty: ['easy', 'medium', 'hard'].includes(opts.difficulty) ? opts.difficulty : 'medium',
     status: 'waiting', turn: 0, dice: null, phase: 'roll', movable: [],
-    winner: null, deadline: null, lastEvent: null, timer: null, botTimer: null,
+    winner: null, deadline: null, lastEvent: null, eventSeq: 0, timer: null, botTimer: null,
     seats: colorIdx.map(c => ({ color: c, name: null, client: null, isBot: false, tokens: [] }))
   };
   room.prize = room.entry * players;
@@ -194,7 +194,7 @@ function startRoom(room) {
   room.status = 'playing';
   room.turn = Math.floor(Math.random() * room.seats.length);
   room.phase = 'roll'; room.dice = null; room.movable = [];
-  room.lastEvent = { kind: 'start' };
+  room.lastEvent = { kind: 'start', seq: ++room.eventSeq };
   broadcastState(room);
   scheduleTurn(room);
 }
@@ -229,7 +229,7 @@ function doRoll(room) {
   room.dice = 1 + Math.floor(Math.random() * 6);
   const seat = room.seats[room.turn];
   room.movable = legalMoves(seat.tokens, room.dice);
-  room.lastEvent = { kind: 'roll', seat: room.turn, dice: room.dice };
+  room.lastEvent = { kind: 'roll', seat: room.turn, dice: room.dice, seq: ++room.eventSeq };
   if (!room.movable.length) {
     room.phase = 'roll';
     broadcastState(room);
@@ -250,8 +250,13 @@ function doMove(room, tokenIdx) {
   if (room.status !== 'playing' || room.phase !== 'move') return;
   if (!room.movable.includes(tokenIdx)) return;
   const seatIdx = room.turn;
+  const from = room.seats[seatIdx].tokens[tokenIdx];
   const ev = applyMove(room, seatIdx, tokenIdx, room.dice);
-  room.lastEvent = { kind: 'move', seat: seatIdx, token: tokenIdx, dice: room.dice, captured: ev.captured, finishedToken: ev.finishedToken };
+  const to = room.seats[seatIdx].tokens[tokenIdx];
+  room.lastEvent = { kind: 'move', seat: seatIdx, token: tokenIdx, dice: room.dice, from, to,
+    leftBase: ev.leftBase, captured: ev.captured, finishedToken: ev.finishedToken,
+    safe: to >= 0 && to <= TRACK_LAST && SAFE.has(absPos(room.seats[seatIdx].color, to)),
+    extraTurn: ev.extraTurn, won: ev.won, seq: ++room.eventSeq };
   room.movable = []; room.phase = 'roll';
   if (ev.won) {
     room.status = 'finished'; room.winner = seatIdx; room.deadline = null;
@@ -337,7 +342,7 @@ function makeCode() {
 }
 
 /* ---------------- HTTP + WebSocket ---------------- */
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json; charset=utf-8' };
 const server = http.createServer((req, res) => {
   let urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
   if (urlPath === '/') urlPath = '/index.html';
@@ -478,6 +483,6 @@ wss.on('connection', ws => {
 });
 
 if (require.main === module) {
-  server.listen(PORT, () => console.log('Video Ludo listening on port ' + PORT));
+  server.listen(PORT, () => console.log('Live Ludo listening on port ' + PORT));
 }
 module.exports = { server, absPos, legalMoves, applyMove, botChoose, SAFE, FINISH, TRACK_LAST, TRACK, OFFSETS };

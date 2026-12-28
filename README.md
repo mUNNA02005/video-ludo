@@ -1,8 +1,11 @@
-# Video Ludo 🎲
+# Live Ludo 🎲
 
-Play Ludo in the mobile browser with **live camera video + voice talk** with other
-players. Public match with strangers, invite friends with a link, or play
-against the computer. Completely free to run on a free hosting tier.
+**মুখোমুখি লুডো — বন্ধুদের সাথে live video-তে**
+
+Play Ludo face-to-face in the mobile browser with **live camera video + voice
+talk** with other players. Public match with strangers, invite friends with a
+link, or play against the computer. Completely free to run on a free hosting
+tier. Royal Adda Night look: deep navy + gold, premium centre medallion.
 
 ## Features
 
@@ -21,8 +24,19 @@ against the computer. Completely free to run on a free hosting tier.
   extra turn on 6 / capture / finishing a token, exact roll to finish
 - Classic (4 tokens) and Quick (2 tokens) modes, 2/4 players
 - 🤖 Computer bots (easy / medium / hard)
-- ⏱️ 20-second turn timer with auto-move, dice/token animation, sound,
+- ⏱️ 20-second turn timer with auto-move, dice/token animation,
   emoji reactions, in-match chat
+- 🔊 Professional sound pack (WebAudio, no audio files): wooden dice roll,
+  token step ticks, capture drum thump, six sparkle chime, safe-square bell,
+  your-turn ding, friend-joined pop, win fanfare + coin jingle, button tap.
+  🔊/🔇 mute toggle in lobby and match, remembered between visits
+- 👑 Premium centre home: navy/gold medallion with the 4 colour segments,
+  gold ring and crown emblem; finished tokens rest neatly in the centre
+- 📴 PWA offline shell: after the first visit the page itself is cached
+  (manifest + service worker) and opens with no internet, and the game can
+  be added to the home screen. **Honest limit:** multiplayer, video/voice,
+  invite rooms and Computer mode all run on the server, so actually
+  *playing* still needs internet — offline only opens the cached shell
 - 📹 WebRTC peer-to-peer video + voice shown **inside each player's own
   home corner** on the board (name + live video/avatar, turn glow),
   camera/mic on-off,
@@ -98,5 +112,7 @@ No build step, no database, one dependency.
 
 - `server.js` — game rules, rooms, queue, bots, signaling, reports
 - `public/index.html`, `public/style.css`, `public/app.js` — mobile-first UI
+- `public/manifest.webmanifest`, `public/sw.js`, `public/icon-192.png`,
+  `public/icon-512.png` — PWA install + offline app shell
 - `render.yaml` — Render free deploy config
 - `test.js` — automated checks (`npm test`)
