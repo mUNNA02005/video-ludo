@@ -184,10 +184,14 @@ function seatClient(room, client) {
   return seat;
 }
 function fillBots(room) {
+  const used = new Set(room.seats.map(s => s.name));
   room.seats.forEach(s => {
     if (!s.client && !s.isBot) {
       s.isBot = true;
-      s.name = BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)] + ' (Bot)';
+      const free = BOT_NAMES.filter(n => !used.has(n + ' (Bot)'));
+      const pick = free.length ? free[Math.floor(Math.random() * free.length)] : 'Bot' + s.color;
+      s.name = pick + ' (Bot)';
+      used.add(s.name);
     }
   });
 }
@@ -209,6 +213,7 @@ function clearTimers(room) {
 function scheduleTurn(room) {
   clearTimers(room);
   if (room.status !== 'playing') return;
+  room.phase = 'roll'; room.movable = [];
   room.deadline = Date.now() + 20000;
   const seat = room.seats[room.turn];
   room.timer = setTimeout(() => {           // 20s turn timer -> auto move
@@ -233,7 +238,7 @@ function doRoll(room) {
   room.movable = legalMoves(seat.tokens, room.dice);
   room.lastEvent = { kind: 'roll', seat: room.turn, dice: room.dice, seq: ++room.eventSeq };
   if (!room.movable.length) {
-    room.phase = 'roll';
+    room.phase = 'wait'; // no re-roll while the turn passes
     broadcastState(room);
     setTimeout(() => { if (room.status === 'playing') nextTurn(room); }, 900);
     return;
@@ -259,7 +264,7 @@ function doMove(room, tokenIdx) {
     leftBase: ev.leftBase, captured: ev.captured, finishedToken: ev.finishedToken,
     safe: to >= 0 && to <= TRACK_LAST && SAFE.has(absPos(room.seats[seatIdx].color, to)),
     extraTurn: ev.extraTurn, won: ev.won, seq: ++room.eventSeq };
-  room.movable = []; room.phase = 'roll';
+  room.movable = []; room.phase = 'wait'; // until extra turn / next turn
   if (ev.won) {
     room.status = 'finished'; room.winner = seatIdx; room.deadline = null;
     clearTimers(room);
@@ -321,7 +326,7 @@ function tryQueue() {
     groups.get(key).push(q);
   }
   for (const list of groups.values()) {
-    while (list.length >= list[0].players) {
+    while (list.length && list.length >= list[0].players) {
       const group = list.splice(0, list[0].players);
       queue = queue.filter(q => !group.includes(q));
       const room = makeRoom(group[0]);
@@ -346,11 +351,13 @@ function makeCode() {
 /* ---------------- HTTP + WebSocket ---------------- */
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json; charset=utf-8' };
 const server = http.createServer((req, res) => {
-  let urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+  let urlPath;
+  try { urlPath = decodeURIComponent((req.url || '/').split('?')[0]); }
+  catch { res.writeHead(400); return res.end('bad request'); }
   if (urlPath === '/') urlPath = '/index.html';
   if (urlPath === '/health') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok'); }
   const file = path.normalize(path.join(PUBLIC, urlPath));
-  if (!file.startsWith(PUBLIC)) { res.writeHead(403); return res.end('forbidden'); }
+  if (file !== PUBLIC && !file.startsWith(PUBLIC + path.sep)) { res.writeHead(403); return res.end('forbidden'); }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('not found'); }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': /\.(html|css|js)$/.test(file) ? 'no-store, no-cache, must-revalidate' : 'no-cache' });
@@ -358,7 +365,7 @@ const server = http.createServer((req, res) => {
   });
 });
 
-const wss = new WebSocketServer({ server });
+const wss = new WebSocketServer({ server, maxPayload: 64 * 1024 });
 wss.on('connection', ws => {
   const client = { id: 'p' + (nextId++), ws, name: 'Player', roomId: null };
   send(client, { type: 'hello', id: client.id });
@@ -379,7 +386,7 @@ wss.on('connection', ws => {
       case 'queue': {
         leaveRoom(client, true);
         queue = queue.filter(q => q.client !== client);
-        queue.push({ client, mode: msg.mode === 'quick' ? 'quick' : 'classic', players: msg.players === 2 ? 2 : 4, entry: [0, 50, 200, 1000].includes(msg.entry) ? msg.entry : 0 });
+        queue.push({ client, mode: msg.mode === 'quick' ? 'quick' : 'classic', players: msg.players === 2 ? 2 : 4, entry: [0, 50, 200, 1000].includes(msg.entry) ? msg.entry : 0, difficulty: ['easy', 'medium', 'hard'].includes(msg.difficulty) ? msg.difficulty : 'medium' });
         tryQueue();
         break;
       }
@@ -463,6 +470,7 @@ wss.on('connection', ws => {
       case 'report': {
         const entry = { at: new Date().toISOString(), from: client.name, target: String(msg.target || '').slice(0, 40), reason: String(msg.reason || '').slice(0, 200) };
         reports.push(entry);
+        if (reports.length > 200) reports.splice(0, reports.length - 200);
         console.log('[report]', JSON.stringify(entry));
         send(client, { type: 'reported' });
         break;
