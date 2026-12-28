@@ -40,19 +40,16 @@ const HOME_COL = [
   [[13,7],[12,7],[11,7],[10,7],[9,7]],   // yellow (BR): right arm middle row <-
   [[7,13],[7,12],[7,11],[7,10],[7,9]]    // blue (BL): bottom arm middle column ^
 ];
-/* Base tokens sit in ONE horizontal line along the bottom edge of
-   their home corner (owner fix), so they never cover the player's
-   video face in the middle of the corner. Corner tiles span roughly
-   grid 0.2-5.8 (left) / 9.2-14.8 (right) and 0.2-5.8 (top) /
-   9.2-14.8 (bottom); the line sits just inside the bottom edge.
-   Quick mode (2 tokens) uses the two middle slots, still one line. */
-const BASE_LINE_Y = [4.55, 4.55, 13.55, 13.55];        // by colour: red TL, green TR, yellow BR, blue BL
-const BASE_LINE_X = [1.5, 2.5, 3.5, 4.5];          // left corners
+/* Base tokens in a 2x2 grid inside the white inner yard, exactly
+   like the owner's reference image. Inner square spans grid 1..5
+   in each yard; pins sit at x/y 2 and 4 (base anchor), sized so a
+   live video face behind them stays mostly visible. Quick mode's
+   2 tokens take opposite corners of the 2x2. */
 const BASE_SLOTS = [
-  BASE_LINE_X.map(x => [x, BASE_LINE_Y[0]]),          // red TL
-  BASE_LINE_X.map(x => [x + 9, BASE_LINE_Y[1]]),      // green TR
-  BASE_LINE_X.map(x => [x + 9, BASE_LINE_Y[2]]),      // yellow BR
-  BASE_LINE_X.map(x => [x, BASE_LINE_Y[3]])           // blue BL
+  [[2,2.35],[4,2.35],[2,4.35],[4,4.35]],        // red TL
+  [[11,2.35],[13,2.35],[11,4.35],[13,4.35]],    // green TR
+  [[11,11.35],[13,11.35],[11,13.35],[13,13.35]],// yellow BR
+  [[2,11.35],[4,11.35],[2,13.35],[4,13.35]]     // blue BL
 ];
 
 /* Silver pin token (owner reference image style, original SVG):
@@ -657,8 +654,8 @@ function buildBoard() {
 buildBoard();
 function tokenXY(color, progress, tokenIdx, tokenCount) {
   if (progress === -1) {
-    // one line at the corner's bottom edge; 2-token Quick mode centred
-    const slot = tokenCount === 2 ? tokenIdx + 1 : tokenIdx % 4;
+    // 2x2 inside white inner yard; Quick 2 tokens on opposite corners
+    const slot = tokenCount === 2 ? (tokenIdx === 0 ? 0 : 3) : tokenIdx % 4;
     return BASE_SLOTS[color][slot];
   }
   if (progress === 56) {
@@ -746,9 +743,7 @@ function renderTiles() {
       t.style.setProperty('--yc', YARD_COLORS[color]);
       if (cornerPeer[color] !== 'deco') {
         cornerPeer[color] = 'deco'; t.dataset.peer = '';
-        t.innerHTML = '<div class="decoArt"><div class="decoDice">🎲</div>' +
-          '<div class="decoName">LIVE<br>LUDO</div>' +
-          '<div class="decoPawns"><span></span><span></span><span></span><span></span></div></div>';
+        t.innerHTML = '<div class="decoArt"><div class="decoName">Live Ludo</div></div>';
       }
       continue;
     }
@@ -759,7 +754,7 @@ function renderTiles() {
       t.classList.remove('hidden'); t.classList.remove('turn', 'me');
       if (cornerPeer[color] !== 'empty') {
         cornerPeer[color] = 'empty'; t.dataset.peer = '';
-        t.innerHTML = '<div class="avatar" style="background:#555">⏳</div><div class="tname">খালি আসন</div>';
+        t.innerHTML = '<div class="avatar"></div><div class="tname">খালি আসন</div>';
       }
       continue;
     }
@@ -770,9 +765,7 @@ function renderTiles() {
     if (cornerPeer[color] !== seat.id) {
       cornerPeer[color] = seat.id;
       t.dataset.peer = seat.id;
-      const initial = escapeHtml((seat.name || '?').trim().charAt(0).toUpperCase() || '?');
-      t.innerHTML = '<div class="avatar">' +
-        initial + '</div>' +
+      t.innerHTML = '<div class="avatar"></div>' +
         '<video autoplay playsinline' + (seat.id === myId ? ' muted' : '') + '></video>' +
         '<div class="tname"></div>' +
         (seat.id !== myId && !seat.isBot ? '<div class="tbtns"><button data-act="block" title="Block">🚫</button><button data-act="report" title="Report">⚑</button></div>' : '');
@@ -1082,7 +1075,7 @@ initGate(); // last: all state above must exist before entering lobby
    video/voice and invite rooms still need internet — the game itself
    runs on the server, so offline play is NOT faked here. */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {}));
 }
 function offlineNotice() {
   if (!navigator.onLine) toast('📴 Offline আছো — খেলতে internet লাগবে (multiplayer/video server-এ চলে)');

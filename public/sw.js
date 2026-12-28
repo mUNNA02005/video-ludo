@@ -1,15 +1,15 @@
 'use strict';
 /* Live Ludo service worker — offline app shell only.
-   Caches the page/style/script/icons after the first visit so the
-   game opens with no internet. Multiplayer, video/voice and invite
-   rooms run on the server and still need internet; offline play is
-   not faked. Bump CACHE when shell files change. */
-const CACHE = 'live-ludo-shell-v5';
+   HTML/CSS/JS are NETWORK-FIRST so a theme/update can never be
+   served stale from cache (owner saw old board from cached files);
+   cached copies are only an offline fallback. Icons/manifest are
+   cache-first. Multiplayer/video still need internet. */
+const CACHE = 'live-ludo-shell-v6';
 const SHELL = [
   './',
   'index.html',
-  'style.css',
-  'app.js',
+  'style.css?v=20261228-6',
+  'app.js?v=20261228-6',
   'manifest.webmanifest',
   'icon-192.png',
   'icon-512.png'
@@ -32,20 +32,25 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
-  if (event.request.mode === 'navigate') {
-    // Page: network first (fresh game), cached shell when offline.
+  const isCode = event.request.mode === 'navigate' ||
+    /\.(html|css|js)$/.test(url.pathname);
+  if (isCode) {
+    // Network first, no HTTP cache: fresh theme every visit online.
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: 'no-store' })
         .then(res => {
-          const copy = res.clone();
-          caches.open(CACHE).then(cache => cache.put('index.html', copy));
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then(cache => cache.put(event.request, copy));
+          }
           return res;
         })
-        .catch(() => caches.match('index.html'))
+        .catch(() => caches.match(event.request, { ignoreSearch: true })
+          .then(hit => hit || caches.match('index.html')))
     );
     return;
   }
-  // Shell assets: cache first, refresh in the background.
+  // Icons/manifest: cache first, refresh in background.
   event.respondWith(
     caches.match(event.request).then(cached => {
       const network = fetch(event.request)
