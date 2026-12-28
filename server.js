@@ -39,11 +39,13 @@ const TRACK = [
   [0,7]                                         // 51    left edge, red home-entry square
 ];
 /* Start square per colour (one square further forward than the
-   classic corner spot, owner's fix): red [1,6]=1, green [6,13]=40,
-   yellow [13,8]=27, blue [8,1]=14. Square at progress 50 is just
+   classic corner spot, owner's fix). Board layout (owner reference
+   2026-12-28): red top-left, green top-right, yellow bottom-right,
+   blue bottom-left. Starts: red [1,6]=1, green [8,1]=14,
+   yellow [13,8]=27, blue [6,13]=40. Square at progress 50 is just
    before each colour's home column (red [0,7]->[1,7], green
-   [7,14]->[7,13], yellow [14,7]->[13,7], blue [7,0]->[7,1]). */
-const OFFSETS = [1, 40, 27, 14];
+   [7,0]->[7,1], yellow [14,7]->[13,7], blue [7,14]->[7,13]). */
+const OFFSETS = [1, 14, 27, 40];
 const SAFE = new Set([1, 9, 14, 22, 27, 35, 40, 48]); // starts + star squares
 const COLORS = ['red', 'green', 'yellow', 'blue'];
 
