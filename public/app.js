@@ -2,19 +2,23 @@
 const $ = id => document.getElementById(id);
 /* Premium board palette (owner reference style, original shades):
    saturated red / green / yellow / royal-blue yards, refined deep. */
-const COLORS = ['#d92038', '#0a9d58', '#f2a900', '#1d63c9'];
+const COLORS = ['#ed1c24', '#009444', '#ffcc00', '#159bd7'];
+/* yard frame colours (reference image): blue yard is dark navy
+   while its home column/token blue is bright sky blue */
+const YARD_COLORS = ['#ed1c24', '#008f3e', '#ffcc00', '#174a6e'];
 /* light/dark shades per colour for the metallic pin token gem */
-const COLOR_LIGHT = ['#ff7a8a', '#4ade80', '#ffd34d', '#6db3f2'];
-const COLOR_DARK = ['#7f0d1e', '#045c33', '#9a6200', '#0d2f6e'];
+const COLOR_LIGHT = ['#ff5a5a', '#2fbf71', '#ffe14d', '#5cc3f0'];
+const COLOR_DARK = ['#a50d14', '#005c28', '#c79a00', '#0b5f8a'];
 const COLOR_NAMES = ['লাল', 'সবুজ', 'হলুদ', 'নীল'];
 /* Direction: tokens advance via the LEFT side first (owner's fix).
    Red leaves base at [1,6] (left arm, one square further forward
    than the classic spot — owner's fix), goes right along y=6, up the
    left column of the top arm [6,5]->[6,0], across the top, down the
    right side, across the bottom, back up the left. Must match
-   server.js TRACK exactly. Starts: red 1, green 40, yellow 27, blue 14.
+   server.js TRACK exactly. Starts: red 1, green 14, yellow 27, blue 40.
+   Yards (owner reference): red TL, green TR, yellow BR, blue BL.
    Progress: 0..50 main track, 51..55 home column, 56 finished. */
-const OFFSETS = [1, 40, 27, 14];
+const OFFSETS = [1, 14, 27, 40];
 const SAFE = new Set([1, 9, 14, 22, 27, 35, 40, 48]);
 const PATH = [
   [0,6],[1,6],[2,6],[3,6],[4,6],[5,6],
@@ -31,10 +35,10 @@ const PATH = [
   [0,7]
 ];
 const HOME_COL = [
-  [[1,7],[2,7],[3,7],[4,7],[5,7]],       // red: left arm middle row ->
-  [[7,13],[7,12],[7,11],[7,10],[7,9]],   // green: bottom arm middle column ^
-  [[13,7],[12,7],[11,7],[10,7],[9,7]],   // yellow: right arm middle row <-
-  [[7,1],[7,2],[7,3],[7,4],[7,5]]        // blue: top arm middle column v
+  [[1,7],[2,7],[3,7],[4,7],[5,7]],       // red (TL): left arm middle row ->
+  [[7,1],[7,2],[7,3],[7,4],[7,5]],       // green (TR): top arm middle column v
+  [[13,7],[12,7],[11,7],[10,7],[9,7]],   // yellow (BR): right arm middle row <-
+  [[7,13],[7,12],[7,11],[7,10],[7,9]]    // blue (BL): bottom arm middle column ^
 ];
 /* Base tokens sit in ONE horizontal line along the bottom edge of
    their home corner (owner fix), so they never cover the player's
@@ -42,14 +46,52 @@ const HOME_COL = [
    grid 0.2-5.8 (left) / 9.2-14.8 (right) and 0.2-5.8 (top) /
    9.2-14.8 (bottom); the line sits just inside the bottom edge.
    Quick mode (2 tokens) uses the two middle slots, still one line. */
-const BASE_LINE_Y = [5.15, 14.15, 14.15, 5.15];        // by colour
-const BASE_LINE_X = [1.05, 2.35, 3.65, 4.95];          // left corners
+const BASE_LINE_Y = [4.55, 4.55, 13.55, 13.55];        // by colour: red TL, green TR, yellow BR, blue BL
+const BASE_LINE_X = [1.5, 2.5, 3.5, 4.5];          // left corners
 const BASE_SLOTS = [
-  BASE_LINE_X.map(x => [x, BASE_LINE_Y[0]]),
-  BASE_LINE_X.map(x => [x, BASE_LINE_Y[1]]),
-  BASE_LINE_X.map(x => [x + 9, BASE_LINE_Y[2]]),
-  BASE_LINE_X.map(x => [x + 9, BASE_LINE_Y[3]])
+  BASE_LINE_X.map(x => [x, BASE_LINE_Y[0]]),          // red TL
+  BASE_LINE_X.map(x => [x + 9, BASE_LINE_Y[1]]),      // green TR
+  BASE_LINE_X.map(x => [x + 9, BASE_LINE_Y[2]]),      // yellow BR
+  BASE_LINE_X.map(x => [x, BASE_LINE_Y[3]])           // blue BL
 ];
+
+/* Silver pin token (owner reference image style, original SVG):
+   white/silver teardrop pin, coloured round centre, coloured base
+   ring. Settings variants (classic pawn / gem orb) are extra groups
+   toggled by CSS, default is the pin. */
+const TOKEN_SVG = '<svg viewBox="0 0 60 86" aria-hidden="true">' +
+  '<g class="tok-pin">' +
+  '<ellipse class="pin-shadow" cx="30" cy="79" rx="21" ry="5"/>' +
+  '<ellipse class="pin-base" cx="30" cy="72" rx="22" ry="10"/>' +
+  '<ellipse class="pin-base-in" cx="30" cy="71" rx="15" ry="6.4"/>' +
+  '<path class="pin-body" d="M30 72 C19 56 10.5 46 10.5 31 A19.5 19.5 0 1 1 49.5 31 C49.5 46 41 56 30 72 Z"/>' +
+  '<path class="pin-shade" d="M38 14 A19.5 19.5 0 0 1 49.5 31 C49.5 46 41 56 30 72 C36 54 41 34 38 14 Z"/>' +
+  '<circle class="pin-centre" cx="30" cy="30" r="11.5"/>' +
+  '<ellipse class="pin-shine" cx="22" cy="19" rx="5" ry="3.2" transform="rotate(-30 22 19)"/>' +
+  '<ellipse class="pin-centre-shine" cx="25.5" cy="25" rx="3.4" ry="2.2" transform="rotate(-30 25.5 25)"/>' +
+  '</g>' +
+  '<g class="tok-pawn">' +
+  '<ellipse class="pin-shadow" cx="30" cy="79" rx="21" ry="5"/>' +
+  '<ellipse class="pawn-base" cx="30" cy="72" rx="22" ry="9"/>' +
+  '<path class="pawn-cone" d="M14 70 L23 38 Q30 34 37 38 L46 70 Q30 76 14 70 Z"/>' +
+  '<circle class="pawn-ball" cx="30" cy="22" r="15"/>' +
+  '<ellipse class="pin-shine" cx="24" cy="15" rx="4.6" ry="3" transform="rotate(-30 24 15)"/>' +
+  '</g>' +
+  '<g class="tok-orb">' +
+  '<ellipse class="pin-shadow" cx="30" cy="79" rx="19" ry="4.6"/>' +
+  '<ellipse class="pin-base" cx="30" cy="72" rx="19" ry="8"/>' +
+  '<circle class="orb-ball" cx="30" cy="38" r="24"/>' +
+  '<ellipse class="pin-shine" cx="20" cy="25" rx="7" ry="4.4" transform="rotate(-30 20 25)"/>' +
+  '</g></svg>';
+/* Dice sits beside the current player's own yard (owner request),
+   never in the centre: just outside the yard's inner edge, so it
+   covers neither the video face nor the base token line. */
+const DICE_CORNER = ['tl', 'tr', 'br', 'bl']; // by colour
+function placeDice(color) {
+  const d = $('dice'); if (!d) return;
+  d.dataset.corner = DICE_CORNER[color] || 'tl';
+  d.classList.remove('hidden');
+}
 
 /* ---------- profile (localStorage) ---------- */
 let profile;
@@ -458,7 +500,8 @@ const DICES = [['classic', 'Classic', 0], ['gold', '✨ Gold', 300], ['neon', '�
 function applyTheme() {
   document.body.classList.remove('theme-royal', 'theme-ocean', 'theme-forest');
   if (profile.theme !== 'classic') document.body.classList.add('theme-' + profile.theme);
-  $('dice').className = 'dice' + (profile.dice === 'classic' ? '' : ' skin-' + profile.dice);
+  const diceWasHidden = $('dice').classList.contains('hidden');
+  $('dice').className = 'dice' + (profile.dice === 'classic' ? '' : ' skin-' + profile.dice) + (diceWasHidden ? ' hidden' : '');
 }
 function renderShop() {
   const mk = (items, current, kind) => items.map(([id, label, price]) => {
@@ -565,10 +608,11 @@ applySettings();
 /* ---------- board ---------- */
 function buildBoard() {
   const board = $('board'); board.innerHTML = '';
-  /* yard colour by corner: red TL, green BL, yellow BR, blue TR */
-  const yardOf = (x, y) => (x < 6 && y < 6) ? 0 : (x < 6 && y > 8) ? 1
-    : (x > 8 && y > 8) ? 2 : (x > 8 && y < 6) ? 3 : -1;
-  const ARROWS = { '0,7': '→', '7,0': '↓', '14,7': '←', '7,14': '↑' };
+  /* yard colour by corner (owner reference): red TL, green TR,
+     yellow BR, blue BL */
+  const yardOf = (x, y) => (x < 6 && y < 6) ? 0 : (x > 8 && y < 6) ? 1
+    : (x > 8 && y > 8) ? 2 : (x < 6 && y > 8) ? 3 : -1;
+  const ARROWS = { '0,7': ['→', 0], '7,0': ['↓', 1], '14,7': ['←', 2], '7,14': ['↑', 3] };
   for (let y = 0; y < 15; y++) for (let x = 0; x < 15; x++) {
     const c = document.createElement('div'); c.className = 'cell';
     const yard = yardOf(x, y);
@@ -578,7 +622,7 @@ function buildBoard() {
       const inner = lx >= 1 && lx <= 4 && ly >= 1 && ly <= 4;
       c.classList.add('yard', 'yard-' + yard);
       if (inner) c.classList.add('yard-inner');
-      c.style.setProperty('--yc', COLORS[yard]);
+      c.style.setProperty('--yc', YARD_COLORS[yard]);
       c.style.setProperty('--yc-light', COLOR_LIGHT[yard]);
       c.style.setProperty('--yc-dark', COLOR_DARK[yard]);
     }
@@ -602,7 +646,10 @@ function buildBoard() {
     const pi = PATH.findIndex(([px, py]) => px === x && py === y);
     if (pi >= 0 && SAFE.has(pi) && !c.classList.contains('start-cell')) c.classList.add('safe');
     const arrow = ARROWS[x + ',' + y];
-    if (arrow) { c.classList.add('arrow-cell'); c.dataset.arrow = arrow; }
+    if (arrow) {
+      c.classList.add('arrow-cell'); c.dataset.arrow = arrow[0];
+      c.style.setProperty('--yc', COLORS[arrow[1]]);
+    }
     if (x >= 6 && x <= 8 && y >= 6 && y <= 8) c.classList.add('centre-cell');
     board.appendChild(c);
   }
@@ -616,9 +663,9 @@ function tokenXY(color, progress, tokenIdx, tokenCount) {
   }
   if (progress === 56) {
     /* finished tokens rest neatly in the premium centre medallion,
-       toward their own colour segment (red left, green bottom,
-       yellow right, blue top), in a tiny 2x2 cluster */
-    const FINISH_POS = [[6.75, 7.5], [7.5, 8.25], [8.25, 7.5], [7.5, 6.75]];
+       toward their own colour segment (red left, green top,
+       yellow right, blue bottom), in a tiny 2x2 cluster */
+    const FINISH_POS = [[6.75, 7.5], [7.5, 6.75], [8.25, 7.5], [7.5, 8.25]];
     const [fx, fy] = FINISH_POS[color];
     return [fx + (tokenIdx % 2 ? .17 : -.17), fy + (tokenIdx < 2 ? -.17 : .17)];
   }
@@ -639,7 +686,7 @@ function renderTokens() {
       let el = tokenEls[key];
       if (!el) {
         el = document.createElement('div'); el.className = 'token';
-        el.innerHTML = '<span class="pin-gem"></span>';
+        el.innerHTML = TOKEN_SVG;
         el.onclick = () => { if (room && room.turn === mySeat && room.phase === 'move') send({ type: 'move', token: ti }); };
         wrap.appendChild(el); tokenEls[key] = el;
       }
@@ -664,7 +711,7 @@ function renderTokens() {
    6x6 home yard on the board, behind their base tokens. */
 const peers = new Map();   // peerId -> {pc}
 const blocked = new Set();
-const CORNER_POS = ['corner-tl', 'corner-bl', 'corner-br', 'corner-tr']; // by colour
+const CORNER_POS = ['corner-tl', 'corner-tr', 'corner-br', 'corner-bl']; // by colour: red, green, yellow, blue
 let cornerEls = [null, null, null, null];
 let cornerPeer = ['', '', '', ''];
 function buildCorners() {
@@ -673,8 +720,8 @@ function buildCorners() {
   cornerEls = [0, 1, 2, 3].map(color => {
     const t = document.createElement('div');
     t.className = 'tile corner ' + CORNER_POS[color] + ' hidden';
-    t.style.borderColor = COLORS[color];
-    t.style.setProperty('--yc', COLORS[color]);
+    t.style.borderColor = YARD_COLORS[color];
+    t.style.setProperty('--yc', YARD_COLORS[color]);
     t.style.setProperty('--yc-light', COLOR_LIGHT[color]);
     t.style.setProperty('--yc-dark', COLOR_DARK[color]);
     wrap.appendChild(t);
@@ -696,7 +743,7 @@ function renderTiles() {
          looks empty — but no tokens ever sit there. */
       t.classList.remove('hidden', 'turn', 'me');
       t.classList.add('deco');
-      t.style.setProperty('--yc', COLORS[color]);
+      t.style.setProperty('--yc', YARD_COLORS[color]);
       if (cornerPeer[color] !== 'deco') {
         cornerPeer[color] = 'deco'; t.dataset.peer = '';
         t.innerHTML = '<div class="decoArt"><div class="decoDice">🎲</div>' +
@@ -883,6 +930,7 @@ function renderWaiting(r, mySeat) {
     closeInviteModal();
   }
   $('statusLine').textContent = '';
+  $('dice').classList.add('hidden');
   if (pendingJoin) { // arrived via invite link: clean URL, hide banner
     $('joinBanner').classList.add('hidden');
     history.replaceState(null, '', location.pathname);
@@ -904,6 +952,7 @@ function onState(r) {
   if (countedRoom !== r.id) { countedRoom = r.id; profile.games++; profile.xp += 10; saveProfile(); }
   if (r.entry > 0 && deductedRoom !== r.id) { deductedRoom = r.id; profile.coins -= r.entry; saveProfile(); }
   renderTiles(); renderTokens(); ensureMesh();
+  placeDice(r.seats[r.status === 'finished' ? r.winner : r.turn].color);
   const diceEl = $('dice');
   const ev = r.lastEvent;
   const newEvent = ev && ev.seq && ev.seq !== lastSoundSeq;
@@ -999,6 +1048,7 @@ function confetti() {
 
 /* ---------- controls / chat / emoji ---------- */
 $('rollBtn').onclick = () => send({ type: 'roll' });
+$('dice').onclick = () => { if (!$('rollBtn').disabled) send({ type: 'roll' }); };
 $('leaveBtn').onclick = () => { send({ type: 'leave' }); closePeers(); room = null; showLobby(); };
 $('againBtn').onclick = () => { closePeers(); room = null; showLobby(); $('publicBtn').click(); };
 $('homeBtn').onclick = () => { send({ type: 'leave' }); closePeers(); room = null; showLobby(); };

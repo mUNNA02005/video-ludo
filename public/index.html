@@ -140,13 +140,12 @@
     <button id="startWithBotsBtn" class="btn ghost">🤖 Bot দিয়ে শুরু করো</button>
     <button id="cancelWaitBtn" class="btn ghost">✖ Cancel / বের হয়ে যাও</button>
   </div>
-  <div id="boardWrap"><div id="board"></div><div id="centerMedallion" aria-hidden="true"><div class="medalRing"><div class="medalCore"><div class="medalCrown">👑</div><div class="medalName">LIVE<br>LUDO</div></div></div></div><div id="corners"></div><div id="tokens"></div><div id="confetti"></div></div>
+  <div id="boardWrap"><div id="board"></div><div id="dice" class="dice hidden" data-corner="tl" title="Dice" role="button" aria-label="Dice">🎲</div><div id="centerHome" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon class="tri-red" points="0,0 50,50 0,100"/><polygon class="tri-green" points="0,0 100,0 50,50"/><polygon class="tri-yellow" points="100,0 100,100 50,50"/><polygon class="tri-blue" points="0,100 100,100 50,50"/></svg></div><div id="corners"></div><div id="tokens"></div><div id="confetti"></div></div>
   <div id="statusLine"></div>
   <div class="controls">
     <button id="camBtn" class="btn round mediaBtn" data-media="cam" aria-pressed="false" title="নিজের camera on/off" aria-label="Camera on/off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.5 10.5 21.5 7v10l-6-3.5"/></svg></button>
     <button id="micBtn" class="btn round mediaBtn" data-media="mic" aria-pressed="false" title="নিজের microphone mute/unmute" aria-label="Microphone mute/unmute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
     <button id="speakerBtn" class="btn round mediaBtn" data-media="speaker" aria-pressed="true" title="অন্যদের কথা শোনা on/off" aria-label="Speaker on/off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/><path class="waves" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/></svg></button>
-    <div id="dice" class="dice">🎲</div>
     <button id="rollBtn" class="btn primary big">Dice ফেলো</button>
     <button id="chatBtn" class="btn round">💬</button>
   </div>
@@ -202,8 +201,8 @@
       <select id="setDice"></select></div>
     <div class="setRow"><span data-i18n="token">Token style</span>
       <select id="setToken">
-        <option value="pin">Premium Pin</option>
-        <option value="pawn">Classic Pawn</option>
+        <option value="pin">Silver Pin</option>
+        <option value="pawn">Classic Matte</option>
         <option value="orb">Gem Orb</option>
       </select></div>
     <div class="setRow"><span data-i18n="language">Language</span>

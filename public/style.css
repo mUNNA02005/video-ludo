@@ -471,3 +471,139 @@ body.token-style-orb .token::before{border-radius:50%;transform:none;left:11%;wi
   radial-gradient(circle at 50% 64%,var(--tc-light) 0 20%,var(--tc) 55%,var(--tc-dark) 100%)}
 body.token-style-orb .token .pin-gem{display:none}
 body.token-style-orb .token::after{left:16%;width:68%;height:18%}
+
+/* ===== Owner reference update 2026-12-28 (2): board colours, glossy
+   pawn, dice by own yard. Red TL, green TR, yellow BR, blue BL. ===== */
+/* centre triangles: green top, yellow right, blue bottom, red left */
+.medalRing{padding:15%;
+  background:conic-gradient(from -45deg,#0a8f4d 0 90deg,#f5a800 90deg 180deg,#1c56a8 180deg 270deg,#d81e26 270deg 360deg)}
+.cell.arrow-cell::after{color:var(--yc,#9a917c);font-size:15px;font-weight:900}
+/* glossy pawn token (SVG): ball head, cone body, gold collar/base */
+.token{width:6.9%;height:9.9%;transform:translate(-50%,-79%)}
+.token::before,.token::after,.token.base::before,.token.base::after{content:none!important}
+.token svg{width:100%;height:100%;display:block;overflow:visible;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.token .pawn-shadow{fill:rgba(0,0,0,.32)}
+.token .pawn-base-low{fill:#a87400;stroke:#7c5500;stroke-width:1}
+.token .pawn-base-mid{fill:#e0a81c;stroke:#9a6e00;stroke-width:1}
+.token .pawn-base-top{fill:#ffd34d;stroke:#b8860b;stroke-width:1}
+.token .pawn-cone{fill:var(--tc,#888);stroke:rgba(0,0,0,.28);stroke-width:1}
+.token .pawn-cone-shade{fill:rgba(0,0,0,.20)}
+.token .pawn-cone-shine{fill:rgba(255,255,255,.42)}
+.token .pawn-collar{fill:#f2c94c;stroke:#9a6e00;stroke-width:1}
+.token .pawn-collar-shine{fill:rgba(255,255,255,.75)}
+.token .pawn-ball{fill:var(--tc,#888);stroke:rgba(0,0,0,.25);stroke-width:1}
+.token .pawn-ball-shade{fill:rgba(0,0,0,.18)}
+.token .pawn-ball-shine{fill:rgba(255,255,255,.95)}
+.token .pawn-ball-dot{fill:rgba(255,255,255,.9)}
+.token.base{width:6.4%;height:9.2%}
+.token.movable{animation:pinGlow 1s ease-in-out infinite alternate;
+  filter:drop-shadow(0 0 4px rgba(212,175,55,.95)) drop-shadow(0 0 11px rgba(212,175,55,.6))}
+@keyframes pinGlow{
+  from{transform:translate(-50%,-79%) scale(1)}
+  to{transform:translate(-50%,-87%) scale(1.08)}}
+.token.automove{animation:autoGlow .32s ease-in-out infinite alternate}
+@keyframes autoGlow{
+  from{transform:translate(-50%,-79%) scale(1.06)}
+  to{transform:translate(-50%,-89%) scale(1.18)}}
+/* token style variants on the glossy pawn */
+body.token-style-pawn .token svg{filter:saturate(.72) brightness(1.04) drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+body.token-style-pawn .token .pawn-ball-shine,body.token-style-pawn .token .pawn-cone-shine{opacity:.35}
+body.token-style-orb .token .pawn-cone,body.token-style-orb .token .pawn-cone-shade,
+body.token-style-orb .token .pawn-cone-shine,body.token-style-orb .token .pawn-collar,
+body.token-style-orb .token .pawn-collar-shine{display:none}
+body.token-style-orb .token .pawn-ball{transform:translateY(16px) scale(1.22);transform-origin:30px 18px}
+/* hero pawns: glossy ball + gold base to match */
+.heroPawn::before{border-radius:50%;transform:none;left:8%;width:84%}
+.hp-red::before{background:radial-gradient(circle at 34% 26%,#fff,#ff6b6b 40%,#d81e26 74%,#8f0f16)}
+.hp-green::before{background:radial-gradient(circle at 34% 26%,#fff,#35c26e 40%,#0a8f4d 74%,#055c30)}
+.hp-yellow::before{background:radial-gradient(circle at 34% 26%,#fff,#ffc93d 40%,#f5a800 74%,#a86e00)}
+.hp-blue::before{background:radial-gradient(circle at 34% 26%,#fff,#4f8fe8 40%,#1c56a8 74%,#0e2f63)}
+.heroPawn::after{background:radial-gradient(ellipse at 50% 30%,#ffd34d,#e0a81c 58%,#a87400);
+  border-color:rgba(255,235,180,.9)}
+/* dice beside current player's yard, never centre/face/token line */
+#boardWrap .dice{position:absolute;z-index:6;width:11.5%;height:auto;aspect-ratio:1;
+  font-size:clamp(22px,7.5vw,38px);border-radius:22%;cursor:pointer;
+  transition:left .45s ease,top .45s ease,right .45s ease,bottom .45s ease;
+  box-shadow:0 8px 20px rgba(0,0,0,.5),0 0 0 2px rgba(212,175,55,.8),
+  inset 0 1px 0 #fff,inset 0 -3px 6px rgba(0,0,0,.16)}
+#boardWrap .dice[data-corner="tl"]{left:40.6%;top:1.6%;right:auto;bottom:auto}
+#boardWrap .dice[data-corner="tr"]{right:40.6%;top:1.6%;left:auto;bottom:auto}
+#boardWrap .dice[data-corner="br"]{right:40.6%;bottom:1.6%;left:auto;top:auto}
+#boardWrap .dice[data-corner="bl"]{left:40.6%;bottom:1.6%;right:auto;top:auto}
+#boardWrap .dice.rolling{animation:yardShake .5s}
+@keyframes yardShake{0%,100%{transform:rotate(0) scale(1)}
+  25%{transform:rotate(16deg) scale(1.16)}55%{transform:rotate(-13deg) scale(1.1)}
+  80%{transform:rotate(7deg) scale(1.05)}}
+
+/* ===== Owner reference theme 2026-12-28 (3): flat board like the
+   supplied image. Red TL, green TR, dark-blue BL, yellow BR, white
+   inner yards, outline stars, coloured arrows, plain centre
+   triangles, silver pin tokens. Features/gameplay unchanged. ===== */
+#boardWrap{border:2px solid #263238;border-radius:6px;background:#fff;
+  box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.cell{background:#fff;border:1px solid #8fa6b3;color:#333}
+.cell.yard{background:var(--yc);border-color:rgba(0,0,0,.25);box-shadow:none}
+.cell.yard-inner{background:#fff;border-color:#d7dee3;box-shadow:none}
+.cell.home-col{background:var(--yc);border-color:rgba(0,0,0,.3);box-shadow:none}
+.cell.start-cell{background:var(--yc);border-color:rgba(0,0,0,.3);box-shadow:none}
+.cell.safe::after{content:'☆';color:#263238;font-size:clamp(13px,4.2vw,20px);
+  font-weight:700;text-shadow:none;line-height:1}
+.cell.arrow-cell::after{color:var(--yc);font-size:clamp(13px,4vw,19px);font-weight:900}
+.cell.centre-cell{background:#fff;border-color:#8fa6b3}
+#centerHome{position:absolute;left:40%;top:40%;width:20%;height:20%;z-index:1;pointer-events:none}
+#centerHome svg{width:100%;height:100%;display:block}
+#centerHome polygon{stroke:#37474f;stroke-width:1.2}
+#centerHome .tri-red{fill:#ed1c24}#centerHome .tri-green{fill:#009444}
+#centerHome .tri-yellow{fill:#ffcc00}#centerHome .tri-blue{fill:#159bd7}
+/* corner yard: flat colour frame, square white inner (video/avatar),
+   plain white bold name in the frame like the reference */
+.tile.corner{width:40%;height:auto;aspect-ratio:1;border:0;border-radius:0;background:var(--yc);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.corner-tl{left:0;top:0}.corner-tr{right:0;top:0}
+.corner-bl{left:0;bottom:0}.corner-br{right:0;bottom:0}
+.tile.corner::before{inset:16.7% 16.7% 16.7%;background:#fff;border-radius:0;box-shadow:none}
+.tile video,.tile .avatar{inset:16.7% 16.7% 16.7%;border-radius:0}
+.tile .avatar{background:#fff;color:var(--yc);box-shadow:none}
+.tile .tname{left:50%;transform:translateX(-50%);top:1.5%;max-width:92%;
+  background:none;border:0;border-radius:0;padding:0;color:#fff;
+  font-size:clamp(11px,3.6vw,16px);font-weight:900;letter-spacing:.2px;
+  text-shadow:0 1px 2px rgba(0,0,0,.45);backdrop-filter:none}
+.corner-bl .tname,.corner-br .tname{top:auto;bottom:1.5%}
+.tile.corner.turn{box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px #263238}
+.tile.corner.deco{background:var(--yc)}
+.decoArt{inset:16.7%;background:#fff;border-radius:0;box-shadow:none}
+.decoName{background:none;-webkit-background-clip:initial;background-clip:initial;color:#174a6e}
+/* silver pin token */
+.token{width:6.6%;height:9.4%;transform:translate(-50%,-80%)}
+.token.base{width:6.2%;height:8.8%}
+.token svg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.token .tok-pawn,.token .tok-orb{display:none}
+body.token-style-pawn .token .tok-pin,body.token-style-orb .token .tok-pin{display:none}
+body.token-style-pawn .token .tok-pawn{display:block}
+body.token-style-orb .token .tok-orb{display:block}
+.token .pin-shadow{fill:rgba(0,0,0,.28)}
+.token .pin-base{fill:var(--tc,#888);stroke:rgba(0,0,0,.35);stroke-width:1.4}
+.token .pin-base-in{fill:var(--tc-dark,#444)}
+.token .pin-body{fill:#eef2f5;stroke:#8d9aa6;stroke-width:1.6}
+.token .pin-shade{fill:rgba(120,140,160,.35)}
+.token .pin-centre{fill:var(--tc,#888);stroke:#fff;stroke-width:2}
+.token .pin-shine,.token .pin-centre-shine{fill:rgba(255,255,255,.9)}
+.token .pawn-base,.token .pawn-cone,.token .pawn-ball,.token .orb-ball{
+  fill:var(--tc,#888);stroke:rgba(0,0,0,.3);stroke-width:1.4}
+body.token-style-pawn .token svg{filter:saturate(.8) drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.token.movable{animation:pinGlow 1s ease-in-out infinite alternate;
+  filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 9px rgba(38,50,56,.8))}
+@keyframes pinGlow{from{transform:translate(-50%,-80%) scale(1)}
+  to{transform:translate(-50%,-88%) scale(1.08)}}
+@keyframes autoGlow{from{transform:translate(-50%,-80%) scale(1.06)}
+  to{transform:translate(-50%,-90%) scale(1.18)}}
+/* lobby hero pins match: silver pin, coloured centre + base ring */
+.heroPawn::before{border-radius:50% 50% 50% 4px;transform:rotate(-45deg);
+  border:1.5px solid #8d9aa6}
+.hp-red::before{background:radial-gradient(circle at 62% 38%,#ed1c24 0 24%,#fff 27% 33%,transparent 37%),linear-gradient(140deg,#fff,#dfe6ec 55%,#9fb0be)}
+.hp-green::before{background:radial-gradient(circle at 62% 38%,#009444 0 24%,#fff 27% 33%,transparent 37%),linear-gradient(140deg,#fff,#dfe6ec 55%,#9fb0be)}
+.hp-yellow::before{background:radial-gradient(circle at 62% 38%,#ffcc00 0 24%,#fff 27% 33%,transparent 37%),linear-gradient(140deg,#fff,#dfe6ec 55%,#9fb0be)}
+.hp-blue::before{background:radial-gradient(circle at 62% 38%,#159bd7 0 24%,#fff 27% 33%,transparent 37%),linear-gradient(140deg,#fff,#dfe6ec 55%,#9fb0be)}
+.hp-red::after{background:#ed1c24}.hp-green::after{background:#009444}
+.hp-yellow::after{background:#ffcc00}.hp-blue::after{background:#159bd7}
