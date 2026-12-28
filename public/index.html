@@ -15,20 +15,24 @@
 
 <!-- Permission gate (first visit only; returning players skip it) -->
 <div id="gate" class="overlay hidden">
-  <div class="card">
-    <div class="logo">🎲</div>
-    <h1 class="brandName">Live Ludo</h1>
+  <div class="card gameCard">
+    <div class="gameHero" aria-hidden="true">
+      <span class="heroPawn hp-red"></span><span class="heroPawn hp-green"></span>
+      <span class="heroDice">🎲</span>
+      <span class="heroPawn hp-yellow"></span><span class="heroPawn hp-blue"></span>
+    </div>
+    <h1 class="brandName gameTitle">Live Ludo</h1>
     <p class="sub">মুখোমুখি লুডো — বন্ধুদের সাথে live video-তে</p>
     <div id="gateAsk">
       <p>খেলা শুরুর আগে <b>camera ও microphone</b>-এর অনুমতি দাও।<br>
       Allow করলে অন্য player-রা তোমাকে দেখতে ও শুনতে পাবে।</p>
-      <button id="allowBtn" class="btn primary big">📷 Allow করো</button>
+      <button id="allowBtn" class="btn primary big playBtn">▶&nbsp; PLAY — 📷 Allow করো</button>
       <button id="noCamBtn" class="btn ghost">ক্যামেরা ছাড়া খেলো</button>
     </div>
     <div id="gatePreview" class="hidden">
       <video id="previewVideo" autoplay playsinline muted></video>
       <p>✅ ক্যামেরা চালু হয়েছে!</p>
-      <button id="enterBtn" class="btn primary big">ম্যাচ খেলতে যাও ▶</button>
+      <button id="enterBtn" class="btn primary big playBtn">▶&nbsp; PLAY — ম্যাচ খেলতে যাও</button>
     </div>
     <div id="gateDenied" class="hidden">
       <p class="warn">⚠️ Camera/mic-এর অনুমতি পাওয়া যায়নি।</p>
@@ -49,7 +53,7 @@
 <!-- Lobby -->
 <div id="lobby" class="screen hidden">
   <header class="topbar">
-    <div class="brand">🎲 <span class="brandName">Live Ludo</span><div class="tagline">মুখোমুখি লুডো — বন্ধুদের সাথে live video-তে</div></div>
+    <div class="brand"><span class="brandDice">🎲</span> <span class="brandName gameTitleSm">Live Ludo</span><div class="tagline">মুখোমুখি লুডো — বন্ধুদের সাথে live video-তে</div></div>
     <div class="wallet"><button id="soundBtn" class="btn small soundToggle" title="Sound on/off">🔊</button><span id="coinBal">🪙 0</span><span id="gemBal">💎 0</span></div>
   </header>
 

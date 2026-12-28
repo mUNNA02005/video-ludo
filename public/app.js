@@ -1,6 +1,9 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const COLORS = ['#e63946', '#2a9d8f', '#ffb703', '#4361ee'];
+/* light/dark shades per colour for the glossy 3D pawn look */
+const COLOR_LIGHT = ['#ff8fa3', '#7fe0cd', '#ffe29a', '#9db8ff'];
+const COLOR_DARK = ['#8f1020', '#0f5a4d', '#b97a00', '#1d2f8f'];
 const COLOR_NAMES = ['লাল', 'সবুজ', 'হলুদ', 'নীল'];
 /* Direction: tokens advance via the LEFT side first (owner's fix).
    Red leaves base at [1,6] (left arm, one square further forward
@@ -127,14 +130,29 @@ const sfx = {
                  for (let i = 0; i < steps; i++) knock(i * 0.09, 2100, 0.11, 0.035); },
   move: () => knock(0, 2100, 0.11, 0.035),
   leaveBase: () => { knock(0, 1200, 0.14, 0.05); tone(523, 0.14, { type: 'triangle', gain: 0.10, delay: 0.05 }); },
-  /* capture: low drum thump + falling sweep */
-  capture: () => { tone(150, 0.28, { type: 'sine', gain: 0.30, slideTo: 55 });
-                   knock(0, 500, 0.22, 0.09);
-                   tone(660, 0.20, { type: 'triangle', gain: 0.10, delay: 0.03, slideTo: 220 }); },
+  /* capture: funny "dhoppas!" — fat thud, slap, then a boing that
+     wobbles down like a cartoon spring */
+  capture: () => { tone(170, 0.30, { type: 'sine', gain: 0.34, slideTo: 48 });
+                   knock(0, 420, 0.26, 0.10);
+                   knock(0.02, 1600, 0.12, 0.04);
+                   tone(320, 0.16, { type: 'square', gain: 0.045, delay: 0.05, slideTo: 640 });
+                   tone(640, 0.22, { type: 'square', gain: 0.04, delay: 0.20, slideTo: 240 });
+                   tone(240, 0.18, { type: 'triangle', gain: 0.07, delay: 0.38, slideTo: 130 }); },
+  /* attitude "hah hah!" when a six brings a token out: three short
+     formant-ish saw bursts with falling pitch (synthesized, no voice) */
+  laugh: () => { [0, 0.17, 0.34].forEach((d, i) => {
+                   tone(560 - i * 60, 0.13, { type: 'sawtooth', gain: 0.055, delay: d, slideTo: 330 - i * 30 });
+                   tone(1120 - i * 120, 0.10, { type: 'square', gain: 0.022, delay: d, slideTo: 700 - i * 60 });
+                   knock(d, 900, 0.05, 0.03);
+                 });
+                 tone(880, 0.16, { type: 'triangle', gain: 0.07, delay: 0.52 });
+                 tone(1175, 0.22, { type: 'triangle', gain: 0.07, delay: 0.62 }); },
   /* rolling a six: sparkle chime arpeggio */
   six: () => [880, 1108, 1318, 1760].forEach((f, i) => tone(f, 0.22, { type: 'triangle', gain: 0.09, delay: 0.42 + i * 0.07 })),
-  /* safe square: soft bell with harmonic */
-  safe: () => { tone(1046, 0.45, { gain: 0.10 }); tone(2093, 0.30, { gain: 0.035 }); },
+  /* safe/star square: bright positive "ta-ding!" major chime */
+  safe: () => { [784, 1046, 1318].forEach((f, i) => tone(f, 0.34, { type: 'triangle', gain: 0.10, delay: i * 0.08 }));
+                tone(2093, 0.40, { gain: 0.04, delay: 0.16 });
+                knock(0.02, 3200, 0.05, 0.03); },
   finishToken: () => [784, 1046].forEach((f, i) => tone(f, 0.25, { type: 'triangle', gain: 0.10, delay: i * 0.10 })),
   /* your turn: gentle two-note ding */
   turn: () => { tone(784, 0.16, { type: 'triangle', gain: 0.09 }); tone(1046, 0.22, { type: 'triangle', gain: 0.09, delay: 0.11 }); },
@@ -448,7 +466,9 @@ function renderTokens() {
         el.onclick = () => { if (room && room.turn === mySeat && room.phase === 'move') send({ type: 'move', token: ti }); };
         wrap.appendChild(el); tokenEls[key] = el;
       }
-      el.style.background = COLORS[seat.color];
+      el.style.setProperty('--tc', COLORS[seat.color]);
+      el.style.setProperty('--tc-light', COLOR_LIGHT[seat.color]);
+      el.style.setProperty('--tc-dark', COLOR_DARK[seat.color]);
       let [x, y] = tokenXY(seat.color, p, ti, seat.tokens.length);
       el.classList.toggle('base', p === -1);
       const sk = x.toFixed(1) + ',' + y.toFixed(1);
@@ -490,7 +510,22 @@ function renderTiles() {
   for (let color = 0; color < 4; color++) {
     const t = cornerEls[color];
     const entry = byColor[color];
-    if (!entry) { t.classList.add('hidden'); cornerPeer[color] = ''; continue; }
+    if (!entry) {
+      /* 2-player match: the two unused yards get decorative Live Ludo
+         branding (pattern + emblem + dice art) so the board never
+         looks empty — but no tokens ever sit there. */
+      t.classList.remove('hidden', 'turn', 'me');
+      t.classList.add('deco');
+      t.style.setProperty('--yc', COLORS[color]);
+      if (cornerPeer[color] !== 'deco') {
+        cornerPeer[color] = 'deco'; t.dataset.peer = '';
+        t.innerHTML = '<div class="decoArt"><div class="decoDice">🎲</div>' +
+          '<div class="decoName">LIVE<br>LUDO</div>' +
+          '<div class="decoPawns"><span></span><span></span><span></span><span></span></div></div>';
+      }
+      continue;
+    }
+    t.classList.remove('deco');
     if (!entry.seat.name) {
       // waiting room: show the empty seat so host sees who is missing
       if (room.status !== 'waiting') { t.classList.add('hidden'); cornerPeer[color] = ''; continue; }
@@ -701,7 +736,8 @@ function onState(r) {
   } else diceEl.textContent = '🎲';
   if (newEvent && ev.kind === 'start') sfx.start();
   if (newEvent && ev.kind === 'move') {
-    if (ev.leftBase) sfx.leaveBase();
+    if (ev.leftBase && ev.dice === 6) { sfx.leaveBase(); setTimeout(() => sfx.laugh(), 140); }
+    else if (ev.leftBase) sfx.leaveBase();
     else sfx.step(ev.dice);
     if (ev.captured && ev.captured.length) { setTimeout(() => sfx.capture(), 120); toast('⚔️ গুটি কাটা হয়েছে!'); }
     else if (ev.finishedToken) setTimeout(() => sfx.finishToken(), 150);
@@ -725,11 +761,45 @@ function onState(r) {
   } else {
     $('winBox').classList.add('hidden');
     $('statusLine').textContent = r.turn === mySeat
-      ? (r.phase === 'roll' ? '👉 তোমার চাল — Dice ফেলো!' : '👉 গুটি বেছে নাও (ঝলমলে গুটি)')
+      ? (r.phase === 'roll' ? '👉 তোমার চাল — Dice ফেলো!'
+        : singleMovableToken(r.movable) !== null ? '🎲 একটাই গুটি চলতে পারে — auto চাল হচ্ছে…'
+        : '👉 গুটি বেছে নাও (ঝলমলে গুটি)')
       : '⏳ ' + turnSeat.name + '-এর চাল…';
   }
   $('rollBtn').disabled = !(r.status === 'playing' && r.turn === mySeat && r.phase === 'roll');
+  scheduleAutoMove(r, mySeat);
   $('rollBtn').style.opacity = $('rollBtn').disabled ? .45 : 1;
+}
+/* ---------- auto-move: only one legal token -> it moves itself ----------
+   Owner's rule: if the dice leaves exactly ONE token that can move
+   (the rest have no move), don't wait for a tap — highlight that
+   token briefly, then move it automatically. */
+function singleMovableToken(movable) {
+  return movable && movable.length === 1 ? movable[0] : null;
+}
+let autoMoveTimer = null, autoMoveKey = '';
+function scheduleAutoMove(r, mySeat) {
+  const token = (r.status === 'playing' && r.turn === mySeat && r.phase === 'move')
+    ? singleMovableToken(r.movable) : null;
+  if (token === null) {
+    if (autoMoveTimer) { clearTimeout(autoMoveTimer); autoMoveTimer = null; autoMoveKey = ''; }
+    document.querySelectorAll('.token.automove').forEach(el => el.classList.remove('automove'));
+    return;
+  }
+  const key = r.id + ':' + (r.lastEvent ? r.lastEvent.seq : '') + ':' + token;
+  if (key === autoMoveKey) return;               // already scheduled
+  autoMoveKey = key;
+  const el = tokenEls[mySeat + '-' + token];
+  if (el) el.classList.add('automove');           // brief highlight: see why
+  toast('🎲 একটাই গুটি চলতে পারে — নিজে নিজে চাল হয়ে যাচ্ছে!');
+  if (autoMoveTimer) clearTimeout(autoMoveTimer);
+  autoMoveTimer = setTimeout(() => {
+    autoMoveTimer = null;
+    if (room && room.id === r.id && room.turn === mySeat &&
+        room.phase === 'move' && singleMovableToken(room.movable) === token) {
+      send({ type: 'move', token });
+    }
+  }, 950);
 }
 function confetti() {
   const box = $('confetti'); box.innerHTML = '';

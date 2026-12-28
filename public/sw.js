@@ -4,7 +4,7 @@
    game opens with no internet. Multiplayer, video/voice and invite
    rooms run on the server and still need internet; offline play is
    not faked. Bump CACHE when shell files change. */
-const CACHE = 'live-ludo-shell-v1';
+const CACHE = 'live-ludo-shell-v2';
 const SHELL = [
   './',
   'index.html',

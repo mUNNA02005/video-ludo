@@ -140,3 +140,109 @@ body{background:radial-gradient(900px 520px at 50% -8%,rgba(255,183,3,.20),trans
 .topbar .wallet{display:flex;align-items:center;flex:none}
 .wallet span{white-space:nowrap;padding:5px 9px;font-size:13px}
 .medalRing{padding:10%}
+
+/* ===== Owner update 2026-12-28: pro pawns, deco yards, game lobby =====
+   1) Glossy 3D pawn tokens  2) Decorative unused yards (2P)
+   3) Game-like login/lobby  4) Auto-move highlight */
+
+/* --- 1) professional glossy pawn: round head + collar + base ring.
+   Head sits above the square, base ring marks the exact cell. --- */
+.token{width:6.6%;height:8.6%;background:none;border:0;border-radius:0;
+  box-shadow:none;transform:translate(-50%,-74%);overflow:visible}
+.token::before{content:'';position:absolute;left:16%;top:0;width:68%;aspect-ratio:1;
+  border-radius:50%;border:2px solid rgba(255,255,255,.95);
+  background:
+    radial-gradient(circle at 34% 26%,rgba(255,255,255,.98) 0 12%,rgba(255,255,255,.35) 26%,transparent 46%),
+    radial-gradient(circle at 50% 60%,var(--tc-light,#ccc) 0 16%,var(--tc,#888) 46%,var(--tc-dark,#444) 100%);
+  box-shadow:0 3px 6px rgba(0,0,0,.45),inset 0 -4px 7px rgba(0,0,0,.35),inset 0 3px 5px rgba(255,255,255,.55);
+  z-index:2}
+.token::after{content:'';position:absolute;inset:auto;left:4%;bottom:0;width:92%;height:30%;
+  border-radius:50%;border:2px solid rgba(255,255,255,.9);
+  background:
+    radial-gradient(ellipse at 50% 30%,var(--tc-light,#ccc) 0 14%,var(--tc,#888) 48%,var(--tc-dark,#444) 100%);
+  box-shadow:0 3px 5px rgba(0,0,0,.5),inset 0 -3px 5px rgba(0,0,0,.4);
+  z-index:1}
+.token.base{width:5.9%;height:7.7%}
+.token.base::before{inset:auto;left:16%;top:0;width:68%;border-radius:50%}
+/* movable: bounce + gold glow so the choice is unmistakable */
+.token.movable{animation:pawnBounce .55s infinite alternate;z-index:6;
+  filter:drop-shadow(0 0 5px var(--accent)) drop-shadow(0 0 11px rgba(255,183,3,.75))}
+@keyframes pawnBounce{
+  from{transform:translate(-50%,-74%) scale(1)}
+  to{transform:translate(-50%,-92%) scale(1.14)}}
+/* auto-move: the single legal token flashes before it moves itself */
+.token.automove{animation:autoFlash .3s infinite alternate;z-index:7;
+  filter:drop-shadow(0 0 7px #fff) drop-shadow(0 0 16px var(--accent))}
+@keyframes autoFlash{
+  from{transform:translate(-50%,-74%) scale(1.08)}
+  to{transform:translate(-50%,-88%) scale(1.28)}}
+
+/* --- 2) decorative unused yard (2-player): branding, never empty,
+   never any tokens. Muted colour wash + pattern + emblem. --- */
+.tile.corner.deco{pointer-events:none;background:
+  radial-gradient(circle at 50% 42%,rgba(255,255,255,.16),transparent 58%),
+  repeating-linear-gradient(45deg,rgba(255,255,255,.055) 0 10px,transparent 10px 20px),
+  linear-gradient(160deg,var(--yc,#444),#10163f 88%);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),inset 0 0 34px rgba(0,0,0,.55)}
+.decoArt{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2%;opacity:.92}
+.decoDice{font-size:clamp(22px,7vw,40px);line-height:1;
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,.55));animation:heroBob 2.2s ease-in-out infinite}
+.decoName{font-weight:900;letter-spacing:2.5px;text-align:center;line-height:1.12;
+  font-size:clamp(11px,3.6vw,19px);
+  background:linear-gradient(92deg,#ffe29a,#ffb703);-webkit-background-clip:text;
+  background-clip:text;color:transparent;text-shadow:none}
+.decoPawns{display:flex;gap:6px;margin-top:3%}
+.decoPawns span{width:clamp(9px,2.6vw,15px);aspect-ratio:1;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.85);box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.decoPawns span:nth-child(1){background:radial-gradient(circle at 34% 28%,#fff,#ff8fa3 40%,#e63946 75%)}
+.decoPawns span:nth-child(2){background:radial-gradient(circle at 34% 28%,#fff,#7fe0cd 40%,#2a9d8f 75%)}
+.decoPawns span:nth-child(3){background:radial-gradient(circle at 34% 28%,#fff,#ffe29a 40%,#ffb703 75%)}
+.decoPawns span:nth-child(4){background:radial-gradient(circle at 34% 28%,#fff,#9db8ff 40%,#4361ee 75%)}
+
+/* --- 3) game-like login gate + lobby (not a website form) --- */
+#gate{background:
+  radial-gradient(520px 340px at 18% 8%,rgba(230,57,70,.32),transparent 62%),
+  radial-gradient(520px 340px at 84% 14%,rgba(42,157,143,.30),transparent 62%),
+  radial-gradient(620px 420px at 50% 108%,rgba(255,183,3,.28),transparent 62%),
+  linear-gradient(165deg,#141a45,#070a24 72%)}
+.gameCard{border:2px solid rgba(255,209,102,.55);border-radius:26px;
+  box-shadow:0 22px 54px rgba(0,0,0,.65),0 0 34px rgba(255,183,3,.20),inset 0 1px 0 rgba(255,255,255,.14)}
+.gameHero{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:2px 0 4px}
+.heroDice{font-size:64px;line-height:1;animation:heroBob 1.6s ease-in-out infinite;
+  filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
+.heroPawn{width:30px;height:40px;position:relative;animation:heroBob 1.6s ease-in-out infinite}
+.heroPawn::before{content:'';position:absolute;left:16%;top:0;width:68%;aspect-ratio:1;border-radius:50%;
+  border:2px solid rgba(255,255,255,.95);box-shadow:0 3px 6px rgba(0,0,0,.5),inset 0 -4px 7px rgba(0,0,0,.35)}
+.heroPawn::after{content:'';position:absolute;left:4%;bottom:0;width:92%;height:30%;border-radius:50%;
+  border:2px solid rgba(255,255,255,.9);box-shadow:0 3px 5px rgba(0,0,0,.5)}
+.hp-red{animation-delay:.15s}.hp-green{animation-delay:.35s}
+.hp-yellow{animation-delay:.55s}.hp-blue{animation-delay:.75s}
+.hp-red::before,.hp-red::after{background:radial-gradient(circle at 34% 26%,#fff,#ff8fa3 38%,#e63946 72%,#8f1020)}
+.hp-green::before,.hp-green::after{background:radial-gradient(circle at 34% 26%,#fff,#7fe0cd 38%,#2a9d8f 72%,#0f5a4d)}
+.hp-yellow::before,.hp-yellow::after{background:radial-gradient(circle at 34% 26%,#fff,#ffe29a 38%,#ffb703 72%,#b97a00)}
+.hp-blue::before,.hp-blue::after{background:radial-gradient(circle at 34% 26%,#fff,#9db8ff 38%,#4361ee 72%,#1d2f8f)}
+@keyframes heroBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+.gameTitle{font-size:46px;letter-spacing:.5px;line-height:1.05;
+  filter:drop-shadow(0 3px 0 rgba(0,0,0,.45)) drop-shadow(0 6px 14px rgba(255,183,3,.35))}
+.gameTitleSm{font-size:26px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.45))}
+.brandDice{display:inline-block;animation:heroBob 2.4s ease-in-out infinite}
+/* chunky 3D game buttons everywhere */
+.btn{border-radius:16px;box-shadow:0 5px 0 rgba(0,0,0,.45),0 9px 18px rgba(0,0,0,.35);
+  transition:transform .06s,box-shadow .06s}
+.btn:active{transform:translateY(4px) scale(.99);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.btn.playBtn{font-size:21px;padding:19px 16px;letter-spacing:.4px;
+  box-shadow:0 7px 0 #7f0d2e,0 14px 28px rgba(230,57,70,.45)}
+.btn.playBtn:active{box-shadow:0 2px 0 #7f0d2e}
+.btn.gold{box-shadow:0 6px 0 #9a6200,0 12px 24px rgba(255,183,3,.35)}
+.btn.gold:active{box-shadow:0 2px 0 #9a6200}
+.btn.ghost{box-shadow:none}
+.btn.round{box-shadow:0 4px 0 rgba(0,0,0,.45)}
+.seg button{border-radius:14px;box-shadow:0 4px 0 rgba(0,0,0,.4)}
+.seg button.on{box-shadow:0 4px 0 #9a6200,0 0 14px rgba(255,183,3,.45)}
+.card2{border-radius:20px}
+#lobby .profile{border:2px solid rgba(255,209,102,.4)}
+#nameInput{border-radius:14px;font-weight:800;text-align:center;font-size:18px}
+#nameInput:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+
+.tagline{white-space:nowrap;font-size:10.5px}
