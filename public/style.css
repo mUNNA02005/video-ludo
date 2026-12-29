@@ -879,15 +879,13 @@ body{background:radial-gradient(760px 460px at 50% -6%,rgba(255,183,3,.22),trans
   100%{transform:translate(var(--dx),var(--dy)) perspective(420px) rotateX(-720deg) scale(1);
      box-shadow:0 4px 12px rgba(0,0,0,.4)}}
 
-/* ===== Dice slot fixed, only inner dice flips 2026-12-29 (owner:
-   dice-er space/shape soho ghurtece, only dice-ta ghurbe, 1.30s).
-   Outer #dice is the fixed slot/tray in its line (slide transform
-   only, never rotates); inner .diceFace is the dice itself and does
-   the top-to-bottom flip + lift + bounce, total exactly 1.30s, then
-   settles back into the slot shape. ===== */
-#boardWrap .dice{background:rgba(0,0,0,.14);border:2px dashed rgba(0,0,0,.28);
-  border-radius:16%;box-shadow:inset 0 2px 6px rgba(0,0,0,.25);
-  perspective:420px;overflow:visible}
+/* ===== Only real dice, no tray 2026-12-29 (owner: kata dag shape
+   bad, only dice-ta ghurbe, ettu beshi time). Outer #dice is a fully
+   invisible positioning box (no background, border, shadow or slot
+   shape visible at any time); inner .diceFace is the only visible
+   dice and flips top-to-bottom with lift for 1.8s, settling in line. */
+#boardWrap .dice{background:transparent;border:none;border-radius:0;
+  box-shadow:none;perspective:420px;overflow:visible}
 #boardWrap .dice.rolling{animation:none}
 #boardWrap .diceFace{width:100%;height:100%;display:flex;align-items:center;
   justify-content:center;border-radius:16%;line-height:1;
@@ -896,16 +894,18 @@ body{background:radial-gradient(760px 460px at 50% -6%,rgba(255,183,3,.22),trans
   transform-origin:center}
 #boardWrap .diceFace.skin-gold{background:linear-gradient(145deg,#ffe29a,#ffb703)}
 #boardWrap .diceFace.skin-neon{background:#111;color:#0ff;box-shadow:0 0 16px #0ff}
-#boardWrap .dice.rolling .diceFace{animation:diceFaceFlip 1.3s ease}
+#boardWrap .dice.rolling .diceFace{animation:diceFaceFlip 1.8s ease}
 @keyframes diceFaceFlip{
   0%{transform:translateY(0) rotateX(0) scale(1);
      box-shadow:0 4px 12px rgba(0,0,0,.4)}
-  30%{transform:translateY(-34%) rotateX(-300deg) scale(1.12);
+  25%{transform:translateY(-36%) rotateX(-360deg) scale(1.12);
      box-shadow:0 16px 22px rgba(0,0,0,.35)}
-  55%{transform:translateY(-24%) rotateX(-540deg) scale(1.08);
+  50%{transform:translateY(-26%) rotateX(-720deg) scale(1.08);
      box-shadow:0 12px 18px rgba(0,0,0,.35)}
-  78%{transform:translateY(4%) rotateX(-690deg) scale(.97);
+  72%{transform:translateY(-12%) rotateX(-960deg) scale(1.04);
+     box-shadow:0 8px 14px rgba(0,0,0,.38)}
+  86%{transform:translateY(4%) rotateX(-1060deg) scale(.97);
      box-shadow:0 3px 8px rgba(0,0,0,.4)}
-  90%{transform:translateY(-6%) rotateX(-715deg) scale(1.02)}
-  100%{transform:translateY(0) rotateX(-720deg) scale(1);
+  94%{transform:translateY(-5%) rotateX(-1075deg) scale(1.02)}
+  100%{transform:translateY(0) rotateX(-1080deg) scale(1);
      box-shadow:0 4px 12px rgba(0,0,0,.4)}}
