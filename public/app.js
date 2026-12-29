@@ -80,13 +80,16 @@ const TOKEN_SVG = '<svg viewBox="0 0 60 86" aria-hidden="true">' +
   '<circle class="orb-ball" cx="30" cy="38" r="24"/>' +
   '<ellipse class="pin-shine" cx="20" cy="25" rx="7" ry="4.4" transform="rotate(-30 20 25)"/>' +
   '</g></svg>';
-/* Dice sits beside the current player's own yard (owner request),
-   never in the centre: just outside the yard's inner edge, so it
-   covers neither the video face nor the base token line. */
+/* Dice rolls at the LOWER side of the current player's face yard
+   (owner final-edition request): centred in the yard's bottom frame
+   strip, just below the video face, between the lower 2x2 pins.
+   Never centre board, never over the face. CSS positions it. */
 const DICE_CORNER = ['tl', 'tr', 'br', 'bl']; // by colour
 function placeDice(color) {
   const d = $('dice'); if (!d) return;
   d.dataset.corner = DICE_CORNER[color] || 'tl';
+  const wrap = $('boardWrap');
+  if (wrap) wrap.dataset.diceCorner = d.dataset.corner;
   d.classList.remove('hidden');
 }
 
@@ -303,11 +306,48 @@ const pendingJoin = (() => {
 })();
 let joinSent = false;
 async function acquireMedia() {
-  localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 640 } }, audio: true });
-  localStream.getVideoTracks().forEach(t => t.enabled = settings.camDef);
+  /* Full face, no zoom (owner 2026-12-29): ask for the camera's
+     WIDE native 4:3 frame. A square request makes phones crop the
+     sensor to a square = zoomed-in, cut-off face. CSS shows the
+     whole 4:3 frame inside the square yard (object-fit:contain),
+     so the full face + headroom is always visible. */
+  localStream = await navigator.mediaDevices.getUserMedia({
+    video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 },
+             aspectRatio: { ideal: 4 / 3 }, frameRate: { ideal: 24, max: 30 } },
+    audio: { echoCancellation: true, noiseSuppression: true }
+  });
+  for (const t of localStream.getVideoTracks()) {
+    t.enabled = settings.camDef;
+    /* Pin digital zoom to 1x where the device supports it (some
+       phones default above 1). Guarded: unsupported = normal lens. */
+    try {
+      const caps = t.getCapabilities ? t.getCapabilities() : null;
+      if (caps && caps.zoom) {
+        const oneX = Math.max(caps.zoom.min || 1, Math.min(1, caps.zoom.max || 1));
+        await t.applyConstraints({ advanced: [{ zoom: oneX }] });
+      }
+    } catch {}
+  }
   localStream.getAudioTracks().forEach(t => t.enabled = settings.micDef);
   localStorage.setItem('vl_perm', 'granted');
+  publishLocalTracks(); // camera turned on mid-match reaches peers
   return localStream;
+}
+/* If camera/mic is acquired after peer connections exist, add the
+   tracks and renegotiate so other players actually see/hear us. */
+function publishLocalTracks() {
+  if (!localStream) return;
+  peers.forEach(({ pc }, peerId) => {
+    let added = false;
+    localStream.getTracks().forEach(tr => {
+      if (!pc.getSenders().some(s => s.track === tr)) { pc.addTrack(tr, localStream); added = true; }
+    });
+    if (added) {
+      pc.createOffer().then(o => pc.setLocalDescription(o)).then(() => {
+        send({ type: 'signal', to: peerId, data: { sdp: pc.localDescription } });
+      }).catch(() => {});
+    }
+  });
 }
 async function askPermission() {
   $('gateAsk').classList.add('hidden'); $('gateDenied').classList.add('hidden');
@@ -684,7 +724,13 @@ function renderTokens() {
       if (!el) {
         el = document.createElement('div'); el.className = 'token';
         el.innerHTML = TOKEN_SVG;
-        el.onclick = () => { if (room && room.turn === mySeat && room.phase === 'move') send({ type: 'move', token: ti }); };
+        el.onclick = () => {
+          if (!room) return;
+          const seatNow = room.seats.findIndex(s => s.id === myId);
+          if (room.turn === seatNow && room.phase === 'move' && room.movable.includes(ti)) {
+            send({ type: 'move', token: ti });
+          }
+        };
         wrap.appendChild(el); tokenEls[key] = el;
       }
       el.style.setProperty('--tc', COLORS[seat.color]);
@@ -859,6 +905,7 @@ function handle(msg) {
     case 'error':
       toast('⚠️ ' + msg.text);
       if (pendingJoin && ['not_found', 'full', 'started'].includes(msg.code)) {
+        joinSent = false; // allow retry / another route after a failed join
         showJoinBanner('⚠️ ' + msg.text, true);
       }
       break;
@@ -993,9 +1040,20 @@ function onState(r) {
       : '⏳ ' + turnSeat.name + '-এর চাল…';
   }
   $('rollBtn').disabled = !(r.status === 'playing' && r.turn === mySeat && r.phase === 'roll');
+  renderTurnTimer();
   scheduleAutoMove(r, mySeat);
   $('rollBtn').style.opacity = $('rollBtn').disabled ? .45 : 1;
 }
+/* Turn timer display (server auto-plays after 20s). */
+function renderTurnTimer() {
+  const el = $('turnTimer'); if (!el) return;
+  if (!room || room.status !== 'playing' || !room.deadline) { el.textContent = ''; return; }
+  const left = Math.max(0, Math.ceil((room.deadline - Date.now()) / 1000));
+  el.textContent = '⏱ ' + left + 's';
+  el.classList.toggle('urgent', left <= 5);
+}
+setInterval(renderTurnTimer, 500);
+
 /* ---------- auto-move: only one legal token -> it moves itself ----------
    Owner's rule: if the dice leaves exactly ONE token that can move
    (the rest have no move), don't wait for a tap — highlight that
