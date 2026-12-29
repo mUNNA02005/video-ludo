@@ -149,7 +149,7 @@ function roomView(room) {
     winner: room.winner, deadline: room.deadline, lastEvent: room.lastEvent,
     seats: room.seats.map(s => ({
       color: s.color, name: s.name, isBot: !!s.isBot, connected: s.isBot || !!(s.client && s.client.ws.readyState === 1),
-      tokens: s.tokens.slice(), id: s.client ? s.client.id : ('bot' + s.color)
+      tokens: s.tokens.slice(), isLocal: !!s.isLocal, id: s.client ? s.client.id : (s.isLocal ? 'local' + s.color : 'bot' + s.color)
     }))
   };
 }
@@ -186,7 +186,7 @@ function seatClient(room, client) {
 function fillBots(room) {
   const used = new Set(room.seats.map(s => s.name));
   room.seats.forEach(s => {
-    if (!s.client && !s.isBot) {
+    if (!s.client && !s.isBot && !s.isLocal) {
       s.isBot = true;
       const free = BOT_NAMES.filter(n => !used.has(n + ' (Bot)'));
       const pick = free.length ? free[Math.floor(Math.random() * free.length)] : 'Bot' + s.color;
@@ -404,6 +404,15 @@ wss.on('connection', ws => {
         startRoom(r);
         break;
       }
+      case 'passMatch': {  // Pass N Play: 2 humans, same device
+        leaveRoom(client, true);
+        queue = queue.filter(q => q.client !== client);
+        const r = makeRoom({ mode: msg.mode, players: 2, entry: 0, kind: 'pass', hostId: client.id });
+        seatClient(r, client);
+        r.seats[1].isLocal = true; r.seats[1].name = 'Player 2';
+        startRoom(r);
+        break;
+      }
       case 'startBots': { // from queue: fill empty seats with bots now
         const q = queue.find(x => x.client === client);
         if (!q) break;
@@ -452,10 +461,10 @@ wss.on('connection', ws => {
         break;
       }
       case 'roll':
-        if (room && room.seats[room.turn] && room.seats[room.turn].client === client) doRoll(room);
+        if (room && room.seats[room.turn] && (room.seats[room.turn].client === client || (room.kind === 'pass' && room.hostId === client.id))) doRoll(room);
         break;
       case 'move':
-        if (room && room.seats[room.turn] && room.seats[room.turn].client === client) doMove(room, msg.token | 0);
+        if (room && room.seats[room.turn] && (room.seats[room.turn].client === client || (room.kind === 'pass' && room.hostId === client.id))) doMove(room, msg.token | 0);
         break;
       case 'chat':
         if (room) broadcast(room, { type: 'chat', name: client.name, text: String(msg.text || '').slice(0, 200) });
