@@ -240,7 +240,7 @@ function doRoll(room) {
   if (!room.movable.length) {
     room.phase = 'wait'; // no re-roll while the turn passes
     broadcastState(room);
-    setTimeout(() => { if (room.status === 'playing') nextTurn(room); }, 900);
+    setTimeout(() => { if (room.status === 'playing') nextTurn(room); }, 1600); // dice tumble settles (1.35s) first
     return;
   }
   room.phase = 'move';
@@ -250,7 +250,7 @@ function doRoll(room) {
     room.botTimer = setTimeout(() => {
       if (room.status !== 'playing' || room.phase !== 'move') return;
       doMove(room, botChoose(room, room.turn, room.movable, room.dice, room.difficulty));
-    }, 800 + Math.random() * 600);
+    }, 1550 + Math.random() * 550); // move only after dice tumble settles
   }
 }
 function doMove(room, tokenIdx) {
