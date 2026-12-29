@@ -925,19 +925,16 @@ body{background:radial-gradient(760px 460px at 50% -6%,rgba(255,183,3,.22),trans
 #boardWrap .dFront{fill:#ffffff;stroke:rgba(0,0,0,.18);stroke-width:1.5}
 #boardWrap .dTop{fill:#f3ead8;stroke:rgba(0,0,0,.18);stroke-width:1.5;stroke-linejoin:round}
 #boardWrap .dSide{fill:#ddd2ba;stroke:rgba(0,0,0,.18);stroke-width:1.5;stroke-linejoin:round}
-#boardWrap .dPip{fill:#1c1c22}
 #boardWrap .dPipDim{opacity:.45}
 #boardWrap .diceFace.skin-gold{background:transparent;box-shadow:none}
 #boardWrap .diceFace.skin-gold .dFront{fill:#ffc93c}
 #boardWrap .diceFace.skin-gold .dTop{fill:#ffe29a}
 #boardWrap .diceFace.skin-gold .dSide{fill:#e89b00}
-#boardWrap .diceFace.skin-gold .dPip{fill:#5b3400}
 #boardWrap .diceFace.skin-neon{background:transparent;box-shadow:none}
 #boardWrap .diceFace.skin-neon .diceSvg{filter:drop-shadow(0 0 7px rgba(0,255,255,.8))}
 #boardWrap .diceFace.skin-neon .dFront{fill:#17171d;stroke:rgba(0,255,255,.55)}
 #boardWrap .diceFace.skin-neon .dTop{fill:#26262f;stroke:rgba(0,255,255,.55)}
 #boardWrap .diceFace.skin-neon .dSide{fill:#0b0b0f;stroke:rgba(0,255,255,.55)}
-#boardWrap .diceFace.skin-neon .dPip{fill:#0ff}
 @keyframes diceFaceFlip{
   0%{transform:translateY(0) rotateX(0) scale(1)}
   25%{transform:translateY(-36%) rotateX(-360deg) scale(1.12)}
@@ -946,3 +943,67 @@ body{background:radial-gradient(760px 460px at 50% -6%,rgba(255,183,3,.22),trans
   86%{transform:translateY(4%) rotateX(-1060deg) scale(.97)}
   94%{transform:translateY(-5%) rotateX(-1075deg) scale(1.02)}
   100%{transform:translateY(0) rotateX(-1080deg) scale(1)}}
+
+/* ===== Premium 3D dice 2026-12-29 (owner: dice-ta valo bana) =====
+   Gradient-shaded rounded cube, glossy highlight, inset pips.
+   Still no background/shape around the dice; flip/size/row unchanged. */
+#boardWrap .diceSvg{filter:drop-shadow(0 6px 6px rgba(0,0,0,.38))}
+#boardWrap .dFront{stroke:rgba(60,45,20,.28);stroke-width:1.2}
+#boardWrap .dTop{stroke:rgba(60,45,20,.22);stroke-width:1.2;stroke-linejoin:round}
+#boardWrap .dSide{stroke:rgba(60,45,20,.3);stroke-width:1.2;stroke-linejoin:round}
+#boardWrap .gsF1{stop-color:#ffffff}#boardWrap .gsF2{stop-color:#f4efe2}#boardWrap .gsF3{stop-color:#ddd2ba}
+#boardWrap .gsT1{stop-color:#fdfaf2}#boardWrap .gsT2{stop-color:#e9dfc9}
+#boardWrap .gsS1{stop-color:#cfc2a4}#boardWrap .gsS2{stop-color:#a99a7a}
+#boardWrap .gsP1{stop-color:#34343e}#boardWrap .gsP2{stop-color:#23232b}#boardWrap .gsP3{stop-color:#0c0c10}
+#boardWrap .dPipRim{fill:#ffffff;opacity:.65}
+#boardWrap .dPipHi{fill:#ffffff;opacity:.5}
+#boardWrap .gsO1{stop-color:#ff7a6b}
+#boardWrap .gsO2{stop-color:#d92b1f}
+#boardWrap .gsO3{stop-color:#8f0f08}
+#boardWrap .dPipsDim{opacity:.62}
+#boardWrap .dEdge{fill:none;stroke:rgba(255,255,255,.75);stroke-width:1.4;stroke-linecap:round}
+#boardWrap .dEdgeSide{stroke:rgba(255,255,255,.4)}
+/* gold skin: polished metal cube, deep brown pips */
+#boardWrap .diceFace.skin-gold .gsF1{stop-color:#ffe9a8}
+#boardWrap .diceFace.skin-gold .gsF2{stop-color:#ffc93c}
+#boardWrap .diceFace.skin-gold .gsF3{stop-color:#e08a00}
+#boardWrap .diceFace.skin-gold .gsT1{stop-color:#fff3c4}
+#boardWrap .diceFace.skin-gold .gsT2{stop-color:#ffd35c}
+#boardWrap .diceFace.skin-gold .gsS1{stop-color:#d98e00}
+#boardWrap .diceFace.skin-gold .gsS2{stop-color:#9c5f00}
+#boardWrap .diceFace.skin-gold .gsP1{stop-color:#8a5200}
+#boardWrap .diceFace.skin-gold .gsP2{stop-color:#5b3400}
+#boardWrap .diceFace.skin-gold .gsP3{stop-color:#331c00}
+#boardWrap .diceFace.skin-gold .dFront,
+#boardWrap .diceFace.skin-gold .dTop,
+#boardWrap .diceFace.skin-gold .dSide{stroke:rgba(120,70,0,.4)}
+/* neon skin: dark glass cube, glowing cyan pips */
+#boardWrap .diceFace.skin-neon .gsF1{stop-color:#2c2c38}
+#boardWrap .diceFace.skin-neon .gsF2{stop-color:#17171d}
+#boardWrap .diceFace.skin-neon .gsF3{stop-color:#0a0a0e}
+#boardWrap .diceFace.skin-neon .gsT1{stop-color:#3a3a4a}
+#boardWrap .diceFace.skin-neon .gsT2{stop-color:#22222c}
+#boardWrap .diceFace.skin-neon .gsS1{stop-color:#14141a}
+#boardWrap .diceFace.skin-neon .gsS2{stop-color:#050507}
+#boardWrap .diceFace.skin-neon .gsP1{stop-color:#bffcff}
+#boardWrap .diceFace.skin-neon .gsP2{stop-color:#00e5ff}
+#boardWrap .diceFace.skin-neon .gsP3{stop-color:#0088aa}
+#boardWrap .diceFace.skin-neon .dPipRim{opacity:.18}
+#boardWrap .diceFace.skin-neon .dFront,
+#boardWrap .diceFace.skin-neon .dTop,
+#boardWrap .diceFace.skin-neon .dSide{stroke:rgba(0,255,255,.55)}
+
+/* ===== Isometric dice 2026-12-29 (owner reference): top face carries
+   the value, 1 = large red pip; left/right faces black pips; glossy
+   white rounded cube, transparent around, no background/shape. ===== */
+#boardWrap .dLeft{stroke:rgba(60,45,20,.22);stroke-width:1.1;stroke-linejoin:round}
+#boardWrap .gsT1{stop-color:#ffffff}#boardWrap .gsT2{stop-color:#f1ead9}
+#boardWrap .gsF1{stop-color:#fdfbf5}#boardWrap .gsF2{stop-color:#f3eddd}#boardWrap .gsF3{stop-color:#ddd0b2}
+#boardWrap .gsS1{stop-color:#f0e8d5}#boardWrap .gsS2{stop-color:#c4b28c}
+#boardWrap .dTop{stroke:rgba(60,45,20,.16)}
+#boardWrap .dSide{stroke:rgba(60,45,20,.22)}
+
+/* Owner exact PNG dice 2026-12-29: transparent cutout, no background */
+#boardWrap .diceImg{display:block;width:100%;height:100%;object-fit:contain;background:transparent;filter:drop-shadow(0 6px 6px rgba(0,0,0,.38));pointer-events:none;-webkit-user-drag:none}
+#boardWrap .diceFace.skin-gold .diceImg{filter:sepia(.55) saturate(2.2) hue-rotate(-12deg) drop-shadow(0 6px 6px rgba(0,0,0,.38))}
+#boardWrap .diceFace.skin-neon .diceImg{filter:invert(.92) hue-rotate(150deg) saturate(2) drop-shadow(0 0 7px rgba(0,255,255,.8))}

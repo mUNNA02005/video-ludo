@@ -1077,25 +1077,74 @@ function ensureMesh() {
 function closePeers() { peers.forEach(({ pc }) => { try { pc.close(); } catch {} }); peers.clear(); buildCorners(); }
 
 /* ---------- game state ---------- */
-/* Pure 3D dice (owner 2026-12-29): SVG cube cutout, transparent
-   around it — no white box/shape behind, no emoji glyph. Front face
-   carries the rolled value; top/side faces give the 3D depth. */
-const PIP_POS = {1:[[47,63]],2:[[33,49],[61,77]],3:[[33,49],[47,63],[61,77]],
-  4:[[33,49],[61,49],[33,77],[61,77]],5:[[33,49],[61,49],[47,63],[33,77],[61,77]],
-  6:[[33,46],[61,46],[33,63],[61,63],[33,80],[61,80]]};
-function diceSVG(v){
-  const pips=(PIP_POS[v]||PIP_POS[6]).map(([x,y])=>`<circle class="dPip" cx="${x}" cy="${y}" r="${v===1?9:7}"/>`).join('');
-  return `<svg class="diceSvg" viewBox="0 0 100 100" aria-hidden="true">`
-    +`<polygon class="dTop" points="18,34 34,16 92,16 76,34"/>`
-    +`<polygon class="dSide" points="76,34 92,16 92,74 76,92"/>`
-    +`<rect class="dFront" x="18" y="34" width="58" height="58" rx="9"/>`
-    +`<ellipse class="dPip dPipDim" cx="46" cy="25" rx="5" ry="3.4"/>`
-    +`<ellipse class="dPip dPipDim" cx="68" cy="25" rx="5" ry="3.4"/>`
-    +`<ellipse class="dPip dPipDim" cx="84" cy="40" rx="3.6" ry="5"/>`
-    +`<ellipse class="dPip dPipDim" cx="84" cy="63" rx="3.6" ry="5"/>`
-    + pips + `</svg>`;
+/* Isometric 3D dice (owner 2026-12-29, reference style): white rounded
+   cube seen from above, transparent around it — no background/shape.
+   TOP face carries the rolled value (1 = one large red pip, others
+   black inset pips); left/right faces show decorative black pips.
+   Original SVG geometry, not the reference image. */
+const PIP_GRID = {1:[[.5,.5]],2:[[.27,.27],[.73,.73]],
+  3:[[.25,.25],[.5,.5],[.75,.75]],
+  4:[[.27,.27],[.73,.27],[.27,.73],[.73,.73]],
+  5:[[.25,.25],[.75,.25],[.5,.5],[.25,.75],[.75,.75]],
+  6:[[.27,.22],[.73,.22],[.27,.5],[.73,.5],[.27,.78],[.73,.78]]};
+const DICE_LEFT = {1:2,2:3,3:5,4:2,5:3,6:5};
+const DICE_RIGHT = {1:3,2:5,3:2,4:5,5:2,6:3};
+let DICE_UID=0, DICE_CUR=0;
+function dicePip(x,y,r,one){
+  return `<g class="dPipG${one?' dPipOne':''}">`
+    +`<circle class="dPipRim" cx="${x}" cy="${y+r*.14}" r="${r}"/>`
+    +`<circle class="dPip" fill="url(#${one?'dGradPipOne':'dGradPip'}${DICE_CUR})" cx="${x}" cy="${y}" r="${r}"/>`
+    +`<ellipse class="dPipHi" cx="${x-r*.3}" cy="${y-r*.38}" rx="${r*.34}" ry="${r*.2}"/></g>`;
 }
-function renderDiceFace(v){ const el=$('diceFace'); if(el) el.innerHTML=diceSVG(v); }
+function dicePips(v,one){
+  const r = one ? .205 : .098;
+  return (PIP_GRID[v]||PIP_GRID[6]).map(([x,y])=>dicePip(x,y,r,one)).join('');
+}
+function diceSVG(v){
+  v = PIP_GRID[v] ? v : 6;
+  const u = DICE_CUR = ++DICE_UID;
+  const topPath = 'M44 9.6 Q50 5.8 56 9.6 L83.5 24.8 Q90 28.4 83.5 32.2 L56 47.4 Q50 50.8 44 47.4 L16.5 32.2 Q10 28.4 16.5 24.8 Z';
+  const leftPath = 'M10.8 35 L10.8 63.5 Q10.8 70.5 16.8 73.8 L43 88.2 Q50 91.8 50 84.5 L50 50 L16.5 31.8 Q10.8 28.8 10.8 35 Z';
+  const rightPath = 'M50 50 L83.5 31.8 Q89.2 28.8 89.2 35 L89.2 63.5 Q89.2 70.5 83.2 73.8 L57 88.2 Q50 91.8 50 84.5 Z';
+  return `<svg class="diceSvg" viewBox="0 0 100 100" aria-hidden="true"><defs>`
+    +`<linearGradient id="dGradFront${u}" x1="0" y1="0" x2="1" y2="1">`
+    +`<stop class="gsF1" offset="0"/><stop class="gsF2" offset=".55"/><stop class="gsF3" offset="1"/></linearGradient>`
+    +`<linearGradient id="dGradTop${u}" x1="0" y1="1" x2="1" y2="0">`
+    +`<stop class="gsT1" offset="0"/><stop class="gsT2" offset="1"/></linearGradient>`
+    +`<linearGradient id="dGradSide${u}" x1="0" y1="0" x2="1" y2="1">`
+    +`<stop class="gsS1" offset="0"/><stop class="gsS2" offset="1"/></linearGradient>`
+    +`<radialGradient id="dGradPip${u}" cx=".38" cy=".3" r=".9">`
+    +`<stop class="gsP1" offset="0"/><stop class="gsP2" offset=".55"/><stop class="gsP3" offset="1"/></radialGradient>`
+    +`<radialGradient id="dGradPipOne${u}" cx=".42" cy=".34" r=".9">`
+    +`<stop class="gsO1" offset="0"/><stop class="gsO2" offset=".55"/><stop class="gsO3" offset="1"/></radialGradient>`
+    +`<radialGradient id="dGradGloss${u}" cx=".5" cy=".5" r=".5">`
+    +`<stop offset="0" stop-color="#fff" stop-opacity=".9"/>`
+    +`<stop offset=".55" stop-color="#fff" stop-opacity=".3"/>`
+    +`<stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`
+    +`<clipPath id="dClipTop${u}"><path d="${topPath}"/></clipPath>`
+    +`<clipPath id="dClipLeft${u}"><path d="${leftPath}"/></clipPath>`
+    +`</defs>`
+    /* left + right faces, then top face over the seams */
+    +`<path class="dLeft" fill="url(#dGradFront${u})" d="${leftPath}"/>`
+    +`<path class="dSide" fill="url(#dGradSide${u})" d="${rightPath}"/>`
+    +`<g transform="matrix(40 22 0 42 10 28)">${dicePips(DICE_LEFT[v])}</g>`
+    +`<g transform="matrix(40 -22 0 42 50 50)">${dicePips(DICE_RIGHT[v])}</g>`
+    +`<path class="dTop" fill="url(#dGradTop${u})" d="${topPath}"/>`
+    /* glossy sheen under the top pips */
+    +`<g clip-path="url(#dClipTop${u})"><ellipse cx="42" cy="20" rx="30" ry="11" fill="url(#dGradGloss${u})" opacity=".65" transform="rotate(-14 42 20)"/></g>`
+    +`<g clip-path="url(#dClipLeft${u})"><ellipse cx="26" cy="46" rx="16" ry="22" fill="url(#dGradGloss${u})" opacity=".3"/></g>`
+    /* rolled value on the top face */
+    +`<g transform="matrix(40 22 40 -22 10 28)">${dicePips(v,v===1)}</g>`
+    /* soft edge light where faces meet */
+    +`<path class="dEdge" d="M16.5 32.2 L50 50 L83.5 32.2"/>`
+    +`<path class="dEdge dEdgeSide" d="M50 50 L50 88"/>`
+    +`</svg>`;
+}
+/* Owner's exact dice PNG (2026-12-29 hubohu): value 1 = original
+   dice.png untouched; 2-6 = same cube, only top-face pips changed. */
+const DICE_IMG={1:'dice.png',2:'dice-2.png',3:'dice-3.png',4:'dice-4.png',5:'dice-5.png',6:'dice-6.png'};
+Object.values(DICE_IMG).forEach(src=>{ const i=new Image(); i.src=src; });
+function renderDiceFace(v){ const el=$('diceFace'); if(el) el.innerHTML=`<img class="diceImg" src="${DICE_IMG[v]||DICE_IMG[6]}" alt="Dice ${v}" draggable="false">`; }
 function showGame() { showScreen('game'); }
 function showLobby() {
   closeInviteModal();
