@@ -110,6 +110,12 @@ function renderWallet() {
   if ($('homeAvatar')) $('homeAvatar').textContent = (profile.name || 'Player').trim().split(/\s+/).slice(0,2).map(w => w[0]).join('').toUpperCase() || 'P';
   if ($('homeName')) $('homeName').textContent = profile.name || 'Player';
   if ($('profileAvatarPreview')) $('profileAvatarPreview').textContent = profile.avatar || '🦁';
+  const hasImg = !!(profile.avatarImg && profile.avatarImg.startsWith('data:image/'));
+  [['homeAvatarImg','homeAvatar'],['profileAvatarImg','profileAvatarPreview']].forEach(([im,tx]) => {
+    if ($(im)) { if (hasImg) $(im).src = profile.avatarImg; $(im).classList.toggle('hidden', !hasImg); }
+    if ($(tx)) $(tx).style.visibility = hasImg ? 'hidden' : '';
+  });
+  if ($('removeAvatarImgBtn')) $('removeAvatarImgBtn').classList.toggle('hidden', !hasImg);
   document.querySelectorAll('#avatarChoices button').forEach(b =>
     b.classList.toggle('on', b.dataset.avatar === (profile.avatar || '🦁')));
   const today = new Date().toDateString();
@@ -623,6 +629,7 @@ $('publicBtn').onclick = () => { if (!checkEntry()) return; sendName(); send({ t
 $('cancelQueueBtn').onclick = () => { send({ type: 'cancelQueue' }); showLobby(); };
 $('startBotsBtn').onclick = () => send({ type: 'startBots' });
 $('botBtn').onclick = () => { if (!checkEntry()) return; sendName(); send({ type: 'botMatch', ...matchOpts() }); };
+$('passBtn').onclick = () => { sendName(); send({ type: 'passMatch', mode: sel('modeSeg') }); };
 /* Play with Friends: one tap -> straight into a waiting match room,
    invite-link popup appears there. No forms, no code. */
 let invitePopupShownFor = null;
@@ -891,7 +898,7 @@ function renderTokens() {
   const wrap = $('tokens');
   const seen = new Set();
   const stackCount = {};
-  const mySeat = room.seats.findIndex(s => s.id === myId);
+  const mySeat = room.kind === 'pass' ? room.turn : room.seats.findIndex(s => s.id === myId);
   room.seats.forEach((seat, si) => {
     seat.tokens.forEach((p, ti) => {
       const key = si + '-' + ti; seen.add(key);
@@ -901,7 +908,7 @@ function renderTokens() {
         el.innerHTML = TOKEN_SVG;
         el.onclick = () => {
           if (!room) return;
-          const seatNow = room.seats.findIndex(s => s.id === myId);
+          const seatNow = room.kind === 'pass' ? room.turn : room.seats.findIndex(s => s.id === myId);
           if (diceTumbleSeq === null && room.turn === seatNow && room.phase === 'move' && room.movable.includes(ti)) {
             send({ type: 'move', token: ti });
           }
@@ -1090,7 +1097,7 @@ function ensureMesh() {
   if (!room || (room.status !== 'playing' && room.status !== 'waiting')) return;
   const present = new Set(room.seats.map(s => s.id));
   peers.forEach((v, id) => { if (!present.has(id)) { try { v.pc.close(); } catch {} peers.delete(id); } });
-  const mySeat = room.seats.findIndex(s => s.id === myId);
+  const mySeat = room.kind === 'pass' ? room.turn : room.seats.findIndex(s => s.id === myId);
   room.seats.forEach((seat, si) => {
     if (seat.id === myId || seat.isBot) return;
     ensurePeer(seat.id, mySeat < si);
@@ -1308,9 +1315,10 @@ function renderWaiting(r, mySeat) {
   if (r.entry > profile.coins && !isHost) toast('⚠️ Entry fee ' + r.entry + ' coins — তোমার coins কম!');
   renderTiles(); renderTokens(); ensureMesh();
 }
+function mySeatOf(r) { return r.kind === 'pass' ? r.turn : r.seats.findIndex(s => s.id === myId); }
 function onState(r) {
   const prev = room; room = r;
-  const mySeat = r.seats.findIndex(s => s.id === myId);
+  const mySeat = mySeatOf(r);
   if (r.status === 'waiting') { renderWaiting(r, mySeat); return; }
   if (pendingJoin) { $('joinBanner').classList.add('hidden'); history.replaceState(null, '', location.pathname); }
   closeInviteModal();
@@ -1366,7 +1374,7 @@ function onState(r) {
       prev && !(prev.status === 'playing' && prev.turn === mySeat && prev.phase === 'roll')) sfx.turn();
   const turnSeat = r.seats[r.turn];
   if (r.status === 'finished') {
-    const iWon = r.winner === mySeat;
+    const iWon = r.kind === 'pass' ? r.winner === 0 : r.winner === mySeat;
     $('winText').textContent = iWon ? '🎉 তুমি জিতেছ!' : '🏆 ' + r.seats[r.winner].name + ' জিতেছে';
     $('winPrize').textContent = iWon && r.prize ? 'Prize: 🪙' + r.prize + ' coins' : '';
     showScreen('resultScreen');
@@ -1474,7 +1482,8 @@ let playType = 'public';
 const PLAY_TYPES = {
   public: { title: 'Public Match', sub: 'অচেনা player-এর সঙ্গে live match', icon: '🌍', start: '▶ FIND MATCH' },
   friends: { title: 'Play with Friends', sub: 'Invite link পাঠিয়ে বন্ধুর সঙ্গে খেলো', icon: '👥', start: '▶ CREATE ROOM' },
-  computer: { title: 'VS Computer', sub: 'Bot-এর সঙ্গে practice match', icon: '🤖', start: '▶ START GAME' }
+  computer: { title: 'VS Computer', sub: 'Bot-এর সঙ্গে practice match', icon: '🤖', start: '▶ START GAME' },
+  pass: { title: 'Pass N Play', sub: 'একই phone-এ ২ জন — পালা করে চাল দাও', icon: '👥', start: '▶ START GAME' }
 };
 function openMode(type) {
   playType = type;
@@ -1484,6 +1493,8 @@ function openMode(type) {
   $('modeIcon').textContent = t.icon;
   $('modeStartBtn').textContent = t.start;
   $('diffRow').classList.toggle('hidden', type !== 'computer');
+  if (type === 'pass') { document.querySelectorAll('#playersSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === '2'));
+    document.querySelectorAll('#entrySeg button').forEach(b => b.classList.toggle('on', b.dataset.v === '0')); }
   showScreen('modeScreen');
 }
 document.querySelectorAll('[data-play]').forEach(b =>
@@ -1491,6 +1502,7 @@ document.querySelectorAll('[data-play]').forEach(b =>
 $('modeStartBtn').onclick = () => {
   if (playType === 'public') $('publicBtn').click();
   else if (playType === 'friends') $('playFriendsBtn').click();
+  else if (playType === 'pass') $('passBtn').click();
   else $('botBtn').click();
 };
 document.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => {
@@ -1509,9 +1521,32 @@ function openDeveloper() {
 }
 if ($('developerSettingsBtn')) $('developerSettingsBtn').onclick = openDeveloper;
 document.querySelectorAll('#avatarChoices button').forEach(b => b.onclick = () => {
-  profile.avatar = b.dataset.avatar; saveProfile(); sfx.tap();
+  profile.avatar = b.dataset.avatar; delete profile.avatarImg; saveProfile(); sfx.tap();
 });
 $('homeProfileBtn').onclick = () => showScreen('profileScreen');
+/* Gallery avatar: tap avatar -> phone gallery, resized + saved on device */
+function openGallery() { $('avatarFile').click(); }
+if ($('homeAvatarBtn')) $('homeAvatarBtn').onclick = openGallery;
+if ($('profileAvatarBtn')) $('profileAvatarBtn').onclick = openGallery;
+if ($('galleryBtn')) $('galleryBtn').onclick = openGallery;
+if ($('removeAvatarImgBtn')) $('removeAvatarImgBtn').onclick = () => { delete profile.avatarImg; saveProfile(); toast('Avatar ছবি সরানো হয়েছে'); };
+if ($('avatarFile')) $('avatarFile').onchange = e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const side = Math.min(img.width, img.height);
+    c.getContext('2d').drawImage(img, (img.width-side)/2, (img.height-side)/2, side, side, 0, 0, 256, 256);
+    profile.avatarImg = c.toDataURL('image/jpeg', .82);
+    try { saveProfile(); toast('✅ তোমার ছবি avatar হয়েছে!'); }
+    catch { delete profile.avatarImg; toast('⚠️ ছবি save হয়নি — ছোট ছবি দাও'); }
+    URL.revokeObjectURL(img.src);
+  };
+  img.onerror = () => toast('⚠️ এই ছবি পড়া যায়নি');
+  img.src = URL.createObjectURL(f);
+};
+document.querySelectorAll('[data-plus]').forEach(b => b.onclick = () => { renderWallet(); showScreen('dailyScreen'); });
 $('profileContinueBtn').onclick = () => {
   const n = $('nameInput').value.trim();
   if (!n) { toast('আগে তোমার নাম লেখো'); $('nameInput').focus(); return; }

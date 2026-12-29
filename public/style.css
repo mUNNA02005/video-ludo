@@ -1546,3 +1546,319 @@ body{background:radial-gradient(760px 460px at 50% -6%,rgba(255,183,3,.22),trans
 .bottomNav button.on svg{width:31px;height:31px}
 @media(max-width:380px){.homeTitle{font-size:42px}.liveAvatar{width:76px;height:76px}.playCard b{font-size:17.5px}.playIcon{width:54px;height:54px}.stageDice{width:74px;height:74px}}
 @media(prefers-reduced-motion:reduce){.stageDice,.playCard::after,.liveDot{animation:none}}
+
+/* ===== Bright blue game lobby v45 (original reference style, PBR kept) ===== */
+.homeScreen{background:
+ radial-gradient(560px 300px at 18% -4%,rgba(255,255,255,.35),transparent 60%),
+ radial-gradient(700px 420px at 50% 8%,rgba(120,200,255,.55),transparent 62%),
+ radial-gradient(900px 520px at 50% 112%,rgba(255,209,102,.28),transparent 60%),
+ repeating-linear-gradient(45deg,rgba(255,255,255,.045) 0 26px,transparent 26px 52px),
+ repeating-linear-gradient(-45deg,rgba(0,40,120,.16) 0 26px,transparent 26px 52px),
+ linear-gradient(180deg,#2f7fe8 0%,#1663d8 46%,#0b3f9e 100%);
+ border:5px solid #ffd60a;border-radius:18px;padding:12px 12px 104px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),inset 0 -60px 90px rgba(0,30,100,.45)}
+.homeScreen::before{background:radial-gradient(420px 180px at 50% 0%,rgba(255,255,255,.28),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.10),transparent 32%,transparent 74%,rgba(0,20,80,.35))}
+.topGameBar{display:flex;align-items:center;gap:7px;position:relative;z-index:3}
+.homeAvatarBtn{position:relative;width:54px;height:54px;flex:none;border-radius:14px;border:3px solid #ffd60a;background:radial-gradient(circle at 34% 24%,#fff6cf,#f2cd6b 55%,#b8860b);box-shadow:0 12px 22px -8px rgba(0,0,0,.75),inset 0 2px 4px rgba(255,255,255,.85);cursor:pointer;padding:0;overflow:visible}
+#homeAvatar{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:22px;font-weight:1000;color:#5e430c}
+.avatarImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:11px}
+.avatarCam{position:absolute;right:-7px;bottom:-7px;width:22px;height:22px;border-radius:50%;background:linear-gradient(180deg,#37d67a,#12994a);border:2px solid #fff;font-size:11px;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 10px rgba(0,0,0,.5);z-index:2}
+.homeProfileTextBtn{background:linear-gradient(165deg,rgba(10,40,110,.75),rgba(4,20,70,.85));border:2px solid rgba(255,214,10,.85);border-radius:12px;color:#fff;text-align:left;padding:6px 10px;cursor:pointer;max-width:118px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 20px -10px rgba(0,0,0,.7)}
+.homeProfileTextBtn b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.homeProfileTextBtn small{color:#ffe9a8;font-size:10.5px;font-weight:800}
+.topIconBtn{position:relative;width:40px;height:40px;flex:none;border-radius:12px;border:2px solid rgba(255,255,255,.55);background:linear-gradient(165deg,#3d8bff,#0b4fc0);font-size:19px;cursor:pointer;box-shadow:0 10px 20px -8px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.55)}
+.mailDot{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:#ff3b4e;border:2px solid #fff}
+.topGameBar .wallet{display:flex;gap:6px;flex:1;justify-content:flex-end}
+.topGameBar .walletPill{display:flex;align-items:center;gap:5px;background:linear-gradient(165deg,#0a2c6e,#041a4d);border:2px solid rgba(255,255,255,.4);border-radius:999px;color:#fff;font-weight:1000;font-size:15px;padding:4px 4px 4px 10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 20px -10px rgba(0,0,0,.7)}
+.plusBtn{width:24px;height:24px;border-radius:7px;border:0;background:linear-gradient(180deg,#37d67a,#12994a);color:#fff;font-size:17px;font-weight:1000;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.crownLogo{font-size:44px;line-height:1;filter:drop-shadow(0 8px 12px rgba(0,0,0,.55));margin-bottom:-16px;position:relative;z-index:2}
+.homeHero{margin:8px 0 4px}
+.homeTitle{font-size:clamp(46px,14vw,72px);background:none;filter:drop-shadow(0 4px 0 rgba(0,30,90,.85)) drop-shadow(0 16px 24px rgba(0,0,0,.55))}
+.logoLive{color:#fff;-webkit-text-fill-color:#fff;text-shadow:0 3px 0 #0b3f9e,0 6px 14px rgba(0,0,0,.5)}
+.logoLudo i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:.92em;height:.92em;border-radius:50%;border:4px solid #fff;color:#fff;-webkit-text-fill-color:#fff;box-shadow:0 10px 20px -8px rgba(0,0,0,.75),inset 0 3px 6px rgba(255,255,255,.65),inset 0 -8px 14px rgba(0,0,0,.4);margin:0 1px}
+.ll-r{background:radial-gradient(circle at 34% 24%,#ff9aa5,#e63946 58%,#8f1622)}.ll-g{background:radial-gradient(circle at 34% 24%,#9df0bd,#2e9e5b 58%,#0d4525)}
+.ll-y{background:radial-gradient(circle at 34% 24%,#fff0b3,#ffb703 58%,#9a6a00)}.ll-b{background:radial-gradient(circle at 34% 24%,#a9d2ff,#2f6fd0 58%,#14356e)}
+.lobbyStage{width:min(330px,92vw);height:190px;margin:-6px auto 0}
+.heroBoardWrap{inset:18px 34px 8px}
+.heroPawnBig{position:absolute;bottom:8px;width:52px;height:72px;border-radius:50% 50% 46% 46%/58% 58% 42% 42%;border:3px solid rgba(255,255,255,.9);box-shadow:0 20px 26px -10px rgba(0,0,0,.8),inset -8px -14px 20px rgba(0,0,0,.4),inset 7px 10px 16px rgba(255,255,255,.55);z-index:3}
+.heroPawnBig::before{content:"";position:absolute;left:50%;top:-24px;width:34px;height:34px;transform:translateX(-50%);border-radius:50%;background:inherit;border:3px solid rgba(255,255,255,.9);box-shadow:inset -5px -8px 12px rgba(0,0,0,.35),inset 5px 7px 10px rgba(255,255,255,.55)}
+.pawnBlue{left:6px;background:radial-gradient(circle at 34% 22%,#a9d2ff,#2f6fd0 58%,#14356e)}
+.pawnYellow{right:6px;background:radial-gradient(circle at 34% 22%,#fff0b3,#ffb703 58%,#9a6a00)}
+.heroPawnSmall{position:absolute;top:26px;width:26px;height:38px;border-radius:50% 50% 46% 46%;border:2.5px solid rgba(255,255,255,.9);box-shadow:0 12px 18px -8px rgba(0,0,0,.8),inset -5px -8px 12px rgba(0,0,0,.4);z-index:3}
+.pawnRed{left:44px;background:radial-gradient(circle at 34% 22%,#ff9aa5,#e63946 58%,#8f1622)}
+.pawnGreen{right:44px;background:radial-gradient(circle at 34% 22%,#9df0bd,#2e9e5b 58%,#0d4525)}
+.stageDice{width:76px;height:76px;right:38px;top:34px}
+.liveBadgeFloat{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);display:inline-flex;gap:7px;align-items:center;background:linear-gradient(165deg,#0a2c6e,#041a4d);border:2px solid #ffd60a;color:#fff;border-radius:999px;padding:5px 16px;font-size:12px;font-weight:1000;letter-spacing:2px;box-shadow:0 14px 26px -10px rgba(0,0,0,.8);z-index:4}
+.playGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 12px;position:relative;z-index:2}
+.gridCard{flex-direction:column;align-items:center;text-align:center;gap:3px;padding:14px 8px 12px;border-radius:20px;border:3px solid #ffd60a;background:linear-gradient(180deg,#1e6fe8,#0b4fc0 58%,#073a8f);box-shadow:0 22px 36px -14px rgba(0,0,0,.85),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -12px 22px rgba(0,20,80,.55)}
+.gridCard b{font-size:17px;letter-spacing:.4px}
+.gridCard small{color:#bfe3ff;font-size:12px}
+.gridIcon{font-size:34px;line-height:1.1;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55))}
+.vsIcon{background:linear-gradient(180deg,#ffe9a8,#ffb703);color:#5e430c;border:2.5px solid #fff;border-radius:10px;font-size:20px;font-weight:1000;padding:4px 10px}
+.lobbyRow{display:flex;gap:10px;align-items:stretch;position:relative;z-index:2}
+.rowBtn{flex:1;border:2.5px solid rgba(255,255,255,.65);border-radius:16px;background:linear-gradient(180deg,#3d8bff,#0b4fc0);color:#fff;font-weight:1000;font-size:13px;letter-spacing:.6px;padding:10px 4px;cursor:pointer;box-shadow:0 16px 28px -12px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.55)}
+.rowBtn span{display:block;font-size:26px;margin-bottom:2px}
+.claimBtn{flex:1.25;background:linear-gradient(180deg,#ffe9a8,#ffb703 58%,#e08900);color:#5e430c;border-color:#fff;font-size:16px}
+.bottomNav{background:linear-gradient(180deg,#0b4fc0,#062f78);border-top:3px solid #ffd60a;border-radius:0}
+.bottomNav button{color:#cfe6ff;font-size:11px;font-weight:900}
+.bottomNav button span{font-size:24px}
+.bottomNav button.on{background:linear-gradient(180deg,#3d8bff,#1663d8);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5);transform:translateY(-6px);border-radius:14px 14px 0 0}
+.profileAvatarBtn{position:relative;display:block;margin:0 auto;background:none;border:0;cursor:pointer;padding:0}
+.profileAvatarBtn .avatarImg{border-radius:50%}
+.profileAvatarBtn .avatarCam{width:34px;height:34px;font-size:16px;right:2px;bottom:2px}
+.avatarGalleryRow{display:flex;gap:10px;justify-content:center;margin:12px 0}
+@media(max-width:380px){.homeTitle{font-size:44px}.gridCard b{font-size:14.5px}.topGameBar .walletPill{font-size:13px}.homeProfileTextBtn{display:none}}
+
+/* ===== Real-features lobby v46 (owner: only existing features, reference
+   layout/proportions/colors pro type, original assets) ===== */
+.homeScreen{padding:10px 12px 96px;border-width:6px;border-radius:16px;background:
+ radial-gradient(520px 280px at 50% -2%,rgba(255,255,255,.38),transparent 60%),
+ repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 24px,transparent 24px 48px),
+ repeating-linear-gradient(-45deg,rgba(0,35,110,.18) 0 24px,transparent 24px 48px),
+ linear-gradient(180deg,#2b83ef 0%,#1260d6 48%,#083c9c 100%)}
+.topGameBar{gap:6px}
+.homeAvatarBtn{width:56px;height:56px;border-radius:12px}
+.topGameBar .walletPill{font-size:16px;padding:5px 5px 5px 12px;background:linear-gradient(180deg,#123f8f,#041a4d)}
+.homeHero{margin-top:14px}
+.crownLogo{font-size:50px;margin-bottom:-22px;transform:rotate(-8deg)}
+.homeTitle{font-size:clamp(52px,15vw,78px);letter-spacing:1px}
+.lobbyStage{height:205px;margin-top:-2px}
+.heroBoardWrap{inset:22px 42px 14px}
+.heroPawnBig{width:58px;height:80px;bottom:4px}
+.stageDice{width:84px;height:84px;right:52px;top:42px}
+.playGrid{gap:14px;margin:20px 2px 0}
+.gridCard{min-height:118px;justify-content:center;border:5px solid #ffd60a;border-radius:22px;padding:16px 8px 14px;background:linear-gradient(180deg,#2b83ef,#0b4fc0 55%,#06357f);box-shadow:0 10px 0 #c98f00,0 26px 38px -14px rgba(0,20,80,.9),inset 0 2px 0 rgba(255,255,255,.6),inset 0 -16px 26px rgba(0,20,80,.6)}
+.gridCard:active{transform:translateY(5px);box-shadow:0 5px 0 #c98f00,0 18px 28px -14px rgba(0,20,80,.9)}
+.gridCard b{font-size:19px;font-weight:1000;text-shadow:0 2px 0 rgba(0,30,90,.8)}
+.gridIcon{font-size:40px}
+.bottomNav{height:76px;background:linear-gradient(180deg,#0d55c4,#052c72);border-top:4px solid #ffd60a}
+.bottomNav button{font-size:11.5px;letter-spacing:.4px}
+.bottomNav button span{font-size:27px}
+.bottomNav button.on{transform:translateY(-9px);background:linear-gradient(180deg,#3d9bff,#1260d6);border:3px solid #ffd60a;border-bottom:0;border-radius:16px 16px 0 0}
+@media(max-width:380px){.gridCard{min-height:106px}.gridCard b{font-size:15.5px}.homeTitle{font-size:48px}.lobbyStage{height:185px}}
+
+/* Pro 3-box lobby v47: realistic shadow, gradient, lighting, PBR gloss — no cartoon */
+.homeScreen{border:0;border-radius:0;padding:14px 16px 104px;background:
+ radial-gradient(680px 320px at 50% -40px,rgba(255,214,120,.34),transparent 62%),
+ radial-gradient(520px 460px at -140px 46%,rgba(56,140,255,.38),transparent 66%),
+ radial-gradient(520px 460px at calc(100% + 140px) 46%,rgba(20,80,220,.34),transparent 66%),
+ linear-gradient(180deg,#0d3f9e 0%,#082a73 46%,#041a4d 100%)}
+.homeScreen::before{inset:0;animation:none;background:
+ linear-gradient(180deg,rgba(255,255,255,.14),transparent 30%,transparent 72%,rgba(0,10,50,.45)),
+ repeating-linear-gradient(45deg,rgba(255,255,255,.028) 0 14px,transparent 14px 28px),
+ repeating-linear-gradient(-45deg,rgba(0,0,40,.05) 0 14px,transparent 14px 28px)}
+.crownLogo{width:74px;margin:2px auto -20px;transform:rotate(-7deg);filter:drop-shadow(0 10px 14px rgba(0,10,50,.65))}
+.crownLogo svg{width:100%;display:block}
+.homeTitle{text-shadow:0 3px 0 rgba(0,20,80,.55),0 14px 28px rgba(0,10,50,.75)}
+.lobbyStage{filter:drop-shadow(0 26px 30px rgba(0,8,45,.65))}
+.stageFloor{background:radial-gradient(ellipse at center,rgba(120,190,255,.4),rgba(0,20,90,.12) 58%,transparent 72%);filter:blur(3px)}
+.playGrid{grid-template-columns:1fr;gap:14px;margin:18px 2px 0}
+.gridCard{flex-direction:row;align-items:center;text-align:left;gap:16px;min-height:86px;padding:16px 18px;border-radius:20px;border:1.5px solid rgba(255,214,110,.9);
+ background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.04) 42%,rgba(0,15,70,.28)),linear-gradient(160deg,#1769e0,#0a439f 55%,#062c6e);
+ box-shadow:0 24px 38px -16px rgba(0,8,45,.92),0 6px 0 rgba(146,98,0,.9),inset 0 1.5px 0 rgba(255,255,255,.65),inset 0 -18px 28px rgba(0,15,70,.55),inset 0 18px 26px rgba(140,200,255,.18)}
+.gridCard:active{transform:translateY(4px);box-shadow:0 16px 28px -14px rgba(0,8,45,.9),0 2px 0 rgba(146,98,0,.9),inset 0 1.5px 0 rgba(255,255,255,.5)}
+.gridCard .gridIcon{width:56px;height:56px;flex:0 0 56px;display:grid;place-items:center;border-radius:50%;color:#ffe1a0;
+ background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.5),rgba(255,255,255,.06) 42%,rgba(0,10,50,.35)),linear-gradient(160deg,#124f9e,#072a63);
+ border:1.5px solid rgba(255,214,110,.85);box-shadow:0 12px 20px -8px rgba(0,8,45,.9),inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -10px 16px rgba(0,10,50,.6)}
+.gridIcon svg{width:34px;height:34px;filter:drop-shadow(0 3px 4px rgba(0,10,50,.7))}
+.gridCard b{font-size:20px;letter-spacing:.6px}
+.gridCard small{display:block;color:#cfe7ff;font-size:13px;margin-top:2px}
+.cardArrow{margin-left:auto;width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:50%;font-size:32px;font-weight:900;color:#4a3200;
+ background:radial-gradient(circle at 34% 26%,#fff3c4,#f2c94c 48%,#b8860b 100%);
+ box-shadow:0 12px 20px -8px rgba(0,8,45,.9),inset 0 2px 0 rgba(255,255,255,.8),inset 0 -8px 14px rgba(122,77,0,.55)}
+.bottomNav{background:linear-gradient(180deg,rgba(16,72,170,.97),rgba(4,26,77,.99));border-top:1.5px solid rgba(255,214,110,.85);box-shadow:0 -20px 38px rgba(0,8,45,.72),inset 0 1px 0 rgba(255,255,255,.3)}
+.bottomNav button{color:#cfe2ff}
+.bottomNav button span{font-size:23px;text-shadow:0 3px 6px rgba(0,10,50,.8)}
+.bottomNav button.on{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.05)),linear-gradient(160deg,#2b83ef,#0d55c4);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,214,110,.8),0 -8px 22px rgba(56,140,255,.35)}
+@media(max-width:380px){.gridCard{min-height:78px;padding:13px 14px}.gridCard b{font-size:17px}.gridCard .gridIcon{width:48px;height:48px;flex-basis:48px}.cardArrow{width:40px;height:40px;flex-basis:40px}}
+
+/* ===== Realistic professional lobby v48 (owner reference, original
+   implementation): dark navy ornate gold, realistic board with 4 LIVE
+   photo-style avatar circles, big dice, gold LIVE LUDO, 3 play cards.
+   Shadow / gradient / lighting / PBR gloss / particles. No cartoon. ===== */
+.homeScreen{padding:15px 15px 104px;border:0;border-radius:0;overflow:hidden;background:
+ radial-gradient(680px 330px at 50% -50px,rgba(255,214,130,.30),transparent 62%),
+ radial-gradient(540px 520px at -18% 34%,rgba(46,74,160,.46),transparent 66%),
+ radial-gradient(540px 520px at 118% 34%,rgba(46,74,160,.40),transparent 66%),
+ radial-gradient(760px 420px at 50% 112%,rgba(212,175,55,.14),transparent 62%),
+ linear-gradient(180deg,#101c46 0%,#0a1232 48%,#050a20 100%)}
+.homeScreen::before{inset:0;animation:none;opacity:.55;background:
+ repeating-conic-gradient(from 0deg at 50% 31%,rgba(212,175,55,.045) 0 3deg,transparent 3deg 12deg),
+ radial-gradient(circle at 50% 31%,transparent 0 118px,rgba(212,175,55,.10) 119px 120px,transparent 121px 166px,rgba(212,175,55,.07) 167px 168px,transparent 169px),
+ linear-gradient(180deg,rgba(255,255,255,.07),transparent 26%,transparent 74%,rgba(0,0,0,.38))}
+.homeScreen .ornateFrame{inset:7px;border:1.5px solid rgba(233,199,102,.58);border-radius:22px;box-shadow:inset 0 0 0 5px rgba(5,10,32,.62),inset 0 0 0 6.5px rgba(212,175,55,.30),inset 0 0 60px rgba(0,0,0,.45);z-index:2}
+#lobbyParticles{z-index:1}
+/* top pills */
+.topGameBar{display:flex;gap:9px;align-items:stretch;position:relative;z-index:3}
+.profilePill{flex:.98;display:flex;align-items:center;gap:9px;min-width:0;padding:5px 12px 5px 5px;border-radius:17px;
+ background:linear-gradient(165deg,rgba(88,118,205,.55),#16265a 38%,#0a1332 100%);
+ border:1.5px solid rgba(233,199,102,.9);
+ box-shadow:0 20px 36px -12px rgba(0,0,0,.85),inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -12px 20px rgba(0,0,0,.45),inset 14px 0 26px -20px rgba(170,200,255,.9)}
+.homeAvatarBtn{width:54px;height:54px;flex:none;border-radius:50%;border:2.5px solid #e9c766;padding:0;cursor:pointer;position:relative;overflow:visible;color:#3a2703;font-weight:1000;font-size:20px;
+ background:radial-gradient(circle at 34% 24%,#fff3c4,#e9c766 52%,#9a6b08 100%);
+ box-shadow:0 0 0 2px rgba(212,175,55,.35),0 12px 22px -8px rgba(0,0,0,.85),inset 0 2px 5px rgba(255,255,255,.9),inset 0 -8px 14px rgba(122,77,0,.55)}
+.homeAvatarBtn .avatarImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.homeAvatarBtn .avatarCam{position:absolute;right:-3px;bottom:-3px;width:19px;height:19px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(160deg,#ffe9a8,#c9962e);color:#3a2703;font-size:13px;font-weight:1000;border:1.5px solid #7c5410;box-shadow:0 5px 10px rgba(0,0,0,.55)}
+.homeProfileTextBtn{flex:1;min-width:0;background:none;border:0;color:#fff;text-align:left;padding:0;cursor:pointer;box-shadow:none;max-width:none}
+.homeProfileTextBtn b{display:block;font-size:16.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 5px rgba(0,0,0,.6)}
+.homeProfileTextBtn small{display:block;color:#e6d3a3;font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xpBar{display:block;width:74px;max-width:100%;height:6px;margin-top:4px;border-radius:99px;background:rgba(0,0,0,.55);box-shadow:inset 0 1px 3px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.16);overflow:hidden}
+.xpBar i{display:block;width:46%;height:100%;border-radius:99px;background:linear-gradient(180deg,#fff0b3,#f2cd6b 55%,#b8860b);box-shadow:0 0 8px rgba(242,205,107,.75)}
+.profileStar{color:#f2cd6b;font-size:16px;text-shadow:0 0 12px rgba(242,205,107,.95),0 3px 6px rgba(0,0,0,.6)}
+.topGameBar .wallet{display:flex;gap:8px;flex:1.28}
+.topGameBar .walletPill{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 7px;border-radius:15px;color:#fff;
+ background:linear-gradient(165deg,rgba(88,118,205,.5),#14235a 40%,#0a1332 100%);
+ border:1.5px solid rgba(233,199,102,.9);
+ box-shadow:0 20px 36px -12px rgba(0,0,0,.85),inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -12px 20px rgba(0,0,0,.45)}
+.walletPill::before,.walletPill::after{content:none}
+.coinIcon{width:27px;height:27px;flex:none;border-radius:50%;background:radial-gradient(circle at 34% 26%,#fff6cf,#f2cd6b 48%,#b8860b 82%,#7c5410);border:2px solid #ffe9a8;box-shadow:0 7px 14px -5px rgba(0,0,0,.8),inset 0 2px 4px rgba(255,255,255,.9),inset 0 -6px 10px rgba(122,77,0,.6)}
+.gemIcon{width:26px;height:26px;flex:none;background:linear-gradient(145deg,#d8f6ff,#54c8f5 42%,#1479c9 78%,#0b4f96);clip-path:polygon(50% 100%,6% 38%,24% 8%,76% 8%,94% 38%);filter:drop-shadow(0 7px 9px rgba(0,0,0,.65)) drop-shadow(0 0 7px rgba(84,200,245,.55))}
+.walletText{display:flex;flex-direction:column;line-height:1.05;text-align:left}
+.walletText small{font-size:10.5px;font-weight:700;color:#d9c27a;letter-spacing:.4px}
+.walletText b{font-size:16px;font-weight:1000;text-shadow:0 2px 5px rgba(0,0,0,.6)}
+.plusBtn{width:21px;height:21px;flex:none;border-radius:7px;border:1px solid rgba(255,255,255,.55);background:linear-gradient(180deg,#5ee08a,#1d9e4b);color:#fff;font-weight:1000;font-size:15px;line-height:1;cursor:pointer;box-shadow:0 6px 12px -4px rgba(0,0,0,.75),inset 0 1.5px 0 rgba(255,255,255,.65)}
+/* hero stage */
+.homeHero{margin:10px 0 12px;text-align:center;position:relative;z-index:3}
+.lobbyStage{position:relative;width:min(352px,94vw);height:286px;margin:0 auto;filter:drop-shadow(0 30px 34px rgba(0,0,0,.55))}
+.stageHalo{position:absolute;left:50%;top:47%;width:292px;height:292px;transform:translate(-50%,-50%) rotate(45deg);border:1.5px solid rgba(233,199,102,.42);box-shadow:0 0 0 15px rgba(212,175,55,.045),0 0 80px rgba(212,175,55,.22),inset 0 0 60px rgba(212,175,55,.10);pointer-events:none}
+.stageFloor{position:absolute;left:6%;right:6%;bottom:2px;height:54px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,214,130,.34),rgba(20,40,110,.18) 55%,transparent 72%);filter:blur(4px)}
+.heroBoardWrap{position:absolute;left:50%;top:34px;width:272px;height:232px;transform:translateX(-50%);perspective:700px}
+.heroBoard{position:absolute;inset:0;transform:rotateX(40deg) rotateZ(-1deg);transform-origin:50% 80%;overflow:hidden;border-radius:15px;
+ background:linear-gradient(160deg,#fbf3da,#e9d9ae 55%,#cdb37e);
+ border:8px solid #7c5410;
+ box-shadow:0 42px 54px rgba(0,0,0,.68),0 0 0 2px #e9c766,0 0 54px rgba(212,175,55,.36),inset 0 0 0 2px rgba(122,84,16,.55),inset 0 26px 38px rgba(255,255,255,.5),inset 0 -34px 44px rgba(90,64,20,.42)}
+.heroBoard::before{content:"";position:absolute;inset:0;background:
+ repeating-linear-gradient(0deg,transparent 0 15px,rgba(90,64,20,.32) 15px 16px),
+ repeating-linear-gradient(90deg,transparent 0 15px,rgba(90,64,20,.32) 15px 16px),
+ linear-gradient(115deg,rgba(255,255,255,.42),transparent 42%,rgba(90,64,20,.18) 88%)}
+.hbQuad{position:absolute;width:36%;height:36%;border:3px solid rgba(251,243,218,.96);border-radius:11px;box-shadow:inset 0 14px 22px rgba(255,255,255,.34),inset 0 -20px 28px rgba(0,0,0,.42),0 7px 16px rgba(0,0,0,.3)}
+.hb-r{left:3.5%;top:3.5%;background:linear-gradient(150deg,#ff7a6e,#d92b2b 55%,#8f1414)}
+.hb-g{right:3.5%;top:3.5%;background:linear-gradient(150deg,#5ed68a,#159947 55%,#0a5c2a)}
+.hb-y{left:3.5%;bottom:3.5%;background:linear-gradient(150deg,#ffe27a,#f2b705 55%,#a87400)}
+.hb-b{right:3.5%;bottom:3.5%;background:linear-gradient(150deg,#5aa7ff,#1663d8 55%,#0a3576)}
+.hbCross{position:absolute;background:linear-gradient(180deg,#fffaf0,#e6d6ac);box-shadow:inset 0 0 0 1.5px rgba(90,64,20,.4)}
+.hbCrossV{left:42.5%;top:0;width:15%;height:100%;background:repeating-linear-gradient(0deg,#fffaf0 0 15px,#d9c48f 15px 16px)}
+.hbCrossH{left:0;top:42.5%;width:100%;height:15%;background:repeating-linear-gradient(90deg,#fffaf0 0 15px,#d9c48f 15px 16px)}
+.hbCenter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:42px;color:#c9962e;text-shadow:0 3px 0 #7c5410,0 10px 18px rgba(0,0,0,.45)}
+.hbPawn{position:absolute;width:17px;height:24px;border-radius:50% 50% 46% 46%/60% 60% 40% 40%;border:2px solid rgba(255,255,255,.92);box-shadow:0 12px 16px -6px rgba(0,0,0,.75),inset -5px -8px 12px rgba(0,0,0,.42),inset 4px 6px 9px rgba(255,255,255,.6);z-index:2}
+.hbPawn::before{content:"";position:absolute;left:50%;top:-11px;width:13px;height:13px;transform:translateX(-50%);border-radius:50%;background:inherit;border:2px solid rgba(255,255,255,.92)}
+.hbPawnR{left:24%;top:30%;background:linear-gradient(160deg,#ff9a8a,#d92b2b 60%,#8f1414)}
+.hbPawnG{right:24%;top:26%;background:linear-gradient(160deg,#8fe8ae,#159947 60%,#0a5c2a)}
+.hbPawnY{left:27%;bottom:20%;background:linear-gradient(160deg,#ffeeb0,#f2b705 60%,#a87400)}
+.hbPawnB{right:27%;bottom:24%;background:linear-gradient(160deg,#9cc8ff,#1663d8 60%,#0a3576)}
+/* LIVE photo-style avatars */
+.liveAvatar{position:absolute;width:96px;height:96px;border-radius:50%;z-index:5;
+ box-shadow:0 26px 38px -12px rgba(0,0,0,.88),0 0 0 3px rgba(5,10,32,.55),inset 0 2px 6px rgba(255,255,255,.55)}
+.liveAvatar>svg{width:100%;height:100%;display:block;border-radius:50%}
+.liveAvatar::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(125deg,rgba(255,255,255,.34),transparent 38%,transparent 68%,rgba(0,0,0,.34));pointer-events:none}
+.la-red{left:2px;top:2px;border:3.5px solid #ff5a4e;box-shadow:0 26px 38px -12px rgba(0,0,0,.88),0 0 26px rgba(255,70,55,.55)}
+.la-green{right:34px;top:2px;border:3.5px solid #2ee06f;box-shadow:0 26px 38px -12px rgba(0,0,0,.88),0 0 26px rgba(46,224,111,.5)}
+.la-yellow{left:10px;bottom:16px;border:3.5px solid #f2cd6b;box-shadow:0 26px 38px -12px rgba(0,0,0,.88),0 0 26px rgba(242,205,107,.55)}
+.la-blue{right:42px;bottom:16px;border:3.5px solid #4da3ff;box-shadow:0 26px 38px -12px rgba(0,0,0,.88),0 0 26px rgba(77,163,255,.55)}
+.laLive{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);padding:2.5px 13px;border-radius:7px;color:#fff;font-size:11px;font-weight:1000;letter-spacing:1.6px;box-shadow:0 9px 18px -6px rgba(0,0,0,.85),inset 0 1.5px 0 rgba(255,255,255,.55);z-index:2}
+.la-red .laLive{background:linear-gradient(180deg,#ff7a6e,#c81e1e)}
+.la-green .laLive{background:linear-gradient(180deg,#3ecf6e,#0d7a38)}
+.la-yellow .laLive{background:linear-gradient(180deg,#d9a92e,#8a6420)}
+.la-blue .laLive{background:linear-gradient(180deg,#4da3ff,#1256b8)}
+.laMic{position:absolute;right:-4px;bottom:8px;width:27px;height:27px;display:grid;place-items:center;border-radius:50%;color:#fff;border:2px solid rgba(255,255,255,.85);box-shadow:0 9px 18px -6px rgba(0,0,0,.85),inset 0 1.5px 0 rgba(255,255,255,.6);z-index:2}
+.laMic svg{width:15px;height:15px}
+.la-red .laMic{background:linear-gradient(160deg,#ff7a6e,#a11212)}
+.la-green .laMic{background:linear-gradient(160deg,#3ecf6e,#0a5c2a)}
+.la-yellow .laMic{background:linear-gradient(160deg,#e9c766,#8a6420)}
+.la-blue .laMic{background:linear-gradient(160deg,#4da3ff,#0d4396)}
+.stageDice{position:absolute;right:-8px;top:96px;width:96px;height:96px;object-fit:contain;z-index:6;animation:diceFloat 2.8s ease-in-out infinite;
+ filter:drop-shadow(0 26px 24px rgba(0,0,0,.7)) drop-shadow(0 0 24px rgba(255,214,130,.42))}
+.heroPawnBig,.heroPawnSmall,.liveBadgeFloat,.crownLogo{display:none}
+/* gold title + badge */
+.homeTitle{margin:2px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:clamp(40px,13vw,57px);white-space:nowrap;font-weight:900;letter-spacing:3px;line-height:1.04;
+ background:linear-gradient(180deg,#fff6cf 0%,#f7dc8a 30%,#d9a92e 52%,#8a6420 72%,#f2cd6b 100%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 3px 0 rgba(70,48,4,.9)) drop-shadow(0 14px 24px rgba(0,0,0,.72))}
+.homeTitle .logoLive,.homeTitle .logoLudo{color:transparent}
+.homeHero .tagline{display:inline-flex;align-items:center;gap:9px;margin-top:9px;padding:8px 26px;border-radius:999px;
+ background:linear-gradient(165deg,rgba(88,118,205,.5),#101f4e 45%,#08122e);
+ border:1.5px solid rgba(233,199,102,.92);color:#f8eed0;font-size:13.5px;font-weight:900;letter-spacing:2.8px;
+ box-shadow:0 18px 32px -12px rgba(0,0,0,.85),inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -10px 18px rgba(0,0,0,.5)}
+.liveDot{width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb3ab,#e63946 60%,#8f1414);box-shadow:0 0 12px rgba(230,57,70,.95);animation:livePulse 1.6s ease-in-out infinite}
+@keyframes livePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}
+/* play cards */
+.playGrid{display:grid;grid-template-columns:1fr;gap:13px;margin:4px 2px 0;position:relative;z-index:3}
+.gridCard{flex-direction:row;align-items:center;text-align:left;gap:16px;min-height:82px;padding:14px 17px;border-radius:19px;
+ border:1.5px solid rgba(233,199,102,.9);
+ background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.03) 42%,rgba(0,0,0,.30)),linear-gradient(160deg,#21377a,#101f4e 55%,#08122e);
+ box-shadow:0 28px 44px -16px rgba(0,0,0,.9),0 7px 16px rgba(0,0,0,.45),inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -16px 26px rgba(0,0,0,.52),inset 20px 0 34px -26px rgba(170,200,255,.95);
+ backdrop-filter:blur(6px)}
+.gridCard::after{display:block;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.20) 48%,transparent 64%);animation:cardShine 4.2s ease-in-out infinite}
+.gridCard:active{transform:translateY(3px) scale(.995)}
+.gridCard .gridIcon{width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;border-radius:50%;color:#f2cd6b;
+ background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.55),rgba(255,255,255,.06) 42%,rgba(0,0,0,.4)),linear-gradient(160deg,#2a4390,#0a173c);
+ border:1.5px solid rgba(233,199,102,.9);
+ box-shadow:0 16px 26px -10px rgba(0,0,0,.9),0 0 20px rgba(212,175,55,.28),inset 0 2px 0 rgba(255,255,255,.6),inset 0 -12px 18px rgba(0,0,0,.62)}
+.gridIcon svg{width:40px;height:40px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.7))}
+.cardText{flex:1;min-width:0}
+.gridCard b{display:block;font-size:clamp(14.5px,4.4vw,18.5px);font-weight:900;letter-spacing:.4px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.65);white-space:nowrap}
+.gridCard small{display:block;margin-top:3px;font-size:13.5px;font-weight:600;color:#cdd8f6;letter-spacing:.4px}
+.cardArrow{margin-left:auto;width:47px;height:47px;flex:0 0 47px;display:grid;place-items:center;border-radius:50%;font-size:32px;font-weight:900;color:#4a3200;
+ background:radial-gradient(circle at 34% 24%,#fff6cf,#f2cd6b 48%,#b8860b 84%,#7c5410);
+ border:1.5px solid #ffe9a8;
+ box-shadow:0 16px 26px -10px rgba(0,0,0,.9),0 0 20px rgba(242,205,107,.35),inset 0 2px 0 rgba(255,255,255,.9),inset 0 -9px 15px rgba(122,77,0,.6)}
+/* bottom nav */
+.bottomNav{height:auto;background:linear-gradient(180deg,rgba(32,48,110,.97),rgba(5,10,32,.99));border-top:1.5px solid rgba(233,199,102,.9);border-radius:22px 22px 0 0;
+ box-shadow:0 -24px 44px rgba(0,0,0,.75),inset 0 1.5px 0 rgba(255,255,255,.32);backdrop-filter:blur(10px);padding:7px 8px calc(7px + env(safe-area-inset-bottom))}
+.bottomNav button{color:#e3cb85;font-size:11.5px;font-weight:700;letter-spacing:.3px;border-radius:15px;padding:5px 2px}
+.bottomNav button span{display:flex;justify-content:center;margin-bottom:2px;font-size:0}
+.bottomNav button svg{width:28px;height:28px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.68)) drop-shadow(0 0 8px rgba(212,175,55,.35))}
+.bottomNav button.on{background:linear-gradient(180deg,rgba(242,205,107,.44),rgba(212,175,55,.14));color:#fff0b3;transform:translateY(-7px);
+ box-shadow:inset 0 0 0 1.5px rgba(233,199,102,.9),0 -12px 28px rgba(212,175,55,.3),inset 0 1.5px 0 rgba(255,255,255,.55)}
+.bottomNav button.on svg{width:32px;height:32px}
+@media(max-width:480px){.plusBtn{display:none}}
+@media(max-width:380px){
+ .homeScreen{padding:12px 11px 100px}
+ .profilePill{flex:1.05;padding-right:8px}.homeAvatarBtn{width:47px;height:47px}
+ .homeProfileTextBtn b{font-size:14.5px}.profileStar{display:none}
+ .walletText small{display:none}.walletText b{font-size:14.5px}.plusBtn{display:none}
+ .coinIcon{width:23px;height:23px}.gemIcon{width:22px;height:22px}
+ .lobbyStage{height:258px;transform:scale(.93);margin:-8px auto -10px}
+ .homeTitle{font-size:46px;letter-spacing:2px}
+ .gridCard{min-height:74px;padding:12px 14px;gap:13px}.gridCard b{font-size:17px}
+ .gridCard .gridIcon{width:50px;height:50px;flex-basis:50px}.gridIcon svg{width:35px;height:35px}
+ .cardArrow{width:41px;height:41px;flex-basis:41px}}
+@media(prefers-reduced-motion:reduce){.stageDice,.gridCard::after,.liveDot{animation:none}}
+
+/* ===== Real faces lobby v49: generated realistic portraits in LIVE circles ===== */
+.liveAvatar>img.laPhoto{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover}
+
+/* ===== Slightly flat lobby v50 (owner: ettu flat korbi) =====
+   Less 3D: board tilt 40deg->16deg, softer/smaller shadows,
+   gloss/shine reduced, glow toned down. Real faces v49 kept. */
+.lobbyStage{filter:drop-shadow(0 10px 14px rgba(0,0,0,.32))}
+.stageHalo{box-shadow:0 0 0 15px rgba(212,175,55,.03),0 0 34px rgba(212,175,55,.10),inset 0 0 30px rgba(212,175,55,.05)}
+.stageFloor{opacity:.45;filter:blur(7px)}
+.heroBoardWrap{perspective:1200px}
+.heroBoard{transform:rotateX(16deg) rotateZ(-.5deg);
+ box-shadow:0 14px 22px rgba(0,0,0,.38),0 0 0 2px #e9c766,0 0 20px rgba(212,175,55,.16),inset 0 0 0 2px rgba(122,84,16,.45),inset 0 12px 18px rgba(255,255,255,.28),inset 0 -16px 22px rgba(90,64,20,.24)}
+.heroBoard::before{background:
+ repeating-linear-gradient(0deg,transparent 0 15px,rgba(90,64,20,.26) 15px 16px),
+ repeating-linear-gradient(90deg,transparent 0 15px,rgba(90,64,20,.26) 15px 16px),
+ linear-gradient(115deg,rgba(255,255,255,.18),transparent 42%,rgba(90,64,20,.08) 88%)}
+.hbQuad{box-shadow:inset 0 7px 12px rgba(255,255,255,.20),inset 0 -10px 16px rgba(0,0,0,.26),0 3px 8px rgba(0,0,0,.18)}
+.hbPawn{box-shadow:0 5px 8px -3px rgba(0,0,0,.5),inset -3px -5px 8px rgba(0,0,0,.3),inset 2px 3px 6px rgba(255,255,255,.4)}
+.liveAvatar{box-shadow:0 10px 16px -8px rgba(0,0,0,.55),0 0 0 3px rgba(5,10,32,.45)}
+.liveAvatar::after{background:linear-gradient(125deg,rgba(255,255,255,.14),transparent 38%,transparent 72%,rgba(0,0,0,.16))}
+.la-red{box-shadow:0 10px 16px -8px rgba(0,0,0,.55),0 0 12px rgba(255,70,55,.28)}
+.la-green{box-shadow:0 10px 16px -8px rgba(0,0,0,.55),0 0 12px rgba(46,224,111,.26)}
+.la-yellow{box-shadow:0 10px 16px -8px rgba(0,0,0,.55),0 0 12px rgba(242,205,107,.28)}
+.la-blue{box-shadow:0 10px 16px -8px rgba(0,0,0,.55),0 0 12px rgba(77,163,255,.28)}
+.laLive,.laMic{box-shadow:0 4px 9px -4px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.4)}
+.stageDice{animation:none;filter:drop-shadow(0 10px 12px rgba(0,0,0,.45))}
+.homeTitle{filter:drop-shadow(0 2px 0 rgba(70,48,4,.75)) drop-shadow(0 6px 12px rgba(0,0,0,.45))}
+.profilePill,.topGameBar .walletPill{box-shadow:0 8px 16px -8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.32),inset 0 -7px 12px rgba(0,0,0,.3)}
+.homeAvatarBtn{box-shadow:0 0 0 2px rgba(212,175,55,.3),0 6px 12px -6px rgba(0,0,0,.6),inset 0 1px 3px rgba(255,255,255,.6),inset 0 -5px 9px rgba(122,77,0,.4)}
+.homeHero .tagline{box-shadow:0 8px 16px -8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.32),inset 0 -6px 11px rgba(0,0,0,.32)}
+.gridCard{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 42%,rgba(0,0,0,.16)),linear-gradient(160deg,#21377a,#101f4e 55%,#08122e);
+ box-shadow:0 12px 22px -12px rgba(0,0,0,.6),0 3px 8px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.36),inset 0 -9px 16px rgba(0,0,0,.34)}
+.gridCard::after{animation:none;opacity:.35}
+.gridCard .gridIcon{box-shadow:0 7px 14px -7px rgba(0,0,0,.6),0 0 10px rgba(212,175,55,.16),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -7px 12px rgba(0,0,0,.42)}
+.cardArrow{box-shadow:0 7px 14px -7px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -6px 10px rgba(122,77,0,.42)}
+.bottomNav{box-shadow:0 -10px 22px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.22)}
+.bottomNav button svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.bottomNav button.on{transform:translateY(-4px);box-shadow:inset 0 0 0 1.5px rgba(233,199,102,.85),0 -6px 16px rgba(212,175,55,.18),inset 0 1px 0 rgba(255,255,255,.4)}
