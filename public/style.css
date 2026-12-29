@@ -1893,3 +1893,39 @@ body{background:radial-gradient(760px 460px at 50% -6%,rgba(255,183,3,.22),trans
  background:linear-gradient(125deg,rgba(255,255,255,.20),transparent 36%,transparent 66%,rgba(20,10,60,.22)),
  radial-gradient(circle at 50% 34%,transparent 52%,rgba(0,0,0,.16) 100%);
  mix-blend-mode:soft-light}
+
+/* ===== Title spacing fix v54 (owner: LIVE LUDO likha upore uthe gece) =====
+   Title sits clearly below the board with breathing room; no overlap. */
+.lobbyStage{height:302px;margin:0 auto}
+.homeTitle{margin:16px 0 0;position:relative;z-index:4}
+.homeHero .tagline{margin-top:10px}
+@media(max-width:380px){
+ .lobbyStage{height:286px;transform:scale(.93);margin:0 auto}
+ .homeTitle{margin-top:12px}}
+
+/* ===== Gold/navy color restore v55 (owner: color change hoye gece) =====
+   Restore the v48 proof palette exactly: deep navy lobby, ornate gold
+   frame/pills/cards/nav and rich gold title. Current actual game map,
+   3D yard faces and v54 title spacing stay unchanged. */
+.homeScreen{background:
+ radial-gradient(680px 330px at 50% -50px,rgba(255,214,130,.30),transparent 62%),
+ radial-gradient(540px 520px at -18% 34%,rgba(46,74,160,.46),transparent 66%),
+ radial-gradient(540px 520px at 118% 34%,rgba(46,74,160,.40),transparent 66%),
+ radial-gradient(760px 420px at 50% 112%,rgba(212,175,55,.14),transparent 62%),
+ linear-gradient(180deg,#101c46 0%,#0a1232 48%,#050a20 100%)}
+.homeScreen .ornateFrame{border-color:rgba(233,199,102,.58);box-shadow:inset 0 0 0 5px rgba(5,10,32,.62),inset 0 0 0 6.5px rgba(212,175,55,.30),inset 0 0 60px rgba(0,0,0,.45)}
+.profilePill,.topGameBar .walletPill{background:linear-gradient(165deg,rgba(88,118,205,.55),#16265a 38%,#0a1332 100%);border-color:rgba(233,199,102,.9)}
+.topGameBar .walletPill{background:linear-gradient(165deg,rgba(88,118,205,.5),#14235a 40%,#0a1332 100%)}
+.homeAvatarBtn{border-color:#e9c766;background:radial-gradient(circle at 34% 24%,#fff3c4,#e9c766 52%,#9a6b08 100%)}
+.walletText small{color:#d9c27a}.profileStar{color:#f2cd6b}
+.heroBoard.mapBoard{border-color:#7c5410;box-shadow:0 14px 24px rgba(0,0,0,.42),0 0 0 2px #e9c766,0 0 34px rgba(212,175,55,.28)}
+.homeTitle{margin:16px 0 0;background:linear-gradient(180deg,#fff6cf 0%,#f7dc8a 30%,#d9a92e 52%,#8a6420 72%,#f2cd6b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(70,48,4,.9)) drop-shadow(0 14px 24px rgba(0,0,0,.72))}
+.homeHero .tagline{background:linear-gradient(165deg,rgba(88,118,205,.5),#101f4e 45%,#08122e);border-color:rgba(233,199,102,.92);color:#f8eed0}
+.gridCard{border-color:rgba(233,199,102,.9);background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.03) 42%,rgba(0,0,0,.30)),linear-gradient(160deg,#21377a,#101f4e 55%,#08122e)}
+.gridCard .gridIcon{color:#f2cd6b;background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.55),rgba(255,255,255,.06) 42%,rgba(0,0,0,.4)),linear-gradient(160deg,#2a4390,#0a173c);border-color:rgba(233,199,102,.9)}
+.gridCard small{color:#cdd8f6}
+.cardArrow{background:radial-gradient(circle at 34% 24%,#fff6cf,#f2cd6b 48%,#b8860b 84%,#7c5410);border-color:#ffe9a8}
+.bottomNav{background:linear-gradient(180deg,rgba(32,48,110,.97),rgba(5,10,32,.99));border-top-color:rgba(233,199,102,.9)}
+.bottomNav button{color:#e3cb85}
+.bottomNav button.on{background:linear-gradient(180deg,rgba(242,205,107,.44),rgba(212,175,55,.14));color:#fff0b3}
+@media(max-width:380px){.homeTitle{margin-top:12px}}
