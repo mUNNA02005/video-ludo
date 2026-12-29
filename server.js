@@ -274,8 +274,10 @@ function doMove(room, tokenIdx) {
     return;
   }
   broadcastState(room);
-  if (ev.extraTurn) scheduleTurn(room);
-  else setTimeout(() => { if (room.status === 'playing') nextTurn(room); }, 350);
+  // turn passes only after token finishes hopping square-by-square
+  const hopMs = (ev.leftBase ? 1 : Math.max(1, to - from)) * 190 + 320;
+  if (ev.extraTurn) setTimeout(() => { if (room.status === 'playing') scheduleTurn(room); }, hopMs);
+  else setTimeout(() => { if (room.status === 'playing') nextTurn(room); }, hopMs);
 }
 function nextTurn(room) {
   room.turn = (room.turn + 1) % room.seats.length;
