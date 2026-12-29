@@ -937,7 +937,7 @@ function renderTokens() {
          custom properties. No left/top writes, so a move never
          reflows the board. Unchanged tokens are not touched. */
       const pos = (x / 15 * 100).toFixed(3) + '|' + (y / 15 * 100).toFixed(3);
-      if (el._pos !== pos) {
+      if (el._pos !== pos && !el._hopping) {
         el._pos = pos;
         el.style.setProperty('--tx', (x / 15 * 100) + 'cqw');
         el.style.setProperty('--ty', (y / 15 * 100) + 'cqw');
@@ -946,6 +946,40 @@ function renderTokens() {
     });
   });
   Object.keys(tokenEls).forEach(k => { if (!seen.has(k)) { tokenEls[k].remove(); delete tokenEls[k]; } });
+}
+
+/* Token hop square-by-square (owner 2026-12-29, observed Ludo King):
+   token counts each cell with a small hop + step tick per square,
+   never slides in one go. Same event seq on every client, so all
+   players see the same steps. */
+const TOKEN_STEP_MS = 190;
+function setTokenPos(el, color, progress, ti, count) {
+  const [x, y] = tokenXY(color, progress, ti, count);
+  el._pos = (x / 15 * 100).toFixed(3) + '|' + (y / 15 * 100).toFixed(3);
+  el.style.setProperty('--tx', (x / 15 * 100) + 'cqw');
+  el.style.setProperty('--ty', (y / 15 * 100) + 'cqw');
+}
+function animateTokenHop(ev, capturedSnapshot) {
+  const seat = room.seats[ev.seat]; if (!seat) return 0;
+  const el = tokenEls[ev.seat + '-' + ev.token]; if (!el) return 0;
+  const steps = ev.leftBase ? 1 : Math.max(1, ev.to - ev.from);
+  el._hopping = ev.seq;
+  el.classList.add('hopping');
+  setTokenPos(el, seat.color, ev.from, ev.token, seat.tokens.length);
+  for (let i = 1; i <= steps; i++) {
+    setTimeout(() => {
+      if (!el.isConnected) return;
+      const prog = ev.leftBase ? 0 : ev.from + i;
+      setTokenPos(el, seat.color, prog, ev.token, seat.tokens.length);
+      el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop');
+      sfx.move();
+      if (i === steps) setTimeout(() => {
+        el._hopping = null; el.classList.remove('hopping', 'hop');
+        renderTokens(); // settle stack offset + captured tokens home
+      }, TOKEN_STEP_MS);
+    }, i * TOKEN_STEP_MS);
+  }
+  return steps * TOKEN_STEP_MS + TOKEN_STEP_MS;
 }
 
 /* ---------- video/name inside each player's home corner + WebRTC ----------
@@ -1308,6 +1342,12 @@ function onState(r) {
   setText($('matchInfo'), (r.mode === 'quick' ? 'Quick' : 'Classic') + ' • ' + r.players + 'P' + (r.entry ? ' • Prize 🪙' + r.prize : ' • Free'));
   if (countedRoom !== r.id) { countedRoom = r.id; profile.games++; profile.xp += 10; saveProfile(); }
   if (r.entry > 0 && deductedRoom !== r.id) { deductedRoom = r.id; profile.coins -= r.entry; saveProfile(); }
+  const preEv = r.lastEvent;
+  const capturedSnapshot = {};
+  if (preEv && preEv.kind === 'move' && preEv.seq !== lastSoundSeq && preEv.captured) {
+    preEv.captured.forEach(c => { const ce = tokenEls[c.seat + '-' + c.token];
+      if (ce) capturedSnapshot[c.seat + '-' + c.token] = ce._pos; });
+  }
   renderTiles(); renderTokens(); ensureMesh();
   placeDice(r.seats[r.status === 'finished' ? r.winner : r.turn].color);
   const diceEl = $('dice');
@@ -1325,12 +1365,21 @@ function onState(r) {
   } else { cancelDiceTumble(); renderDiceFace(6); }
   if (newEvent && ev.kind === 'start') sfx.start();
   if (newEvent && ev.kind === 'move') {
-    if (ev.leftBase && ev.dice === 6) { sfx.leaveBase(); setTimeout(() => sfx.laugh(), 140); }
+    // captured tokens stay on the landing cell until the hop arrives
+    Object.entries(capturedSnapshot).forEach(([k, pos]) => {
+      const ce = tokenEls[k]; if (!ce || !pos) return;
+      const [cx, cy] = pos.split('|');
+      ce._hopping = ev.seq; ce._pos = pos;
+      ce.style.setProperty('--tx', cx + 'cqw'); ce.style.setProperty('--ty', cy + 'cqw');
+      setTimeout(() => { ce._hopping = null; renderTokens(); },
+        (ev.leftBase ? 1 : Math.max(1, ev.to - ev.from)) * TOKEN_STEP_MS + TOKEN_STEP_MS);
+    });
+    const hopMs = animateTokenHop(ev, capturedSnapshot);
+    if (ev.leftBase && ev.dice === 6) { sfx.leaveBase(); setTimeout(() => sfx.laugh(), hopMs); }
     else if (ev.leftBase) sfx.leaveBase();
-    else sfx.step(ev.dice);
-    if (ev.captured && ev.captured.length) { setTimeout(() => sfx.capture(), 120); toast('⚔️ গুটি কাটা হয়েছে!'); }
-    else if (ev.finishedToken) setTimeout(() => sfx.finishToken(), 150);
-    else if (ev.safe) setTimeout(() => sfx.safe(), 150);
+    if (ev.captured && ev.captured.length) { setTimeout(() => sfx.capture(), hopMs); toast('⚔️ গুটি কাটা হয়েছে!'); }
+    else if (ev.finishedToken) setTimeout(() => sfx.finishToken(), hopMs);
+    else if (ev.safe) setTimeout(() => sfx.safe(), hopMs);
     if (ev.captured && ev.captured.length) buzz([60, 40, 90]);
     if (ev.dice === 6) buzz(45);
   }

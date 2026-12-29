@@ -1049,3 +1049,8 @@ body{background:radial-gradient(760px 460px at 50% -6%,rgba(255,183,3,.22),trans
  86%{transform:translateY(-5%) scale(1.02,1.08) rotate(3deg) rotateX(-9deg) rotateY(-9deg)}
  93%{transform:translateY(-2%) scale(1.01,1.03) rotate(-1deg) rotateX(4deg) rotateY(4deg)}
  100%{transform:translateY(0) scale(1,1) rotate(0deg) rotateX(0deg) rotateY(0deg)}}
+
+/* Token hop square-by-square 2026-12-29: small lift per cell */
+.token.hopping{transition:--tx .17s ease-in-out,--ty .17s ease-in-out;z-index:8}
+.token.hop svg{animation:tokenHop .19s ease-out}
+@keyframes tokenHop{0%{transform:translateY(0) scale(1)}45%{transform:translateY(-38%) scale(1.12)}100%{transform:translateY(0) scale(1)}}
