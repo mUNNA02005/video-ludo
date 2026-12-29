@@ -527,10 +527,10 @@ body.token-style-orb .token .pawn-ball{transform:translateY(16px) scale(1.22);tr
   transition:left .45s ease,top .45s ease,right .45s ease,bottom .45s ease;
   box-shadow:0 8px 20px rgba(0,0,0,.5),0 0 0 2px rgba(212,175,55,.8),
   inset 0 1px 0 #fff,inset 0 -3px 6px rgba(0,0,0,.16)}
-#boardWrap .dice[data-corner="tl"]{left:40.6%;top:1.6%;right:auto;bottom:auto}
+#boardWrap .dice[data-corner="tl"]{width:5.8%;left:40.6%;top:1.6%;right:auto;bottom:auto}
 #boardWrap .dice[data-corner="tr"]{right:40.6%;top:1.6%;left:auto;bottom:auto}
 #boardWrap .dice[data-corner="br"]{right:40.6%;bottom:1.6%;left:auto;top:auto}
-#boardWrap .dice[data-corner="bl"]{left:40.6%;bottom:1.6%;right:auto;top:auto}
+#boardWrap .dice[data-corner="bl"]{width:5.8%;left:40.6%;bottom:1.6%;right:auto;top:auto}
 #boardWrap .dice.rolling{animation:yardShake .5s}
 @keyframes yardShake{0%,100%{transform:rotate(0) scale(1)}
   25%{transform:rotate(16deg) scale(1.16)}55%{transform:rotate(-13deg) scale(1.1)}
@@ -638,10 +638,10 @@ body.token-style-pawn .token svg{filter:saturate(.8) drop-shadow(0 2px 2px rgba(
    so it slides smoothly yard to yard. */
 #boardWrap .dice{width:8.4%;font-size:clamp(18px,6vw,32px);z-index:7;
   transition:left .45s ease,top .45s ease}
-#boardWrap .dice[data-corner="tl"]{left:15.8%;top:32.3%;right:auto;bottom:auto}
-#boardWrap .dice[data-corner="tr"]{left:75.8%;top:32.3%;right:auto;bottom:auto}
-#boardWrap .dice[data-corner="br"]{left:75.8%;top:91.5%;right:auto;bottom:auto}
-#boardWrap .dice[data-corner="bl"]{left:15.8%;top:91.5%;right:auto;bottom:auto}
+#boardWrap .dice[data-corner="tl"]{width:5.8%;left:15.8%;top:32.3%;right:auto;bottom:auto}
+#boardWrap .dice[data-corner="tr"]{width:5.8%;left:75.8%;top:32.3%;right:auto;bottom:auto}
+#boardWrap .dice[data-corner="br"]{width:5.8%;left:75.8%;top:91.5%;right:auto;bottom:auto}
+#boardWrap .dice[data-corner="bl"]{width:5.8%;left:15.8%;top:91.5%;right:auto;bottom:auto}
 /* Bottom yards: name slides aside while the dice sits centre-bottom */
 #boardWrap[data-dice-corner="bl"] .corner-bl .tname{left:3%;transform:none;max-width:34%;text-align:left}
 #boardWrap[data-dice-corner="br"] .corner-br .tname{left:auto;right:3%;transform:none;max-width:34%;text-align:right}
@@ -679,5 +679,18 @@ body.token-style-pawn .token svg{filter:saturate(.8) drop-shadow(0 2px 2px rgba(
 .corner-bl .tbtns,.corner-br .tbtns{top:2%;bottom:auto}
 /* bottom yards: dice below the face on the left, above the
    name/token strip, clear of the token line */
-#boardWrap .dice[data-corner="bl"]{left:3.2%;top:85.7%;width:7.6%;right:auto;bottom:auto}
-#boardWrap .dice[data-corner="br"]{left:63.2%;top:85.7%;width:7.6%;right:auto;bottom:auto}
+#boardWrap .dice[data-corner="bl"]{width:5.8%;left:3.2%;top:85.7%;width:7.6%;right:auto;bottom:auto}
+#boardWrap .dice[data-corner="br"]{width:5.8%;left:63.2%;top:85.7%;width:7.6%;right:auto;bottom:auto}
+
+/* ===== Dice own line in front of name+token line 2026-12-29
+   (owner): dice spins in a separate row just inside the yard,
+   adjacent to the name/token strip — below it in top yards,
+   above it in bottom yards — centred in the yard, overlapping
+   only the white letterbox, never name/tokens/face centre.
+   Overrides all earlier dice positions. ===== */
+#boardWrap .dice{width:5.8%;font-size:clamp(14px,4.6vw,24px);
+  transition:left .45s ease,top .45s ease}
+#boardWrap .dice[data-corner="tl"]{width:5.8%;left:17.1%;top:7.1%;right:auto;bottom:auto}
+#boardWrap .dice[data-corner="tr"]{width:5.8%;left:77.1%;top:7.1%;right:auto;bottom:auto}
+#boardWrap .dice[data-corner="bl"]{width:5.8%;left:17.1%;top:87.1%;right:auto;bottom:auto}
+#boardWrap .dice[data-corner="br"]{width:5.8%;left:77.1%;top:87.1%;right:auto;bottom:auto}
