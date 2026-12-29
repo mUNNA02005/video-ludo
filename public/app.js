@@ -103,11 +103,11 @@ if (!profile) profile = { name: '', avatar: '🦁', coins: 1000, gems: 10, xp: 0
 function saveProfile() { localStorage.setItem('vl_profile', JSON.stringify(profile)); renderWallet(); }
 function level() { return 1 + Math.floor(profile.xp / 200); }
 function renderWallet() {
-  $('coinBal').textContent = '🪙 ' + profile.coins;
-  $('gemBal').textContent = '💎 ' + profile.gems;
+  $('coinBal').textContent = profile.coins;
+  $('gemBal').textContent = profile.gems;
   $('coinBal2').textContent = '🪙 ' + profile.coins;
   $('statsLine').textContent = 'Lv ' + level() + ' • জয় ' + profile.wins + '/' + profile.games;
-  if ($('homeAvatar')) $('homeAvatar').textContent = profile.avatar || '🦁';
+  if ($('homeAvatar')) $('homeAvatar').textContent = (profile.name || 'Player').trim().split(/\s+/).slice(0,2).map(w => w[0]).join('').toUpperCase() || 'P';
   if ($('homeName')) $('homeName').textContent = profile.name || 'Player';
   if ($('profileAvatarPreview')) $('profileAvatarPreview').textContent = profile.avatar || '🦁';
   document.querySelectorAll('#avatarChoices button').forEach(b =>
@@ -294,7 +294,7 @@ let acquirePromise = null; // single-flight: concurrent callers share one reques
 let permWatchStarted = false;
 /* Manual media controls: own camera, own mic, hearing others
    (speaker). Speaker state is remembered; cam/mic follow the live
-   WebRTC tracks so every button (lobby + game) stays in sync. */
+   WebRTC tracks so the in-game buttons stay in sync (no media bar on the landing; toggles live in-game only). */
 let speakerOn = localStorage.getItem('vl_speaker') ? localStorage.getItem('vl_speaker') !== 'off' : settings.speakerDef;
 function mediaState() {
   const vt = localStream && localStream.getVideoTracks()[0];
@@ -334,7 +334,6 @@ async function toggleMedia(kind) {
       if (kind === 'cam') settings.camDef = true; else settings.micDef = true;
       saveSettings();
       await acquireMedia(kind === 'cam' ? { cam: true } : { mic: true });
-      $('camOnBtn').classList.add('hidden');
       if (room) renderTiles();
       toast(kind === 'cam' ? 'Camera চালু হয়েছে' : 'Mic চালু হয়েছে');
     } catch { toast('⚠️ অনুমতি পাওয়া যায়নি — Chrome-এর 🔒 Permissions → Camera/Microphone → Allow করো'); }
@@ -400,7 +399,6 @@ async function requestMedia(wantCam, wantMic) {
   stream.getTracks().forEach(t => {
     t.onended = () => {
       renderMediaControls();
-      if (!liveTrack('cam') && !liveTrack('mic')) $('camOnBtn').classList.remove('hidden');
     };
     t.onmute = t.onunmute = () => renderMediaControls();
   });
@@ -485,7 +483,6 @@ async function askPermission() {
 function enterLobby() {
   if (lobbyEntered) { showLobby(); return; }
   lobbyEntered = true;
-  $('camOnBtn').classList.toggle('hidden', !!liveTrack('cam'));
   connect();
   renderWallet(); renderShop(); renderMediaControls();
   if (pendingJoin && !joinSent) {
@@ -503,16 +500,6 @@ $('retryBtn').onclick = askPermission;
 $('enterBtn').onclick = enterLobby;
 $('noCamBtn').onclick = chooseNoCam;
 $('noCamBtn2').onclick = chooseNoCam;
-$('camOnBtn').onclick = async () => {
-  try {
-    settings.camDef = true; settings.micDef = true; saveSettings();
-    await acquireMedia({ cam: true, mic: true });
-    $('camOnBtn').classList.add('hidden');
-    renderMediaControls();
-    toast('📷 Camera চালু হয়েছে');
-    if (room) renderTiles();
-  } catch { toast('⚠️ Camera অনুমতি পাওয়া যায়নি — Chrome-এর 🔒 Permissions থেকে Allow করো'); }
-};
 async function permissionStates() {
   /* { cam, mic } each 'granted'|'denied'|'prompt', or null when the
      query API is unsupported (older Safari/Firefox). Querying never
@@ -1520,7 +1507,6 @@ function openDeveloper() {
   $('settingsModal').classList.add('hidden');
   showScreen('developerScreen');
 }
-if ($('developerHomeBtn')) $('developerHomeBtn').onclick = openDeveloper;
 if ($('developerSettingsBtn')) $('developerSettingsBtn').onclick = openDeveloper;
 document.querySelectorAll('#avatarChoices button').forEach(b => b.onclick = () => {
   profile.avatar = b.dataset.avatar; saveProfile(); sfx.tap();
@@ -1537,6 +1523,34 @@ $('nameInput').addEventListener('keydown', e => {
   if (e.key === 'Enter') $('profileContinueBtn').click();
 });
 renderWallet();
+
+/* Lobby gold particles v44: lightweight canvas, lobby-only, reduced-motion safe */
+function initLobbyParticles() {
+  const cv = $('lobbyParticles'); if (!cv || !cv.getContext) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const ctx = cv.getContext('2d'); let W = 0, H = 0, raf = 0;
+  const N = 34, ps = Array.from({length: N}, () => ({
+    x: Math.random(), y: Math.random(), r: .8 + Math.random() * 2.1,
+    vy: .00018 + Math.random() * .00045, vx: (Math.random() - .5) * .00016,
+    ph: Math.random() * 6.283, sp: .008 + Math.random() * .02 }));
+  function size() { const b = cv.parentElement.getBoundingClientRect();
+    W = cv.width = Math.max(1, Math.round(b.width)); H = cv.height = Math.max(1, Math.round(b.height)); }
+  function frame() { raf = requestAnimationFrame(frame);
+    if (document.hidden || $('lobby').classList.contains('hidden')) return;
+    if (!W || cv.width !== Math.round(cv.parentElement.clientWidth)) size();
+    ctx.clearRect(0, 0, W, H);
+    for (const q of ps) { q.y -= q.vy; q.x += q.vx + Math.sin(q.ph += q.sp) * .00012;
+      if (q.y < -.02) { q.y = 1.02; q.x = Math.random(); }
+      const a = .28 + .55 * Math.abs(Math.sin(q.ph));
+      const g = ctx.createRadialGradient(q.x*W, q.y*H, 0, q.x*W, q.y*H, q.r*4);
+      g.addColorStop(0, 'rgba(255,240,179,' + a + ')');
+      g.addColorStop(.4, 'rgba(242,205,107,' + (a*.55) + ')');
+      g.addColorStop(1, 'rgba(212,175,55,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q.x*W, q.y*H, q.r*4, 0, 6.283); ctx.fill(); } }
+  size(); addEventListener('resize', size); frame();
+}
+initLobbyParticles();
+
 initGate(); // last: all state above must exist before entering lobby
 
 /* ---------- PWA offline shell ----------
