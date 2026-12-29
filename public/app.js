@@ -211,7 +211,7 @@ function knock(delay, freq, gain, dur) {
 }
 const sfx = {
   /* wooden dice: normal roll knocks, then a final knock */
-  roll: () => { [0,.1,.2,.3,.4,.5,.6,.7].forEach((t,i)=>
+  roll: () => { [0,.10,.20,.30,.40,.50,.60,.70].forEach((t,i)=>
                   knock(t, 1400 + Math.random() * 900, 0.10 - i*0.006, 0.04));
                 knock(.83, 900, 0.20, 0.07); tone(190, 0.10, { type: 'triangle', gain: 0.10, delay: .83, slideTo: 130 }); },
   /* one soft tick per square travelled */
@@ -1177,10 +1177,9 @@ function diceSVG(v){
 }
 /* REAL 3D cube dice (owner 2026-12-29: Ludo King-er moto ghura,
    flat rotation style rejected). CSS 3D cube, 6 pip faces, white
-   cube / black pips / red 1. Idle: flat-ish angle, final face
-   front with top+side showing. Roll: cube tumbles IN PLACE
-   rotateX +720deg / rotateY -360deg over 0.85s, easing out,
-   settles back to the idle angle with the rolled face front.
+   cube / black pips / red 1. Idle angle 0: ONLY front face shows.
+   Roll: whole cube tumbles IN PLACE like v30, rotateX +720deg /
+   rotateY -360deg over 0.85s; ONLY settle is one straight face.
    Front face carries the rolled value; opposite face = 7-value,
    remaining faces fill top/right/bottom/left. */
 function cubeFaceHTML(cls, v){
@@ -1195,6 +1194,7 @@ function renderDiceFace(v){
   el.dataset.cubeValue=String(v);
   const rest=[1,2,3,4,5,6].filter(n=>n!==v && n!==7-v);
   el.innerHTML='<div class="diceCube">'
+    +'<div class="cubeCore"><div class="coreFace front"></div><div class="coreFace back"></div><div class="coreFace top"></div><div class="coreFace right"></div><div class="coreFace bottom"></div><div class="coreFace left"></div></div>'
     +cubeFaceHTML('front',v)
     +cubeFaceHTML('back',7-v)
     +cubeFaceHTML('top',rest[0])
