@@ -1008,31 +1008,18 @@ body{background:radial-gradient(760px 460px at 50% -6%,rgba(255,183,3,.22),trans
 #boardWrap .diceFace.skin-gold .diceImg{filter:sepia(.55) saturate(2.2) hue-rotate(-12deg) drop-shadow(0 6px 6px rgba(0,0,0,.38))}
 #boardWrap .diceFace.skin-neon .diceImg{filter:invert(.92) hue-rotate(150deg) saturate(2) drop-shadow(0 0 7px rgba(0,255,255,.8))}
 
-/* ===== Real ludo dice tumble 2026-12-29 (owner: Ludo King-e dice
-   kivabe ghure dekhe thik kor). Dice tumbles/bounces IN PLACE in its
-   own line while JS cycles the face PNGs fast -> slow; shake/wobble
-   (rotateZ), tumble (rotateX/rotateY), lift + bounce landings with
-   NO squash/flattening: uniform scale only, dice stays square 1:1
-   on all sides at rest and through the tumble (owner: 6 dike square).
-   Total 1.35s = DICE_TUMBLE_MS. Transform only on inner .diceFace;
-   outer box stays invisible/transparent — no background/shape,
-   no layout move, screen cannot jump. ===== */
-#boardWrap .dice.rolling .diceFace{animation:diceTumble 1.1s linear;transform-origin:50% 55%}
-@keyframes diceTumble{
-  0%{transform:translate(0,0) rotate(0deg) scale(1);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
-  10%{transform:translate(-7%,-92%) rotate(58deg) scale(1.8);animation-timing-function:cubic-bezier(.55,0,.8,.4)}
-  19%{transform:translate(5%,-16%) rotate(118deg) scale(1.52);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
-  29%{transform:translate(-4.5%,-76%) rotate(172deg) scale(1.72);animation-timing-function:cubic-bezier(.55,0,.8,.4)}
-  38%{transform:translate(4%,-12%) rotate(224deg) scale(1.44);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
-  47%{transform:translate(-3%,-58%) rotate(268deg) scale(1.58);animation-timing-function:cubic-bezier(.55,0,.8,.4)}
-  56%{transform:translate(2.5%,-9%) rotate(304deg) scale(1.34);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
-  65%{transform:translate(-2%,-40%) rotate(330deg) scale(1.42);animation-timing-function:cubic-bezier(.55,0,.8,.4)}
-  73%{transform:translate(1.5%,-6%) rotate(348deg) scale(1.22);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
-  81%{transform:translate(-1%,-24%) rotate(358deg) scale(1.26);animation-timing-function:cubic-bezier(.55,0,.8,.4)}
-  88%{transform:translate(0.5%,-3%) rotate(363deg) scale(1.1);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
-  94%{transform:translate(0,-10%) rotate(360deg) scale(1.1);animation-timing-function:cubic-bezier(.55,0,.8,.4)}
-  98%{transform:translate(0,1%) rotate(360deg) scale(1.02)}
-  100%{transform:translate(0,0) rotate(360deg) scale(1)}}
+/* ===== First-version normal dice roll restored 2026-12-29 =====
+   Owner: dice normally ghurto. Simple in-place shake/spin at the
+   dice's normal size while JS changes the number, then it stops.
+   No fancy tumble, bounce, lift or enlargement. Exact square PNG,
+   transparent around it, current name/token-line position unchanged. */
+#boardWrap .dice.rolling .diceFace{animation:diceNormalRoll .55s ease-in-out;transform-origin:50% 50%}
+@keyframes diceNormalRoll{
+  0%{transform:translate(0%,0%) rotate(0deg) scale(1)}
+  25%{transform:translate(0%,0%) rotate(16deg) scale(1.12)}
+  55%{transform:translate(0%,0%) rotate(-13deg) scale(1.1)}
+  80%{transform:translate(0%,0%) rotate(7deg) scale(1.05)}
+  100%{transform:translate(0%,0%) rotate(0deg) scale(1)}}
 
 /* Square dice guarantee 2026-12-29: 1:1 at rest and rolling */
 #boardWrap .dice,#boardWrap .diceFace,#boardWrap .diceImg{aspect-ratio:1/1}
