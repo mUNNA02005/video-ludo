@@ -858,3 +858,23 @@ body{background:radial-gradient(760px 460px at 50% -6%,rgba(255,183,3,.22),trans
   #boardWrap{width:min(100%,calc(100dvh - 252px));margin:0 auto}
   #boardWrap .dice{--dice-size:9.2cqw}
 }
+
+/* ===== Dice top-to-bottom flip 2026-12-29 (owner: dice left-to-right
+   ghurtece, upor theke niche ghurbe, ghurar time-e ettu upore utbe).
+   Vertical rotateX flip (top edge comes down toward viewer) instead of
+   flat rotate; dice lifts above its row mid-roll and settles back into
+   the same line in front of name/tokens. Position offset --dx/--dy is
+   in every keyframe, so slide/tap/size are unchanged and the board
+   cannot jump (transform only). ===== */
+#boardWrap .dice.rolling{animation:diceFlip .65s ease}
+@keyframes diceFlip{
+  0%{transform:translate(var(--dx),var(--dy)) perspective(420px) rotateX(0) scale(1);
+     box-shadow:0 4px 12px rgba(0,0,0,.4)}
+  35%{transform:translate(var(--dx),calc(var(--dy) - 2.6cqw)) perspective(420px) rotateX(-300deg) scale(1.12);
+     box-shadow:0 14px 20px rgba(0,0,0,.35)}
+  65%{transform:translate(var(--dx),calc(var(--dy) - 1.6cqw)) perspective(420px) rotateX(-560deg) scale(1.08);
+     box-shadow:0 10px 16px rgba(0,0,0,.35)}
+  85%{transform:translate(var(--dx),calc(var(--dy) + .35cqw)) perspective(420px) rotateX(-700deg) scale(.98);
+     box-shadow:0 3px 8px rgba(0,0,0,.4)}
+  100%{transform:translate(var(--dx),var(--dy)) perspective(420px) rotateX(-720deg) scale(1);
+     box-shadow:0 4px 12px rgba(0,0,0,.4)}}
