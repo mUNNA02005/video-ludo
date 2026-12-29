@@ -210,10 +210,10 @@ function knock(delay, freq, gain, dur) {
   src.start(t0);
 }
 const sfx = {
-  /* wooden dice: shake rattles then a final knock on the board */
-  roll: () => { [0,.065,.13,.195,.26,.325,.39].forEach((t,i)=>
+  /* wooden dice: normal roll knocks, then a final knock */
+  roll: () => { [0,.09,.18,.27,.36,.45,.54,.63].forEach((t,i)=>
                   knock(t, 1400 + Math.random() * 900, 0.10 - i*0.006, 0.04));
-                knock(.46, 900, 0.20, 0.07); tone(190, 0.10, { type: 'triangle', gain: 0.10, delay: .46, slideTo: 130 }); },
+                knock(.72, 900, 0.20, 0.07); tone(190, 0.10, { type: 'triangle', gain: 0.10, delay: .72, slideTo: 130 }); },
   /* one soft tick per square travelled */
   step: (n) => { const steps = Math.min(6, Math.max(1, n || 1));
                  for (let i = 0; i < steps; i++) knock(i * 0.09, 2100, 0.11, 0.035); },
@@ -1153,15 +1153,15 @@ function renderDiceFace(v){
   if(!img.src.endsWith(src)) img.src=src;
   img.alt='Dice '+v;
 }
-/* First-version normal dice roll restored (owner 2026-12-29:
-   ekebare first version, dice normally ghurto): simple shake/spin
-   in place at normal size, number changes during the roll, then
-   it stops on the rolled value. No fancy tumble/bounce/big dice.
+/* Normal full-dice rotation (owner 2026-12-29: kapte kapte na,
+   full dice-ta normally ghurbe, not only number): the whole dice
+   makes one smooth full turn in place while its face changes,
+   then stops upright on the rolled value. Nothing complex.
    Face order is seeded by the roll event seq, so every player sees
-   the SAME sequence and the same final face. Total 0.55s; final
-   face appears at 0.46s as the shake settles. */
-const DICE_TUMBLE_MS=550, DICE_FINAL_AT=460;
-const DICE_FACE_TIMES=[0,65,130,195,260,325,390];
+   the SAME sequence and the same final face. Total 0.8s; final
+   face appears at 0.72s as the rotation settles upright. */
+const DICE_TUMBLE_MS=800, DICE_FINAL_AT=720;
+const DICE_FACE_TIMES=[0,90,180,270,360,450,540,630];
 let diceTumbleTimers=[], diceTumbleSeq=null;
 function diceFaceSequence(finalValue, seq){
   let a=((seq||1)*2654435761 ^ finalValue*97)>>>0;

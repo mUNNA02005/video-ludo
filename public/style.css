@@ -1008,18 +1008,15 @@ body{background:radial-gradient(760px 460px at 50% -6%,rgba(255,183,3,.22),trans
 #boardWrap .diceFace.skin-gold .diceImg{filter:sepia(.55) saturate(2.2) hue-rotate(-12deg) drop-shadow(0 6px 6px rgba(0,0,0,.38))}
 #boardWrap .diceFace.skin-neon .diceImg{filter:invert(.92) hue-rotate(150deg) saturate(2) drop-shadow(0 0 7px rgba(0,255,255,.8))}
 
-/* ===== First-version normal dice roll restored 2026-12-29 =====
-   Owner: dice normally ghurto. Simple in-place shake/spin at the
-   dice's normal size while JS changes the number, then it stops.
-   No fancy tumble, bounce, lift or enlargement. Exact square PNG,
-   transparent around it, current name/token-line position unchanged. */
-#boardWrap .dice.rolling .diceFace{animation:diceNormalRoll .55s ease-in-out;transform-origin:50% 50%}
+/* ===== Normal full-dice rotation 2026-12-29 =====
+   Owner: kapte kapte na, full dice-ta normally ghurbe, not only
+   number. The whole square PNG dice makes one smooth full turn
+   in place while JS changes its face, then stops upright.
+   No shake, bounce, lift, squash or enlargement. */
+#boardWrap .dice.rolling .diceFace{animation:diceNormalRoll .8s ease-in-out;transform-origin:50% 50%}
 @keyframes diceNormalRoll{
-  0%{transform:translate(0%,0%) rotate(0deg) scale(1)}
-  25%{transform:translate(0%,0%) rotate(16deg) scale(1.12)}
-  55%{transform:translate(0%,0%) rotate(-13deg) scale(1.1)}
-  80%{transform:translate(0%,0%) rotate(7deg) scale(1.05)}
-  100%{transform:translate(0%,0%) rotate(0deg) scale(1)}}
+  from{transform:rotate(0deg)}
+  to{transform:rotate(360deg)}}
 
 /* Square dice guarantee 2026-12-29: 1:1 at rest and rolling */
 #boardWrap .dice,#boardWrap .diceFace,#boardWrap .diceImg{aspect-ratio:1/1}
