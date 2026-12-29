@@ -824,3 +824,37 @@ body{background:radial-gradient(760px 460px at 50% -6%,rgba(255,183,3,.22),trans
 #statusLine{height:52px;min-height:52px;margin:6px 0 0;display:flex;
   align-items:center;justify-content:center;overflow:hidden}
 #turnTimer{height:18px;min-height:18px;overflow:hidden}
+
+/* ===== Bigger dice 2026-12-29 (owner: dice ager jaigatei thakbe,
+   just ettu boro, PC-te dur thekeo dekha jai). Same approved row in
+   front of the name+token line and same yard centres (x 20/80);
+   only the size grows. The edge nearest the name/token strip stays
+   clear of it (top yards start at 6.9cqw, bottom yards end at
+   93.1cqw), so enlarging pushes the dice inward over the white
+   letterbox, never over the name or base-token line. Mobile gets a
+   modest bump; desktop gets a larger dice AND a larger board
+   (height-capped so controls stay reachable), so it reads from a
+   distance on PC. Transform-only slide/spin/tap are unchanged, and
+   the board size depends only on the viewport, never on game
+   state, so the screen-jump fix cannot regress. ===== */
+#boardWrap .dice{--dice-size:7.6cqw;width:var(--dice-size);
+  font-size:calc(var(--dice-size)*.8)}
+/* corner rules from earlier layers set left/top/width with higher
+   specificity than the jump-fix transform layer, which would
+   double-offset the dice; pin them here so transform alone places
+   it in the approved row, square at the new size. */
+#boardWrap .dice[data-corner]{width:var(--dice-size);
+  height:var(--dice-size);left:0;top:0;right:auto;bottom:auto}
+#boardWrap .dice[data-corner="tl"]{--dx:calc(20cqw - var(--dice-size)/2);
+  --dy:6.9cqw}
+#boardWrap .dice[data-corner="tr"]{--dx:calc(80cqw - var(--dice-size)/2);
+  --dy:6.9cqw}
+#boardWrap .dice[data-corner="bl"]{--dx:calc(20cqw - var(--dice-size)/2);
+  --dy:calc(93.1cqw - var(--dice-size))}
+#boardWrap .dice[data-corner="br"]{--dx:calc(80cqw - var(--dice-size)/2);
+  --dy:calc(93.1cqw - var(--dice-size))}
+@media(min-width:700px){
+  #game{max-width:680px}
+  #boardWrap{width:min(100%,calc(100dvh - 252px));margin:0 auto}
+  #boardWrap .dice{--dice-size:9.2cqw}
+}
