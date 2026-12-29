@@ -123,7 +123,7 @@ function toast(t) { const el = $('toast'); el.textContent = t; el.classList.remo
    game; shop/daily/leaderboard are their own screens. */
 const SCREEN_IDS = ['splash', 'profileScreen', 'gate', 'lobby', 'modeScreen',
   'matchScreen', 'waitingScreen', 'shopScreen', 'dailyScreen', 'leaderScreen',
-  'game', 'resultScreen'];
+  'game', 'resultScreen', 'developerScreen'];
 let currentScreen = 'splash';
 function showScreen(id) {
   /* ROOT-CAUSE FIX (screen jumping every move, 2026-12-29): onState
@@ -1516,6 +1516,12 @@ document.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => {
 });
 document.querySelectorAll('[data-back]').forEach(b =>
   b.onclick = () => showLobby());
+function openDeveloper() {
+  $('settingsModal').classList.add('hidden');
+  showScreen('developerScreen');
+}
+if ($('developerHomeBtn')) $('developerHomeBtn').onclick = openDeveloper;
+if ($('developerSettingsBtn')) $('developerSettingsBtn').onclick = openDeveloper;
 document.querySelectorAll('#avatarChoices button').forEach(b => b.onclick = () => {
   profile.avatar = b.dataset.avatar; saveProfile(); sfx.tap();
 });
