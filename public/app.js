@@ -1077,7 +1077,25 @@ function ensureMesh() {
 function closePeers() { peers.forEach(({ pc }) => { try { pc.close(); } catch {} }); peers.clear(); buildCorners(); }
 
 /* ---------- game state ---------- */
-const DICE_FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+/* Pure 3D dice (owner 2026-12-29): SVG cube cutout, transparent
+   around it — no white box/shape behind, no emoji glyph. Front face
+   carries the rolled value; top/side faces give the 3D depth. */
+const PIP_POS = {1:[[47,63]],2:[[33,49],[61,77]],3:[[33,49],[47,63],[61,77]],
+  4:[[33,49],[61,49],[33,77],[61,77]],5:[[33,49],[61,49],[47,63],[33,77],[61,77]],
+  6:[[33,46],[61,46],[33,63],[61,63],[33,80],[61,80]]};
+function diceSVG(v){
+  const pips=(PIP_POS[v]||PIP_POS[6]).map(([x,y])=>`<circle class="dPip" cx="${x}" cy="${y}" r="${v===1?9:7}"/>`).join('');
+  return `<svg class="diceSvg" viewBox="0 0 100 100" aria-hidden="true">`
+    +`<polygon class="dTop" points="18,34 34,16 92,16 76,34"/>`
+    +`<polygon class="dSide" points="76,34 92,16 92,74 76,92"/>`
+    +`<rect class="dFront" x="18" y="34" width="58" height="58" rx="9"/>`
+    +`<ellipse class="dPip dPipDim" cx="46" cy="25" rx="5" ry="3.4"/>`
+    +`<ellipse class="dPip dPipDim" cx="68" cy="25" rx="5" ry="3.4"/>`
+    +`<ellipse class="dPip dPipDim" cx="84" cy="40" rx="3.6" ry="5"/>`
+    +`<ellipse class="dPip dPipDim" cx="84" cy="63" rx="3.6" ry="5"/>`
+    + pips + `</svg>`;
+}
+function renderDiceFace(v){ const el=$('diceFace'); if(el) el.innerHTML=diceSVG(v); }
 function showGame() { showScreen('game'); }
 function showLobby() {
   closeInviteModal();
@@ -1198,8 +1216,8 @@ function onState(r) {
       sfx.roll();
       if (ev.dice === 6) sfx.six();
     }
-    $('diceFace').textContent = DICE_FACES[r.dice - 1];
-  } else $('diceFace').textContent = '🎲';
+    renderDiceFace(r.dice);
+  } else renderDiceFace(6);
   if (newEvent && ev.kind === 'start') sfx.start();
   if (newEvent && ev.kind === 'move') {
     if (ev.leftBase && ev.dice === 6) { sfx.leaveBase(); setTimeout(() => sfx.laugh(), 140); }

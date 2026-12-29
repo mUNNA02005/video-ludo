@@ -909,3 +909,40 @@ body{background:radial-gradient(760px 460px at 50% -6%,rgba(255,183,3,.22),trans
   94%{transform:translateY(-5%) rotateX(-1075deg) scale(1.02)}
   100%{transform:translateY(0) rotateX(-1080deg) scale(1);
      box-shadow:0 4px 12px rgba(0,0,0,.4)}}
+
+
+/* ===== Pure 3D dice, no shape behind 2026-12-29 (owner: sada shape
+   koi theke aslo, dice 3D hobe, pase kono shape thakbe na, pure PNG
+   dice only). The white rounded box was .diceFace's own background
+   behind the emoji glyph. Now: transparent everywhere, SVG cube
+   cutout only, soft shadow under the dice itself via drop-shadow
+   (follows the cube silhouette, never a rectangle). ===== */
+#boardWrap .dice,#boardWrap .diceFace{background:transparent;border:none;
+  border-radius:0;box-shadow:none}
+#boardWrap .diceFace{display:block}
+#boardWrap .diceSvg{display:block;width:100%;height:100%;overflow:visible;
+  filter:drop-shadow(0 5px 5px rgba(0,0,0,.35))}
+#boardWrap .dFront{fill:#ffffff;stroke:rgba(0,0,0,.18);stroke-width:1.5}
+#boardWrap .dTop{fill:#f3ead8;stroke:rgba(0,0,0,.18);stroke-width:1.5;stroke-linejoin:round}
+#boardWrap .dSide{fill:#ddd2ba;stroke:rgba(0,0,0,.18);stroke-width:1.5;stroke-linejoin:round}
+#boardWrap .dPip{fill:#1c1c22}
+#boardWrap .dPipDim{opacity:.45}
+#boardWrap .diceFace.skin-gold{background:transparent;box-shadow:none}
+#boardWrap .diceFace.skin-gold .dFront{fill:#ffc93c}
+#boardWrap .diceFace.skin-gold .dTop{fill:#ffe29a}
+#boardWrap .diceFace.skin-gold .dSide{fill:#e89b00}
+#boardWrap .diceFace.skin-gold .dPip{fill:#5b3400}
+#boardWrap .diceFace.skin-neon{background:transparent;box-shadow:none}
+#boardWrap .diceFace.skin-neon .diceSvg{filter:drop-shadow(0 0 7px rgba(0,255,255,.8))}
+#boardWrap .diceFace.skin-neon .dFront{fill:#17171d;stroke:rgba(0,255,255,.55)}
+#boardWrap .diceFace.skin-neon .dTop{fill:#26262f;stroke:rgba(0,255,255,.55)}
+#boardWrap .diceFace.skin-neon .dSide{fill:#0b0b0f;stroke:rgba(0,255,255,.55)}
+#boardWrap .diceFace.skin-neon .dPip{fill:#0ff}
+@keyframes diceFaceFlip{
+  0%{transform:translateY(0) rotateX(0) scale(1)}
+  25%{transform:translateY(-36%) rotateX(-360deg) scale(1.12)}
+  50%{transform:translateY(-26%) rotateX(-720deg) scale(1.08)}
+  72%{transform:translateY(-12%) rotateX(-960deg) scale(1.04)}
+  86%{transform:translateY(4%) rotateX(-1060deg) scale(.97)}
+  94%{transform:translateY(-5%) rotateX(-1075deg) scale(1.02)}
+  100%{transform:translateY(0) rotateX(-1080deg) scale(1)}}
