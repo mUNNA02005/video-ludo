@@ -656,3 +656,28 @@ body.token-style-pawn .token svg{filter:saturate(.8) drop-shadow(0 2px 2px rgba(
 #boardWrap .dice.rolling{animation:diceSpin .55s ease}
 @keyframes diceSpin{0%{transform:rotate(0) scale(1)}30%{transform:rotate(160deg) scale(1.18)}
   60%{transform:rotate(280deg) scale(1.1)}100%{transform:rotate(360deg) scale(1)}}
+
+/* ===== Base tokens one line by name 2026-12-29 (owner): pins line
+   up beside the player name in the yard frame strip, never 2x2
+   over the video, so the full face stays visible. Name left,
+   token line right, same strip. Overrides all earlier. ===== */
+.tile .tname{left:3%;right:auto;transform:translateY(-50%);top:8.3%;
+  max-width:47%;text-align:left;font-size:clamp(9px,2.5vw,11px);letter-spacing:0}
+.corner-bl .tname,.corner-br .tname{top:auto;bottom:8.3%;
+  transform:translateY(50%)}
+/* dice turn no longer slides the bottom name aside */
+#boardWrap[data-dice-corner="bl"] .corner-bl .tname,
+#boardWrap[data-dice-corner="br"] .corner-br .tname{left:3%;right:auto;
+  transform:translateY(50%);max-width:47%;text-align:left}
+/* small pins fit the 1-cell name strip; bigger invisible tap area */
+.token.base{width:3.1%;height:4.4%}
+.token.base::after{content:''!important;position:absolute;inset:-7px;
+  background:none;border:0;border-radius:50%}
+/* block/report buttons move to the opposite frame strip so they
+   never cover the token line */
+.corner-tl .tbtns,.corner-tr .tbtns{top:auto;bottom:2%}
+.corner-bl .tbtns,.corner-br .tbtns{top:2%;bottom:auto}
+/* bottom yards: dice below the face on the left, above the
+   name/token strip, clear of the token line */
+#boardWrap .dice[data-corner="bl"]{left:3.2%;top:85.7%;width:7.6%;right:auto;bottom:auto}
+#boardWrap .dice[data-corner="br"]{left:63.2%;top:85.7%;width:7.6%;right:auto;bottom:auto}

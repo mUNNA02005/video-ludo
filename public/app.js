@@ -40,16 +40,16 @@ const HOME_COL = [
   [[13,7],[12,7],[11,7],[10,7],[9,7]],   // yellow (BR): right arm middle row <-
   [[7,13],[7,12],[7,11],[7,10],[7,9]]    // blue (BL): bottom arm middle column ^
 ];
-/* Base tokens in a 2x2 grid inside the white inner yard, exactly
-   like the owner's reference image. Inner square spans grid 1..5
-   in each yard; pins sit at x/y 2 and 4 (base anchor), sized so a
-   live video face behind them stays mostly visible. Quick mode's
-   2 tokens take opposite corners of the 2x2. */
+/* Base tokens in ONE LINE in the name strip (owner 2026-12-29):
+   name sits at the left of the yard's frame strip (top strip for
+   top yards, bottom strip for bottom yards) and the small pins
+   line up beside it, never over the video face. Quick mode's
+   2 tokens take the middle two slots of the line. */
 const BASE_SLOTS = [
-  [[2,2.35],[4,2.35],[2,4.35],[4,4.35]],        // red TL
-  [[11,2.35],[13,2.35],[11,4.35],[13,4.35]],    // green TR
-  [[11,11.35],[13,11.35],[11,13.35],[13,13.35]],// yellow BR
-  [[2,11.35],[4,11.35],[2,13.35],[4,13.35]]     // blue BL
+  [[3.05,.82],[3.77,.82],[4.49,.82],[5.21,.82]],        // red TL, top strip
+  [[12.05,.82],[12.77,.82],[13.49,.82],[14.21,.82]],    // green TR, top strip
+  [[12.05,14.82],[12.77,14.82],[13.49,14.82],[14.21,14.82]],// yellow BR, bottom strip
+  [[3.05,14.82],[3.77,14.82],[4.49,14.82],[5.21,14.82]] // blue BL, bottom strip
 ];
 
 /* Silver pin token (owner reference image style, original SVG):
@@ -80,10 +80,10 @@ const TOKEN_SVG = '<svg viewBox="0 0 60 86" aria-hidden="true">' +
   '<circle class="orb-ball" cx="30" cy="38" r="24"/>' +
   '<ellipse class="pin-shine" cx="20" cy="25" rx="7" ry="4.4" transform="rotate(-30 20 25)"/>' +
   '</g></svg>';
-/* Dice rolls at the LOWER side of the current player's face yard
-   (owner final-edition request): centred in the yard's bottom frame
-   strip, just below the video face, between the lower 2x2 pins.
-   Never centre board, never over the face. CSS positions it. */
+/* Dice rolls below the current player's face (owner request):
+   bottom frame strip for top yards; for bottom yards just above
+   the name/token strip on the left, so it never covers the face,
+   the name, or the base-token line. CSS positions it. */
 const DICE_CORNER = ['tl', 'tr', 'br', 'bl']; // by colour
 function placeDice(color) {
   const d = $('dice'); if (!d) return;
@@ -694,8 +694,8 @@ function buildBoard() {
 buildBoard();
 function tokenXY(color, progress, tokenIdx, tokenCount) {
   if (progress === -1) {
-    // 2x2 inside white inner yard; Quick 2 tokens on opposite corners
-    const slot = tokenCount === 2 ? (tokenIdx === 0 ? 0 : 3) : tokenIdx % 4;
+    // one line beside the name; Quick 2 tokens in the middle slots
+    const slot = tokenCount === 2 ? tokenIdx + 1 : tokenIdx % 4;
     return BASE_SLOTS[color][slot];
   }
   if (progress === 56) {
@@ -751,7 +751,7 @@ function renderTokens() {
 
 /* ---------- video/name inside each player's home corner + WebRTC ----------
    Each player's live video (or avatar) and name sit inside their own
-   6x6 home yard on the board, behind their base tokens. */
+   6x6 home yard on the board; base tokens line the name strip. */
 const peers = new Map();   // peerId -> {pc}
 const blocked = new Set();
 const CORNER_POS = ['corner-tl', 'corner-tr', 'corner-br', 'corner-bl']; // by colour: red, green, yellow, blue
