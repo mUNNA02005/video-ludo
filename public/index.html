@@ -8,14 +8,38 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="description" content="Live Ludo — মুখোমুখি লুডো, বন্ধুদের সাথে live video-তে। Play Ludo face-to-face with live video and voice in your mobile browser.">
-<link rel="stylesheet" href="style.css?v=20261229-10">
+<link rel="stylesheet" href="style.css?v=20261229-11">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23e63946'/><circle cx='30' cy='30' r='11' fill='white'/><circle cx='70' cy='30' r='11' fill='white'/><circle cx='50' cy='50' r='11' fill='white'/><circle cx='30' cy='70' r='11' fill='white'/><circle cx='70' cy='70' r='11' fill='white'/></svg>">
 </head>
 <body>
 
-<!-- Permission gate (first visit only; returning players skip it) -->
-<div id="gate" class="overlay hidden">
-  <div class="card gameCard">
+<!-- 1 Splash -->
+<div id="splash" class="screen appScreen splashScreen">
+  <div class="splashGlow" aria-hidden="true"></div>
+  <div class="gameHero splashHero" aria-hidden="true"><span class="heroPawn hp-red"></span><span class="heroPawn hp-green"></span><span class="heroDice">🎲</span><span class="heroPawn hp-yellow"></span><span class="heroPawn hp-blue"></span></div>
+  <h1 class="brandName splashTitle">LIVE<br>LUDO</h1>
+  <p class="splashTag">মুখোমুখি লুডো • LIVE VIDEO</p>
+  <div class="loadTrack"><div id="loadBar"></div></div>
+  <p id="loadText" class="loadText">Loading…</p>
+</div>
+
+<!-- 2 Profile -->
+<div id="profileScreen" class="screen appScreen hidden">
+  <div class="stepHead"><span class="stepPill">STEP 1 / 2</span><h2>তোমার Player তৈরি করো</h2><p>Avatar বেছে নাম লেখো — এই phone-এ save থাকবে।</p></div>
+  <div id="profileAvatarPreview" class="profileAvatarPreview">🦁</div>
+  <div id="avatarChoices" class="avatarChoices" role="group" aria-label="Avatar বেছে নাও">
+    <button data-avatar="🦁">🦁</button><button data-avatar="🐯">🐯</button><button data-avatar="🦊">🦊</button><button data-avatar="🐼">🐼</button>
+    <button data-avatar="🦅">🦅</button><button data-avatar="🐺">🐺</button><button data-avatar="🦄">🦄</button><button data-avatar="🐸">🐸</button>
+  </div>
+  <label class="fieldLabel" for="nameInput">Player name</label>
+  <input id="nameInput" maxlength="24" placeholder="তোমার নাম লেখো" autocomplete="nickname">
+  <button id="profileContinueBtn" class="btn primary big playBtn">CONTINUE ▶</button>
+  <p class="muted small center">নাম ছাড়া invite match-এ join করা যাবে না।</p>
+</div>
+
+<!-- 3 Camera permission (first visit only; returning players skip it) -->
+<div id="gate" class="screen appScreen cameraScreen hidden">
+  <div class="card gameCard stepCard"><span class="stepPill">STEP 2 / 2</span>
     <div class="gameHero" aria-hidden="true">
       <span class="heroPawn hp-red"></span><span class="heroPawn hp-green"></span>
       <span class="heroDice">🎲</span>
@@ -50,21 +74,17 @@
   </div>
 </div>
 
-<!-- Lobby -->
-<div id="lobby" class="screen hidden">
-  <header class="topbar">
-    <div class="brand"><span class="brandDice">🎲</span> <span class="brandName gameTitleSm">Live Ludo</span><div class="tagline">মুখোমুখি লুডো — বন্ধুদের সাথে live video-তে</div></div>
+<!-- 4 Home lobby -->
+<div id="lobby" class="screen appScreen homeScreen hidden">
+  <header class="profileBar">
+    <button id="homeProfileBtn" class="homeProfile" title="Profile বদলাও"><span id="homeAvatar">🦁</span><span class="homeProfileText"><b id="homeName">Player</b><small id="statsLine"></small></span></button>
     <div class="wallet"><button class="btn small mediaBtn settingsBtn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button id="soundBtn" class="btn small soundToggle mediaBtn" title="Game sound on/off" aria-label="Game sound on/off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/><path class="waves" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/></svg></button><span id="coinBal">🪙 0</span><span id="gemBal">💎 0</span></div>
   </header>
-
-  <div class="profile card2">
-    <input id="nameInput" maxlength="24" placeholder="তোমার নাম লেখো">
-    <div id="statsLine" class="muted"></div>
-    <button id="dailyBtn" class="btn small gold">🎡 Daily free coins</button>
-    <button id="camOnBtn" class="btn small hidden">📷 Camera চালু করো</button>
-    <div class="mediaBar" role="group" aria-label="Camera, microphone and speaker controls"><button id="lobbyCamBtn" class="mediaBtn" data-media="cam" aria-pressed="false" title="নিজের camera on/off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.5 10.5 21.5 7v10l-6-3.5"/></svg><span>Camera</span></button><button id="lobbyMicBtn" class="mediaBtn" data-media="mic" aria-pressed="false" title="নিজের microphone mute/unmute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span>Mic</span></button><button id="lobbySpeakerBtn" class="mediaBtn" data-media="speaker" aria-pressed="true" title="অন্যদের কথা শোনা on/off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/><path class="waves" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/></svg><span>Speaker</span></button></div>
+  <div class="homeHero">
+    <div class="gameHero" aria-hidden="true"><span class="heroPawn hp-red"></span><span class="heroPawn hp-green"></span><span class="heroDice">🎲</span><span class="heroPawn hp-yellow"></span><span class="heroPawn hp-blue"></span></div>
+    <h1 class="brandName homeTitle">Live Ludo</h1>
+    <p class="tagline">মুখোমুখি লুডো — বন্ধুদের সাথে live video-তে</p>
   </div>
-
   <div id="joinBanner" class="card2 hidden">
     <p id="joinBannerText"></p>
     <div id="joinBannerBtns" class="hidden">
@@ -73,73 +93,95 @@
       <button id="joinBotBtn" class="btn">🤖 Computer-এর সঙ্গে খেলো</button>
     </div>
   </div>
+  <nav class="playMenu" aria-label="Play menu">
+    <button class="playCard publicCard" data-play="public"><span class="playIcon">🌍</span><span><b>PUBLIC MATCH</b><small>সারা দেশের player-এর সঙ্গে live</small></span><span class="playArrow">▶</span></button>
+    <button class="playCard friendsCard" data-play="friends"><span class="playIcon">👥</span><span><b>PLAY WITH FRIENDS</b><small>Invite link পাঠিয়ে বন্ধুর সঙ্গে</small></span><span class="playArrow">▶</span></button>
+    <button class="playCard computerCard" data-play="computer"><span class="playIcon">🤖</span><span><b>VS COMPUTER</b><small>Bot-এর সঙ্গে practice match</small></span><span class="playArrow">▶</span></button>
+  </nav>
+  <button id="camOnBtn" class="btn small hidden">📷 Camera চালু করো</button>
+  <div class="mediaBar" role="group" aria-label="Camera, microphone and speaker controls"><button id="lobbyCamBtn" class="mediaBtn" data-media="cam" aria-pressed="false" title="নিজের camera on/off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.5 10.5 21.5 7v10l-6-3.5"/></svg><span>Camera</span></button><button id="lobbyMicBtn" class="mediaBtn" data-media="mic" aria-pressed="false" title="নিজের microphone mute/unmute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span>Mic</span></button><button id="lobbySpeakerBtn" class="mediaBtn" data-media="speaker" aria-pressed="true" title="অন্যদের কথা শোনা on/off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/><path class="waves" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/></svg><span>Speaker</span></button></div>
 
-  <div class="card2">
-    <div class="row label">Mode</div>
-    <div class="seg" id="modeSeg">
-      <button data-v="classic" class="on">Classic (৪ গুটি)</button>
-      <button data-v="quick">Quick (২ গুটি)</button>
-    </div>
-    <div class="row label">Players</div>
-    <div class="seg" id="playersSeg">
-      <button data-v="4" class="on">4 Player</button>
-      <button data-v="2">2 Player</button>
-    </div>
-    <div class="row label">Entry fee (coins)</div>
-    <div class="seg" id="entrySeg">
-      <button data-v="0" class="on">Free</button>
-      <button data-v="50">🪙50</button>
-      <button data-v="200">🪙200</button>
-      <button data-v="1000">🪙1000</button>
-    </div>
-    <div class="row label">Computer শক্তি</div>
-    <div class="seg" id="diffSeg">
-      <button data-v="easy">সহজ</button>
-      <button data-v="medium" class="on">মাঝারি</button>
-      <button data-v="hard">কঠিন</button>
-    </div>
-  </div>
-
-  <button id="playFriendsBtn" class="btn gold big friends">👥 Play with Friends<br><span class="small">বন্ধুকে link পাঠিয়ে একসাথে খেলো</span></button>
-  <button id="publicBtn" class="btn primary big">🌍 Public Match খেলো</button>
-  <div id="queueBox" class="card2 hidden">
-    <p id="queueText">Player খোঁজা হচ্ছে…</p>
-    <button id="startBotsBtn" class="btn gold">🤖 Bot দিয়ে এখনই শুরু</button>
-    <button id="cancelQueueBtn" class="btn ghost">Cancel</button>
-  </div>
-  <button id="botBtn" class="btn big">🤖 Computer-এর সঙ্গে খেলো</button>
-
-  <div class="card2">
-    <h3>🛒 দোকান (coins দিয়ে)</h3>
-    <div class="label">Board theme</div>
-    <div id="themeShop" class="shop"></div>
-    <div class="label">Dice skin</div>
-    <div id="diceShop" class="shop"></div>
-  </div>
-
-  <div class="card2">
-    <h3>🏆 সেরা খেলোয়াড় (এই session)</h3>
-    <ol id="leaderList" class="leader"></ol>
-    <p class="muted small">Coin শুধু game-এর ভেতরের, আসল টাকা নয়।</p>
-  </div>
+  <nav class="bottomNav" aria-label="Main menu">
+    <button data-nav="shop"><span>🛒</span>Shop</button>
+    <button data-nav="daily"><span>🎡</span>Daily</button>
+    <button data-nav="home" class="on"><span>🏠</span>Home</button>
+    <button data-nav="leader"><span>🏆</span>Rank</button>
+    <button data-nav="settings"><span>⚙️</span>Settings</button>
+  </nav>
 </div>
 
-<!-- Game -->
-<div id="game" class="screen hidden">
-  <header class="topbar">
-    <button id="leaveBtn" class="btn small ghost">⬅ Leave</button>
-    <div id="matchInfo" class="muted"></div>
-    <div class="wallet"><button class="btn small mediaBtn settingsBtn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button id="soundBtn2" class="btn small soundToggle mediaBtn" title="Game sound on/off" aria-label="Game sound on/off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/><path class="waves" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/></svg></button><span id="coinBal2">🪙 0</span></div>
-  </header>
-  <div id="waitingBox" class="card2 hidden">
+<!-- 5 Mode select -->
+<div id="modeScreen" class="screen appScreen hidden">
+  <header class="screenHead"><button class="backBtn" data-back="home">‹</button><div><h2 id="modeTitle">Public Match</h2><p id="modeSub">Match setup বেছে নাও</p></div><span id="modeIcon">🌍</span></header>
+  <div class="modePanel">
+    <div class="row label">Game mode</div>
+    <div class="seg bigSeg" id="modeSeg"><button data-v="classic" class="on">♟️ Classic<small>৪ গুটি</small></button><button data-v="quick">⚡ Quick<small>২ গুটি • fast</small></button></div>
+    <div class="row label">Players</div>
+    <div class="seg bigSeg" id="playersSeg"><button data-v="4" class="on">👥👥 4 Player</button><button data-v="2">👥 2 Player</button></div>
+    <div class="row label">Entry fee</div>
+    <div class="seg" id="entrySeg"><button data-v="0" class="on">Free</button><button data-v="50">🪙50</button><button data-v="200">🪙200</button><button data-v="1000">🪙1000</button></div>
+    <div id="diffRow"><div class="row label">Computer শক্তি</div>
+    <div class="seg" id="diffSeg"><button data-v="easy">সহজ</button><button data-v="medium" class="on">মাঝারি</button><button data-v="hard">কঠিন</button></div></div>
+  </div>
+  <button id="modeStartBtn" class="btn primary big playBtn">▶ START MATCH</button>
+  <!-- legacy action buttons: mode screen dispatches to these handlers -->
+  <button id="playFriendsBtn" class="hidden">👥 Play with Friends<br><span class="small">বন্ধুকে link পাঠিয়ে একসাথে খেলো</span></button>
+  <button id="publicBtn" class="hidden">🌍 Public Match খেলো</button>
+  <button id="botBtn" class="hidden">🤖 Computer-এর সঙ্গে খেলো</button>
+</div>
+
+<!-- 6a Matchmaking -->
+<div id="matchScreen" class="screen appScreen centerScreen hidden">
+  <div class="matchDice" aria-hidden="true">🎲</div>
+  <h2>Player খোঁজা হচ্ছে</h2>
+  <div id="queueBox"><p id="queueText">Player খোঁজা হচ্ছে…</p>
+  <div class="searchDots"><span></span><span></span><span></span></div>
+  <button id="startBotsBtn" class="btn gold big">🤖 Bot দিয়ে এখনই শুরু</button>
+  <button id="cancelQueueBtn" class="btn ghost big">Cancel</button></div>
+</div>
+
+<!-- 6b Waiting room -->
+<div id="waitingScreen" class="screen appScreen hidden">
+  <header class="screenHead"><span class="screenHeadIcon">👥</span><div><h2>Waiting Room</h2><p>সবাই এলে match শুরু হবে</p></div></header>
+  <div id="waitingBox" class="card2">
     <div id="waitingTitle">⏳ Waiting for your friend…</div>
     <div id="waitingSub" class="muted">বন্ধুর জন্য অপেক্ষা করছি…</div>
     <div id="waitingSeats"></div>
     <button id="openInviteBtn" class="btn primary big">📤 Invite link পাঠাও</button>
     <button id="startMatchBtn" class="btn gold big" disabled>▶ Start Match</button>
-    <button id="startWithBotsBtn" class="btn ghost">🤖 Bot দিয়ে শুরু করো</button>
-    <button id="cancelWaitBtn" class="btn ghost">✖ Cancel / বের হয়ে যাও</button>
+    <button id="startWithBotsBtn" class="btn ghost big">🤖 Bot দিয়ে শুরু করো</button>
+    <button id="cancelWaitBtn" class="btn ghost big">✖ Cancel / বের হয়ে যাও</button>
   </div>
+</div>
+
+<!-- Shop -->
+<div id="shopScreen" class="screen appScreen hidden">
+  <header class="screenHead"><button class="backBtn" data-back="home">‹</button><div><h2>🛒 Shop</h2><p>Coins দিয়ে board আর dice সাজাও</p></div></header>
+  <div class="card2"><div class="label">Board theme</div><div id="themeShop" class="shop"></div>
+  <div class="label">Dice skin</div><div id="diceShop" class="shop"></div></div>
+</div>
+
+<!-- Daily -->
+<div id="dailyScreen" class="screen appScreen centerScreen hidden">
+  <header class="screenHead"><button class="backBtn" data-back="home">‹</button><div><h2>🎡 Daily Reward</h2><p>প্রতিদিন free coins</p></div></header>
+  <div class="dailyWheel" aria-hidden="true">🎡</div>
+  <button id="dailyBtn" class="btn gold big">🎡 Daily free coins</button>
+  <p class="muted">Coin শুধু game-এর ভেতরের, আসল টাকা নয়।</p>
+</div>
+
+<!-- Leaderboard -->
+<div id="leaderScreen" class="screen appScreen hidden">
+  <header class="screenHead"><button class="backBtn" data-back="home">‹</button><div><h2>🏆 Leaderboard</h2><p>এই session-এর সেরা খেলোয়াড়</p></div></header>
+  <div class="card2"><ol id="leaderList" class="leader"></ol></div>
+</div>
+
+<!-- 7 Game board -->
+<div id="game" class="screen appScreen hidden">
+  <header class="topbar">
+    <button id="leaveBtn" class="btn small ghost">⬅ Leave</button>
+    <div id="matchInfo" class="muted"></div>
+    <div class="wallet"><button class="btn small mediaBtn settingsBtn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button id="soundBtn2" class="btn small soundToggle mediaBtn" title="Game sound on/off" aria-label="Game sound on/off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/><path class="waves" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/></svg></button><span id="coinBal2">🪙 0</span></div>
+  </header>
   <div id="boardWrap"><div id="board"></div><div id="dice" class="dice hidden" data-corner="tl" title="Dice" role="button" aria-label="Dice">🎲</div><div id="centerHome" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon class="tri-red" points="0,0 50,50 0,100"/><polygon class="tri-green" points="0,0 100,0 50,50"/><polygon class="tri-yellow" points="100,0 100,100 50,50"/><polygon class="tri-blue" points="0,100 100,100 50,50"/></svg></div><div id="corners"></div><div id="tokens"></div><div id="confetti"></div></div>
   <div id="statusLine"></div><div id="turnTimer" aria-live="off"></div>
   <div class="controls">
@@ -157,15 +199,15 @@
       <button id="chatSend" class="btn primary">Send</button>
     </div>
   </div>
-  <div id="winBox" class="overlay hidden">
-    <div class="card">
-      <div class="logo">🏆</div>
-      <h2 id="winText"></h2>
-      <p id="winPrize"></p>
-      <button id="againBtn" class="btn primary big">আবার খেলো</button>
-      <button id="homeBtn" class="btn ghost">Lobby-তে যাও</button>
-    </div>
-  </div>
+</div>
+
+<!-- 8 Result -->
+<div id="resultScreen" class="screen appScreen centerScreen hidden">
+  <div class="resultTrophy" aria-hidden="true">🏆</div>
+  <h2 id="winText"></h2>
+  <p id="winPrize" class="resultPrize"></p>
+  <button id="againBtn" class="btn primary big playBtn">▶ আবার খেলো</button>
+  <button id="homeBtn" class="btn ghost big">🏠 Home-এ যাও</button>
 </div>
 
 <!-- Invite link popup: share to WhatsApp / Messenger -->
@@ -221,6 +263,6 @@
   </div>
 </div>
 <div id="toast" class="hidden"></div>
-<script src="app.js?v=20261229-10"></script>
+<script src="app.js?v=20261229-11"></script>
 </body>
 </html>

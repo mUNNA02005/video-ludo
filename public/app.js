@@ -96,19 +96,39 @@ function placeDice(color) {
 /* ---------- profile (localStorage) ---------- */
 let profile;
 try { profile = JSON.parse(localStorage.getItem('vl_profile')) || null; } catch { profile = null; }
-if (!profile) profile = { name: '', coins: 1000, gems: 10, xp: 0, wins: 0, games: 0, lastDaily: '', theme: 'classic', dice: 'classic', owned: ['classic'] };
+if (!profile) profile = { name: '', avatar: '🦁', coins: 1000, gems: 10, xp: 0, wins: 0, games: 0, lastDaily: '', theme: 'classic', dice: 'classic', owned: ['classic'] };
 function saveProfile() { localStorage.setItem('vl_profile', JSON.stringify(profile)); renderWallet(); }
 function level() { return 1 + Math.floor(profile.xp / 200); }
 function renderWallet() {
   $('coinBal').textContent = '🪙 ' + profile.coins;
   $('gemBal').textContent = '💎 ' + profile.gems;
   $('coinBal2').textContent = '🪙 ' + profile.coins;
-  $('statsLine').textContent = 'Level ' + level() + ' • XP ' + profile.xp + ' • জয় ' + profile.wins + ' / ম্যাচ ' + profile.games;
+  $('statsLine').textContent = 'Lv ' + level() + ' • জয় ' + profile.wins + '/' + profile.games;
+  if ($('homeAvatar')) $('homeAvatar').textContent = profile.avatar || '🦁';
+  if ($('homeName')) $('homeName').textContent = profile.name || 'Player';
+  if ($('profileAvatarPreview')) $('profileAvatarPreview').textContent = profile.avatar || '🦁';
+  document.querySelectorAll('#avatarChoices button').forEach(b =>
+    b.classList.toggle('on', b.dataset.avatar === (profile.avatar || '🦁')));
   const today = new Date().toDateString();
   $('dailyBtn').disabled = profile.lastDaily === today;
   $('dailyBtn').textContent = profile.lastDaily === today ? '🎡 আজকের coins নেওয়া হয়েছে' : '🎡 Daily free coins';
 }
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.remove('hidden'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.add('hidden'), 3200); }
+/* ---------- step-by-step game screens ----------
+   Splash -> Profile -> Camera -> Home -> Mode -> Matchmaking/
+   Waiting -> Board -> Result. One screen at a time, like a real
+   game; shop/daily/leaderboard are their own screens. */
+const SCREEN_IDS = ['splash', 'profileScreen', 'gate', 'lobby', 'modeScreen',
+  'matchScreen', 'waitingScreen', 'shopScreen', 'dailyScreen', 'leaderScreen',
+  'game', 'resultScreen'];
+let currentScreen = 'splash';
+function showScreen(id) {
+  currentScreen = id;
+  SCREEN_IDS.forEach(x => { const el = $(x); if (el) el.classList.toggle('hidden', x !== id); });
+  const el = $(id);
+  if (el) { el.classList.remove('screenIn'); void el.offsetWidth; el.classList.add('screenIn'); }
+  window.scrollTo(0, 0);
+}
 
 /* ---------- professional sound pack (WebAudio, no files, free) ----------
    Royal Adda Night palette: wooden dice, soft token ticks, drum thump
@@ -361,14 +381,16 @@ async function askPermission() {
   }
 }
 function enterLobby() {
-  if (lobbyEntered) return;
+  if (lobbyEntered) { showLobby(); return; }
   lobbyEntered = true;
-  $('gate').classList.add('hidden');
-  $('lobby').classList.remove('hidden');
   $('camOnBtn').classList.toggle('hidden', !!localStream);
   connect();
-  renderWallet(); renderShop();
-  if (pendingJoin) showJoinBanner('👥 Invite match-এ join করা হচ্ছে…');
+  renderWallet(); renderShop(); renderMediaControls();
+  if (pendingJoin && !joinSent) {
+    /* invite link: skip home/mode, straight to matchmaking -> waiting */
+    $('queueText').textContent = '👥 Invite match-এ join করা হচ্ছে…';
+    showScreen('matchScreen');
+  } else showScreen('lobby');
 }
 function chooseNoCam() {
   localStorage.setItem('vl_perm', 'nocam');
@@ -401,21 +423,36 @@ async function permissionState() {
     return 'prompt';
   } catch { return null; }
 }
-async function initGate() {
+async function proceedCamera() {
   const saved = localStorage.getItem('vl_perm');
   if (saved === 'nocam') return enterLobby();
   const state = await permissionState();
   if (saved === 'granted' || state === 'granted') {
     try { await acquireMedia(); return enterLobby(); }
-    catch { localStorage.removeItem('vl_perm'); /* revoked: fall through to gate */ }
+    catch { localStorage.removeItem('vl_perm'); /* revoked: ask again */ }
   }
+  showScreen('gate'); // camera step, with preview after Allow
   if (state === 'denied') {
-    $('gate').classList.remove('hidden');
     $('gateAsk').classList.add('hidden');
     $('gateDenied').classList.remove('hidden');
-    return;
+  } else {
+    $('gateAsk').classList.remove('hidden');
+    $('gateDenied').classList.add('hidden');
   }
-  $('gate').classList.remove('hidden'); // first visit: ask once
+}
+async function initGate() {
+  /* 1) Splash with logo + progress (shorter for invite links) */
+  showScreen('splash');
+  const steps = ['Loading…', 'Board তৈরি হচ্ছে…', 'Player profile…', 'প্রায় হয়ে গেছে…'];
+  let i = 0;
+  const tick = setInterval(() => { $('loadText').textContent = steps[Math.min(++i, steps.length - 1)]; }, 320);
+  await new Promise(r => setTimeout(r, pendingJoin ? 750 : 1350));
+  clearInterval(tick);
+  /* 2) Profile step only until a name is saved; invite guests with
+        a saved name skip straight through. */
+  if (!profile.name) { showScreen('profileScreen'); setTimeout(() => $('nameInput').focus(), 350); return; }
+  /* 3) Camera step (skipped silently when permission is remembered) */
+  proceedCamera();
 }
 
 /* ---------- websocket ---------- */
@@ -459,8 +496,8 @@ function checkEntry() {
   if (profile.coins < e) { toast('Coins কম! Daily free coins নাও বা Free mode খেলো'); return false; }
   return true;
 }
-$('publicBtn').onclick = () => { if (!checkEntry()) return; sendName(); send({ type: 'queue', ...matchOpts() }); $('queueBox').classList.remove('hidden'); $('queueText').textContent = 'Player খোঁজা হচ্ছে…'; };
-$('cancelQueueBtn').onclick = () => { send({ type: 'cancelQueue' }); $('queueBox').classList.add('hidden'); };
+$('publicBtn').onclick = () => { if (!checkEntry()) return; sendName(); send({ type: 'queue', ...matchOpts() }); $('queueText').textContent = 'Player খোঁজা হচ্ছে…'; showScreen('matchScreen'); };
+$('cancelQueueBtn').onclick = () => { send({ type: 'cancelQueue' }); showLobby(); };
 $('startBotsBtn').onclick = () => send({ type: 'startBots' });
 $('botBtn').onclick = () => { if (!checkEntry()) return; sendName(); send({ type: 'botMatch', ...matchOpts() }); };
 /* Play with Friends: one tap -> straight into a waiting match room,
@@ -498,11 +535,7 @@ function showJoinBanner(text, isError) {
 }
 function maybeAutoJoin() {
   if (!pendingJoin || joinSent || !ws || ws.readyState !== 1) return;
-  if (!profile.name) {
-    showJoinBanner('👥 Invite match-এ join করতে তোমার নাম লিখে Enter চাপো — তারপর সরাসরি match-এ ঢুকে যাবে।');
-    $('nameInput').focus();
-    return;
-  }
+  if (!profile.name) { showScreen('profileScreen'); return; }
   joinSent = true;
   sendName();
   send({ type: 'joinInvite', code: pendingJoin });
@@ -880,12 +913,10 @@ function closePeers() { peers.forEach(({ pc }) => { try { pc.close(); } catch {}
 
 /* ---------- game state ---------- */
 const DICE_FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
-function showGame() { $('lobby').classList.add('hidden'); $('game').classList.remove('hidden'); }
+function showGame() { showScreen('game'); }
 function showLobby() {
-  $('game').classList.add('hidden'); $('lobby').classList.remove('hidden');
-  $('queueBox').classList.add('hidden');
-  $('waitingBox').classList.add('hidden'); closeInviteModal();
-  $('winBox').classList.add('hidden');
+  closeInviteModal();
+  showScreen('lobby');
   send({ type: 'leaderboard' }); renderWallet();
 }
 function handle(msg) {
@@ -929,8 +960,7 @@ function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp
    link; friend opening the link lands in this same screen. */
 function renderWaiting(r, mySeat) {
   if (r.code) inviteCode = r.code;
-  showGame();
-  $('waitingBox').classList.remove('hidden');
+  showScreen('waitingScreen');
   document.querySelector('.controls').classList.add('hidden');
   $('emojiRow').classList.add('hidden');
   $('matchInfo').textContent = '👥 Play with Friends • ' + (r.mode === 'quick' ? 'Quick' : 'Classic') + ' • ' + r.players + 'P' + (r.entry ? ' • Prize 🪙' + r.prize : ' • Free');
@@ -984,7 +1014,6 @@ function onState(r) {
   if (r.status === 'waiting') { renderWaiting(r, mySeat); return; }
   if (pendingJoin) { $('joinBanner').classList.add('hidden'); history.replaceState(null, '', location.pathname); }
   closeInviteModal();
-  $('waitingBox').classList.add('hidden');
   document.querySelector('.controls').classList.remove('hidden');
   $('emojiRow').classList.remove('hidden');
   showGame();
@@ -1024,7 +1053,7 @@ function onState(r) {
     const iWon = r.winner === mySeat;
     $('winText').textContent = iWon ? '🎉 তুমি জিতেছ!' : '🏆 ' + r.seats[r.winner].name + ' জিতেছে';
     $('winPrize').textContent = iWon && r.prize ? 'Prize: 🪙' + r.prize + ' coins' : '';
-    $('winBox').classList.remove('hidden');
+    showScreen('resultScreen');
     $('statusLine').textContent = 'Match শেষ';
     if (awardedRoom !== r.id) {
       awardedRoom = r.id;
@@ -1032,7 +1061,7 @@ function onState(r) {
       saveProfile();
     }
   } else {
-    $('winBox').classList.add('hidden');
+    if (currentScreen === 'resultScreen') showGame();
     $('statusLine').textContent = r.turn === mySeat
       ? (r.phase === 'roll' ? '👉 তোমার চাল — Dice ফেলো!'
         : singleMovableToken(r.movable) !== null ? '🎲 একটাই গুটি চলতে পারে — auto চাল হচ্ছে…'
@@ -1124,6 +1153,54 @@ function floatEmoji(e) {
   d.style.left = (20 + Math.random() * 60) + 'vw'; d.style.bottom = '120px';
   document.body.appendChild(d); setTimeout(() => d.remove(), 1900);
 }
+/* ---------- opening-flow navigation wiring ---------- */
+let playType = 'public';
+const PLAY_TYPES = {
+  public: { title: 'Public Match', sub: 'অচেনা player-এর সঙ্গে live match', icon: '🌍', start: '▶ FIND MATCH' },
+  friends: { title: 'Play with Friends', sub: 'Invite link পাঠিয়ে বন্ধুর সঙ্গে খেলো', icon: '👥', start: '▶ CREATE ROOM' },
+  computer: { title: 'VS Computer', sub: 'Bot-এর সঙ্গে practice match', icon: '🤖', start: '▶ START GAME' }
+};
+function openMode(type) {
+  playType = type;
+  const t = PLAY_TYPES[type];
+  $('modeTitle').textContent = t.title;
+  $('modeSub').textContent = t.sub;
+  $('modeIcon').textContent = t.icon;
+  $('modeStartBtn').textContent = t.start;
+  $('diffRow').classList.toggle('hidden', type !== 'computer');
+  showScreen('modeScreen');
+}
+document.querySelectorAll('[data-play]').forEach(b =>
+  b.onclick = () => openMode(b.dataset.play));
+$('modeStartBtn').onclick = () => {
+  if (playType === 'public') $('publicBtn').click();
+  else if (playType === 'friends') $('playFriendsBtn').click();
+  else $('botBtn').click();
+};
+document.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => {
+  const nav = b.dataset.nav;
+  if (nav === 'shop') { renderShop(); showScreen('shopScreen'); }
+  else if (nav === 'daily') { renderWallet(); showScreen('dailyScreen'); }
+  else if (nav === 'leader') { send({ type: 'leaderboard' }); showScreen('leaderScreen'); }
+  else if (nav === 'settings') document.querySelector('.settingsBtn').click();
+  else showLobby();
+});
+document.querySelectorAll('[data-back]').forEach(b =>
+  b.onclick = () => showLobby());
+document.querySelectorAll('#avatarChoices button').forEach(b => b.onclick = () => {
+  profile.avatar = b.dataset.avatar; saveProfile(); sfx.tap();
+});
+$('homeProfileBtn').onclick = () => showScreen('profileScreen');
+$('profileContinueBtn').onclick = () => {
+  const n = $('nameInput').value.trim();
+  if (!n) { toast('আগে তোমার নাম লেখো'); $('nameInput').focus(); return; }
+  profile.name = n; saveProfile(); sendName();
+  if (lobbyEntered) { showLobby(); maybeAutoJoin(); }
+  else proceedCamera();
+};
+$('nameInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') $('profileContinueBtn').click();
+});
 renderWallet();
 initGate(); // last: all state above must exist before entering lobby
 
