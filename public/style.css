@@ -1054,3 +1054,53 @@ body{background:radial-gradient(760px 460px at 50% -6%,rgba(255,183,3,.22),trans
 .token.hopping{transition:--tx .17s ease-in-out,--ty .17s ease-in-out;z-index:8}
 .token.hop svg{animation:tokenHop .19s ease-out}
 @keyframes tokenHop{0%{transform:translateY(0) scale(1)}45%{transform:translateY(-38%) scale(1.12)}100%{transform:translateY(0) scale(1)}}
+
+/* ===== FINAL simple dice rotation 2026-12-29 (owner: ful dice-ta
+   ghurabi, dice-e kono effect dewar dorkar nai, just dice-ta
+   ghurabi valo moto). Whole square PNG dice rotates TWO full
+   turns (720deg) smoothly in place, 0.9s, face changes during,
+   stops upright. No bounce/shake/lift/scale/3d-tilt/effects.
+   Overrides every earlier dice animation. ===== */
+#boardWrap .dice{perspective:none}
+#boardWrap .dice.rolling .diceFace{animation:diceFullRotate .9s ease-in-out;transform-origin:50% 50%;transform-style:flat;will-change:transform}
+@keyframes diceFullRotate{
+  from{transform:rotate(0deg)}
+  to{transform:rotate(720deg)}}
+
+/* ===== REAL 3D cube dice 2026-12-29 (owner: Ludo King-er moto
+   ghura, flat rotation rejected). CSS 3D cube: 6 white pip faces,
+   black pips, red 1. Idle flat-ish angle (front = value, top+side
+   visible). Roll tumbles in place rotateX+720 / rotateY-360,
+   0.85s ease-out, settles to idle angle. No background/shape. */
+#boardWrap .dice{perspective:calc(var(--dice-size)*6);background:transparent;border:none;box-shadow:none}
+#boardWrap .diceFace{width:100%;height:100%;background:transparent;border:none;box-shadow:none;position:relative}
+#boardWrap .diceCube{position:absolute;left:14%;top:14%;width:72%;height:72%;
+  transform-style:preserve-3d;transform:rotateX(-16deg) rotateY(-20deg);
+  --half:calc(var(--dice-size)*.36)}
+#boardWrap .cubeFace{position:absolute;inset:0;border-radius:16%;
+  background:linear-gradient(145deg,#ffffff,#f2ecdd 70%,#e4dac2);
+  border:1px solid rgba(60,45,20,.25);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.65),inset -6px -8px 14px rgba(120,95,50,.18);
+  backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#boardWrap .cubeFace.front{transform:rotateY(0deg) translateZ(var(--half))}
+#boardWrap .cubeFace.back{transform:rotateY(180deg) translateZ(var(--half));filter:brightness(.78)}
+#boardWrap .cubeFace.right{transform:rotateY(90deg) translateZ(var(--half));filter:brightness(.86)}
+#boardWrap .cubeFace.left{transform:rotateY(-90deg) translateZ(var(--half));filter:brightness(.82)}
+#boardWrap .cubeFace.top{transform:rotateX(90deg) translateZ(var(--half));filter:brightness(1.02)}
+#boardWrap .cubeFace.bottom{transform:rotateX(-90deg) translateZ(var(--half));filter:brightness(.72)}
+#boardWrap .cubeFace .pip{position:absolute;width:19%;height:19%;border-radius:50%;
+  transform:translate(-50%,-50%);
+  background:radial-gradient(circle at 38% 32%,#5a5a5a,#161616 62%,#000);
+  box-shadow:inset 0 2px 3px rgba(0,0,0,.55),0 1px 1px rgba(255,255,255,.7)}
+#boardWrap .cubeFace .pipOne{width:42%;height:42%;
+  background:radial-gradient(circle at 38% 32%,#ff8a7a,#e02318 58%,#9c0f08)}
+#boardWrap .diceFace.skin-gold .cubeFace{background:linear-gradient(145deg,#ffe9a8,#ffc93c 65%,#e08a00)}
+#boardWrap .diceFace.skin-neon .cubeFace{background:linear-gradient(145deg,#2c2c38,#14141a 70%,#0a0a0e);border-color:rgba(0,255,255,.55)}
+#boardWrap .diceFace.skin-neon .cubeFace .pip{background:radial-gradient(circle at 38% 32%,#bffcff,#00e5ff 60%,#0088aa)}
+#boardWrap .diceFace.skin-neon .cubeFace .pipOne{background:radial-gradient(circle at 38% 32%,#ffd7f4,#ff3ec8 60%,#a1007a)}
+#boardWrap .dice.rolling .diceFace{animation:diceCubePop .85s ease-in-out}
+@keyframes diceCubePop{0%,100%{transform:translateY(0)}45%{transform:translateY(-7%)}}
+#boardWrap .dice.rolling .diceCube{animation:diceCubeTumble .85s cubic-bezier(.3,.55,.45,.95);will-change:transform}
+@keyframes diceCubeTumble{
+  from{transform:rotateX(-16deg) rotateY(-20deg)}
+  to{transform:rotateX(704deg) rotateY(-380deg)}}

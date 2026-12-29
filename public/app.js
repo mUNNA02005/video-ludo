@@ -211,9 +211,9 @@ function knock(delay, freq, gain, dur) {
 }
 const sfx = {
   /* wooden dice: normal roll knocks, then a final knock */
-  roll: () => { [0,.09,.18,.27,.36,.45,.54,.63].forEach((t,i)=>
+  roll: () => { [0,.1,.2,.3,.4,.5,.6,.7].forEach((t,i)=>
                   knock(t, 1400 + Math.random() * 900, 0.10 - i*0.006, 0.04));
-                knock(.72, 900, 0.20, 0.07); tone(190, 0.10, { type: 'triangle', gain: 0.10, delay: .72, slideTo: 130 }); },
+                knock(.83, 900, 0.20, 0.07); tone(190, 0.10, { type: 'triangle', gain: 0.10, delay: .83, slideTo: 130 }); },
   /* one soft tick per square travelled */
   step: (n) => { const steps = Math.min(6, Math.max(1, n || 1));
                  for (let i = 0; i < steps; i++) knock(i * 0.09, 2100, 0.11, 0.035); },
@@ -1175,42 +1175,37 @@ function diceSVG(v){
     +`<path class="dEdge dEdgeSide" d="M50 50 L50 88"/>`
     +`</svg>`;
 }
-/* Owner's exact dice PNG (2026-12-29 hubohu): value 1 = original
-   dice.png untouched; 2-6 = same cube, only top-face pips changed. */
-const DICE_IMG={1:'dice.png',2:'dice-2.png',3:'dice-3.png',4:'dice-4.png',5:'dice-5.png',6:'dice-6.png'};
-Object.values(DICE_IMG).forEach(src=>{ const i=new Image(); i.src=src; });
+/* REAL 3D cube dice (owner 2026-12-29: Ludo King-er moto ghura,
+   flat rotation style rejected). CSS 3D cube, 6 pip faces, white
+   cube / black pips / red 1. Idle: flat-ish angle, final face
+   front with top+side showing. Roll: cube tumbles IN PLACE
+   rotateX +720deg / rotateY -360deg over 0.85s, easing out,
+   settles back to the idle angle with the rolled face front.
+   Front face carries the rolled value; opposite face = 7-value,
+   remaining faces fill top/right/bottom/left. */
+function cubeFaceHTML(cls, v){
+  const pips=(PIP_GRID[v]||PIP_GRID[6]).map(([x,y])=>
+    `<i class="pip${v===1?' pipOne':''}" style="left:${x*100}%;top:${y*100}%"></i>`).join('');
+  return `<div class="cubeFace ${cls}">${pips}</div>`;
+}
 function renderDiceFace(v){
   const el=$('diceFace'); if(!el) return;
-  let img=el.querySelector('img.diceImg');
-  if(!img){ el.innerHTML='<img class="diceImg" alt="" draggable="false">'; img=el.querySelector('img.diceImg'); }
-  const src=DICE_IMG[v]||DICE_IMG[6];
-  if(!img.src.endsWith(src)) img.src=src;
-  img.alt='Dice '+v;
+  v=PIP_GRID[v]?v:6;
+  if(el.dataset.cubeValue==String(v) && el.querySelector('.diceCube')) return;
+  el.dataset.cubeValue=String(v);
+  const rest=[1,2,3,4,5,6].filter(n=>n!==v && n!==7-v);
+  el.innerHTML='<div class="diceCube">'
+    +cubeFaceHTML('front',v)
+    +cubeFaceHTML('back',7-v)
+    +cubeFaceHTML('top',rest[0])
+    +cubeFaceHTML('right',rest[1])
+    +cubeFaceHTML('bottom',7-rest[0])
+    +cubeFaceHTML('left',7-rest[1])
+    +'</div>';
+  el.setAttribute('aria-label','Dice '+v);
 }
-/* Normal full-dice rotation (owner 2026-12-29: kapte kapte na,
-   full dice-ta normally ghurbe, not only number): the whole dice
-   makes one smooth full turn in place while its face changes,
-   then stops upright on the rolled value. Nothing complex.
-   Face order is seeded by the roll event seq, so every player sees
-   the SAME sequence and the same final face. Total 0.8s; final
-   face appears at 0.72s as the rotation settles upright. */
-const DICE_TUMBLE_MS=850, DICE_FINAL_AT=800;
-const DICE_FACE_TIMES=[0,55,110,165,220,275,330,385,440,495,550,610,675,740];
+const DICE_TUMBLE_MS=850, DICE_FINAL_AT=850;
 let diceTumbleTimers=[], diceTumbleSeq=null;
-function diceFaceSequence(finalValue, seq){
-  let a=((seq||1)*2654435761 ^ finalValue*97)>>>0;
-  const rnd=()=>{ a=(a+0x6D2B79F5)>>>0; let t=a;
-    t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61);
-    return ((t^(t>>>14))>>>0)/4294967296; };
-  const faces=[]; let prev=0;
-  for(let i=0;i<DICE_FACE_TIMES.length;i++){
-    let v=1+Math.floor(rnd()*6);
-    while(v===prev || (i===DICE_FACE_TIMES.length-1 && v===finalValue))
-      v=1+Math.floor(rnd()*6);
-    faces.push(v); prev=v;
-  }
-  return faces;
-}
 function cancelDiceTumble(){
   diceTumbleTimers.forEach(clearTimeout); diceTumbleTimers=[];
   diceTumbleSeq=null;
@@ -1219,14 +1214,10 @@ function cancelDiceTumble(){
 function startDiceTumble(finalValue, seq){
   cancelDiceTumble();
   diceTumbleSeq=seq;
+  renderDiceFace(finalValue); // front face = rolled value, cube tumbles to it
   const diceEl=$('dice');
   diceEl.classList.remove('rolling'); void diceEl.offsetWidth;
   diceEl.classList.add('rolling');
-  const faces=diceFaceSequence(finalValue, seq);
-  DICE_FACE_TIMES.forEach((t,i)=>{
-    diceTumbleTimers.push(setTimeout(()=>renderDiceFace(faces[i]),t));
-  });
-  diceTumbleTimers.push(setTimeout(()=>renderDiceFace(finalValue),DICE_FINAL_AT));
   diceTumbleTimers.push(setTimeout(()=>{
     diceTumbleTimers=[]; diceTumbleSeq=null;
     diceEl.classList.remove('rolling');
