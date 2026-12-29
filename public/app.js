@@ -258,13 +258,24 @@ document.addEventListener('click', e => {
   if (e.target.closest && e.target.closest('.btn') && !e.target.closest('.soundToggle')) sfx.tap();
 }, true);
 
-/* ---------- camera permission: ask once, remember forever ----------
-   First visit shows the gate. After Allow (or camera-free choice) the
-   choice is saved in localStorage; returning visits skip the gate and
-   silently re-acquire the camera. Browsers also remember the site
-   permission themselves, so no popup appears again. The gate only
-   returns if permission was revoked/denied in browser settings. */
+/* ---------- camera permission: ask once, never re-ask ----------
+   Permanent permission is controlled by the BROWSER per site+browser
+   (code cannot force it): tapping Allow in Chrome on this exact site
+   should persist. What code CAN do, and does here:
+   - query navigator.permissions first; only auto-start the camera
+     silently when the browser says 'granted' (no popup, no gate);
+   - NEVER fire getUserMedia on page load while state is 'prompt'
+     (the old code did that for returning players, so a one-time
+     Allow made the browser popup appear again on every visit);
+   - one single-flight getUserMedia, stream reused across screens
+     and matches, tracks never stopped between screens;
+   - remember the player's cam/mic on/off choice and only request
+     the devices they actually want on;
+   - gate screen only on first visit / 'prompt' / 'denied', with
+     recovery steps for denied. */
 let localStream = null;
+let acquirePromise = null; // single-flight: concurrent callers share one request
+let permWatchStarted = false;
 /* Manual media controls: own camera, own mic, hearing others
    (speaker). Speaker state is remembered; cam/mic follow the live
    WebRTC tracks so every button (lobby + game) stays in sync. */
@@ -297,19 +308,29 @@ async function toggleMedia(kind) {
     toast(speakerOn ? 'Speaker চালু — অন্যদের কথা শুনবে' : 'Speaker বন্ধ — অন্যদের কথা শুনবে না');
     return;
   }
-  if (!localStream) {
+  const t = localStream && (kind === 'cam'
+    ? localStream.getVideoTracks()[0] : localStream.getAudioTracks()[0]);
+  if (!t || t.readyState === 'ended') {
+    /* No live track (never acquired, preference was off, or the OS
+       ended it): this tap is the user gesture, acquire just this
+       device once and merge it into the existing stream. */
     try {
-      await acquireMedia();
+      if (kind === 'cam') settings.camDef = true; else settings.micDef = true;
+      saveSettings();
+      await acquireMedia(kind === 'cam' ? { cam: true } : { mic: true });
       $('camOnBtn').classList.add('hidden');
       if (room) renderTiles();
-      toast('Camera ও mic চালু হয়েছে');
-    } catch { toast('⚠️ Camera অনুমতি পাওয়া যায়নি — Chrome-এর 🔒 Permissions থেকে Allow করো'); }
+      toast(kind === 'cam' ? 'Camera চালু হয়েছে' : 'Mic চালু হয়েছে');
+    } catch { toast('⚠️ অনুমতি পাওয়া যায়নি — Chrome-এর 🔒 Permissions → Camera/Microphone → Allow করো'); }
     renderMediaControls();
     return;
   }
-  const t = kind === 'cam' ? localStream.getVideoTracks()[0] : localStream.getAudioTracks()[0];
-  if (!t) return toast(kind === 'cam' ? 'Camera track নেই' : 'Mic track নেই');
+  /* Toggle by enabled only — never stop() the track, so turning it
+     back on (this match or the next) needs no new permission ask.
+     The choice is saved: next visit only wanted devices are asked. */
   t.enabled = !t.enabled;
+  if (kind === 'cam') settings.camDef = t.enabled; else settings.micDef = t.enabled;
+  saveSettings();
   renderMediaControls();
   toast(kind === 'cam'
     ? (t.enabled ? 'Camera চালু' : 'Camera বন্ধ — অন্যরা তোমাকে দেখবে না')
@@ -325,18 +346,26 @@ const pendingJoin = (() => {
   return j ? j.toUpperCase() : null;
 })();
 let joinSent = false;
-async function acquireMedia() {
+function liveTrack(kind) {
+  if (!localStream) return null;
+  const t = kind === 'cam' ? localStream.getVideoTracks()[0]
+                           : localStream.getAudioTracks()[0];
+  return t && t.readyState === 'live' ? t : null;
+}
+async function requestMedia(wantCam, wantMic) {
   /* Full face, no zoom (owner 2026-12-29): ask for the camera's
      WIDE native 4:3 frame. A square request makes phones crop the
      sensor to a square = zoomed-in, cut-off face. CSS shows the
      whole 4:3 frame inside the square yard (object-fit:contain),
-     so the full face + headroom is always visible. */
-  localStream = await navigator.mediaDevices.getUserMedia({
-    video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 },
-             aspectRatio: { ideal: 4 / 3 }, frameRate: { ideal: 24, max: 30 } },
-    audio: { echoCancellation: true, noiseSuppression: true }
+     so the full face + headroom is always visible. Constraints are
+     identical on every request — changing them is another way
+     browsers decide to ask again. */
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: wantCam ? { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 },
+             aspectRatio: { ideal: 4 / 3 }, frameRate: { ideal: 24, max: 30 } } : false,
+    audio: wantMic ? { echoCancellation: true, noiseSuppression: true } : false
   });
-  for (const t of localStream.getVideoTracks()) {
+  for (const t of stream.getVideoTracks()) {
     t.enabled = settings.camDef;
     /* Pin digital zoom to 1x where the device supports it (some
        phones default above 1). Guarded: unsupported = normal lens. */
@@ -348,10 +377,61 @@ async function acquireMedia() {
       }
     } catch {}
   }
-  localStream.getAudioTracks().forEach(t => t.enabled = settings.micDef);
-  localStorage.setItem('vl_perm', 'granted');
-  publishLocalTracks(); // camera turned on mid-match reaches peers
-  return localStream;
+  stream.getAudioTracks().forEach(t => t.enabled = settings.micDef);
+  /* If the OS/browser ends a track (call, revoke), reflect it in
+     the buttons and offer the camera-on button again instead of
+     silently showing a frozen/black tile. */
+  stream.getTracks().forEach(t => {
+    t.onended = () => {
+      renderMediaControls();
+      if (!liveTrack('cam') && !liveTrack('mic')) $('camOnBtn').classList.remove('hidden');
+    };
+    t.onmute = t.onunmute = () => renderMediaControls();
+  });
+  return stream;
+}
+function acquireMedia(force) {
+  /* Single-flight + reuse: if the wanted live tracks already exist,
+     return them; if a request is already running, share it. This
+     is the only getUserMedia path in the app, so the browser can
+     never be asked twice for the same thing. */
+  const wantCam = (force && force.cam) || settings.camDef;
+  const wantMic = (force && force.mic) || settings.micDef;
+  const needCam = wantCam && !liveTrack('cam');
+  const needMic = wantMic && !liveTrack('mic');
+  if (!needCam && !needMic) return Promise.resolve(localStream);
+  if (acquirePromise) // share the running request; re-check needs after it
+    return acquirePromise.then(() => acquireMedia(force));
+  acquirePromise = (async () => {
+    let stream;
+    try {
+      stream = await requestMedia(needCam, needMic);
+    } catch (e) {
+      /* Combined request fails whole if ONE device is denied. If the
+         browser says the other device is already granted, take that
+         one alone (no new popup) instead of looping to the gate. */
+      const states = await permissionStates();
+      if (needCam && needMic && states && states.cam === 'granted' && states.mic !== 'granted')
+        stream = await requestMedia(true, false);
+      else if (needCam && needMic && states && states.mic === 'granted' && states.cam !== 'granted')
+        stream = await requestMedia(false, true);
+      else throw e;
+    }
+    if (!localStream) localStream = stream;
+    else stream.getTracks().forEach(t => { // merge, keep old tracks alive
+      const old = t.kind === 'video' ? localStream.getVideoTracks()[0]
+                                     : localStream.getAudioTracks()[0];
+      if (old && old.readyState === 'ended') localStream.removeTrack(old);
+      if (!localStream.getTracks().includes(t)) localStream.addTrack(t);
+    });
+    localStorage.setItem('vl_perm', 'granted');
+    publishLocalTracks(); // camera turned on mid-match reaches peers
+    renderMediaControls();
+    return localStream;
+  })();
+  const clear = () => { acquirePromise = null; };
+  acquirePromise.then(clear, clear); // a failed ask may be retried by tap
+  return acquirePromise;
 }
 /* If camera/mic is acquired after peer connections exist, add the
    tracks and renegotiate so other players actually see/hear us. */
@@ -370,20 +450,26 @@ function publishLocalTracks() {
   });
 }
 async function askPermission() {
+  /* Only ever called from the player's own tap on the gate. */
+  $('allowBtn').disabled = true; $('retryBtn').disabled = true;
   $('gateAsk').classList.add('hidden'); $('gateDenied').classList.add('hidden');
   try {
     await acquireMedia();
-    $('previewVideo').srcObject = localStream;
-    $('gatePreview').classList.remove('hidden');
+    if (liveTrack('cam')) {
+      $('previewVideo').srcObject = localStream;
+      $('gatePreview').classList.remove('hidden');
+    } else enterLobby(); // mic-only partial grant: no preview to show
   } catch (e) {
-    localStorage.removeItem('vl_perm');
+    localStorage.setItem('vl_perm', 'denied');
     $('gateDenied').classList.remove('hidden');
+  } finally {
+    $('allowBtn').disabled = false; $('retryBtn').disabled = false;
   }
 }
 function enterLobby() {
   if (lobbyEntered) { showLobby(); return; }
   lobbyEntered = true;
-  $('camOnBtn').classList.toggle('hidden', !!localStream);
+  $('camOnBtn').classList.toggle('hidden', !!liveTrack('cam'));
   connect();
   renderWallet(); renderShop(); renderMediaControls();
   if (pendingJoin && !joinSent) {
@@ -403,42 +489,76 @@ $('noCamBtn').onclick = chooseNoCam;
 $('noCamBtn2').onclick = chooseNoCam;
 $('camOnBtn').onclick = async () => {
   try {
-    await acquireMedia();
+    settings.camDef = true; settings.micDef = true; saveSettings();
+    await acquireMedia({ cam: true, mic: true });
     $('camOnBtn').classList.add('hidden');
     renderMediaControls();
     toast('📷 Camera চালু হয়েছে');
     if (room) renderTiles();
   } catch { toast('⚠️ Camera অনুমতি পাওয়া যায়নি — Chrome-এর 🔒 Permissions থেকে Allow করো'); }
 };
-async function permissionState() {
-  // 'granted' | 'denied' | 'prompt' | null (query unsupported, e.g. Safari)
+async function permissionStates() {
+  /* { cam, mic } each 'granted'|'denied'|'prompt', or null when the
+     query API is unsupported (older Safari/Firefox). Querying never
+     shows a popup — it only reads what the browser already decided. */
   try {
     if (!navigator.permissions || !navigator.permissions.query) return null;
     const [cam, mic] = await Promise.all([
       navigator.permissions.query({ name: 'camera' }),
       navigator.permissions.query({ name: 'microphone' })
     ]);
-    if (cam.state === 'denied' || mic.state === 'denied') return 'denied';
-    if (cam.state === 'granted' && mic.state === 'granted') return 'granted';
-    return 'prompt';
+    watchPermissionChanges(cam, mic);
+    return { cam: cam.state, mic: mic.state };
   } catch { return null; }
+}
+function watchPermissionChanges(cam, mic) {
+  if (permWatchStarted) return;
+  permWatchStarted = true;
+  const onChange = async () => {
+    renderMediaControls();
+    /* Player fixed it in browser settings while sitting on the
+       gate: start silently, no extra tap or popup needed. */
+    if (currentScreen === 'gate' && !lobbyEntered &&
+        (!settings.camDef || cam.state === 'granted') &&
+        (!settings.micDef || mic.state === 'granted') &&
+        (settings.camDef || settings.micDef)) {
+      try { await acquireMedia(); enterLobby(); } catch {}
+    }
+  };
+  try { cam.onchange = onChange; mic.onchange = onChange; } catch {}
 }
 async function proceedCamera() {
   const saved = localStorage.getItem('vl_perm');
-  if (saved === 'nocam') return enterLobby();
-  const state = await permissionState();
-  if (saved === 'granted' || state === 'granted') {
+  if (saved === 'nocam') return enterLobby(); // chose camera-free: never ask
+  if (!settings.camDef && !settings.micDef) return enterLobby(); // both off by choice
+  const states = await permissionStates();
+  const wantedGranted = states &&
+    (!settings.camDef || states.cam === 'granted') &&
+    (!settings.micDef || states.mic === 'granted');
+  if (wantedGranted) {
+    /* Browser remembers Allow for this site: auto-start, skip the
+       gate, no popup. This is the permanent-permission path. */
     try { await acquireMedia(); return enterLobby(); }
-    catch { localStorage.removeItem('vl_perm'); /* revoked: ask again */ }
+    catch { /* granted but device busy/gone: fall through to gate */ }
+  } else if (!states && saved === 'granted') {
+    /* Query unsupported (e.g. Safari) but he allowed before: one
+       silent attempt; the browser decides if a popup is needed. */
+    try { await acquireMedia(); return enterLobby(); }
+    catch { localStorage.setItem('vl_perm', 'denied'); }
   }
-  showScreen('gate'); // camera step, with preview after Allow
-  if (state === 'denied') {
-    $('gateAsk').classList.add('hidden');
-    $('gateDenied').classList.remove('hidden');
-  } else {
-    $('gateAsk').classList.remove('hidden');
-    $('gateDenied').classList.add('hidden');
-  }
+  /* First visit, 'prompt' (incl. one-time Allow that the browser
+     forgot), or 'denied': show the gate and wait for HIS tap.
+     Crucially do NOT call getUserMedia here — auto-asking on load
+     is what made the Allow popup appear bar bar. */
+  showScreen('gate');
+  $('gatePreview').classList.add('hidden');
+  const denied = states &&
+    ((settings.camDef && states.cam === 'denied') ||
+     (settings.micDef && states.mic === 'denied'));
+  $('gateAsk').classList.toggle('hidden', !!denied);
+  $('gateDenied').classList.toggle('hidden', !denied);
+  if (!denied && saved === 'granted' && $('gateAgainNote'))
+    $('gateAgainNote').classList.remove('hidden'); // browser forgot a one-time Allow
 }
 async function initGate() {
   /* 1) Splash with logo + progress (shorter for invite links) */
@@ -665,8 +785,26 @@ $('setTheme').onchange = e => { profile.theme = e.target.value; saveProfile(); a
 $('setDice').onchange = e => { profile.dice = e.target.value; saveProfile(); applyTheme(); renderShop(); };
 $('setToken').onchange = e => { settings.token = e.target.value; saveSettings(); applySettings(); };
 $('setLang').onchange = e => { settings.lang = e.target.value; saveSettings(); applySettings(); };
-$('setCamDef').onclick = () => { settings.camDef = !settings.camDef; saveSettings(); renderSettingsPanel(); };
-$('setMicDef').onclick = () => { settings.micDef = !settings.micDef; saveSettings(); renderSettingsPanel(); };
+$('setCamDef').onclick = async () => {
+  settings.camDef = !settings.camDef; saveSettings(); renderSettingsPanel();
+  const t = liveTrack('cam');
+  if (t) { t.enabled = settings.camDef; renderMediaControls(); }
+  else if (settings.camDef && lobbyEntered) {
+    try { await acquireMedia({ cam: true }); if (room) renderTiles(); }
+    catch { toast('⚠️ Camera অনুমতি পাওয়া যায়নি — Chrome-এর 🔒 Permissions থেকে Allow করো'); }
+    renderMediaControls();
+  }
+};
+$('setMicDef').onclick = async () => {
+  settings.micDef = !settings.micDef; saveSettings(); renderSettingsPanel();
+  const t = liveTrack('mic');
+  if (t) { t.enabled = settings.micDef; renderMediaControls(); }
+  else if (settings.micDef && lobbyEntered) {
+    try { await acquireMedia({ mic: true }); }
+    catch { toast('⚠️ Mic অনুমতি পাওয়া যায়নি — Chrome-এর 🔒 Permissions থেকে Allow করো'); }
+    renderMediaControls();
+  }
+};
 $('setSpeakerDef').onclick = () => {
   settings.speakerDef = !settings.speakerDef; saveSettings();
   speakerOn = settings.speakerDef;

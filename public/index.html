@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="description" content="Live Ludo — মুখোমুখি লুডো, বন্ধুদের সাথে live video-তে। Play Ludo face-to-face with live video and voice in your mobile browser.">
-<link rel="stylesheet" href="style.css?v=20261229-11">
+<link rel="stylesheet" href="style.css?v=20261229-12">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23e63946'/><circle cx='30' cy='30' r='11' fill='white'/><circle cx='70' cy='30' r='11' fill='white'/><circle cx='50' cy='50' r='11' fill='white'/><circle cx='30' cy='70' r='11' fill='white'/><circle cx='70' cy='70' r='11' fill='white'/></svg>">
 </head>
 <body>
@@ -50,6 +50,13 @@
     <div id="gateAsk">
       <p>খেলা শুরুর আগে <b>camera ও microphone</b>-এর অনুমতি দাও।<br>
       Allow করলে অন্য player-রা তোমাকে দেখতে ও শুনতে পাবে।</p>
+      <p id="gateAgainNote" class="warn hidden">আগে Allow করেছিলে, কিন্তু browser সেটা মনে রাখেনি — তাই আবার চাইছে।</p>
+      <div class="help">
+        <p><b>বার বার যেন না চায়:</b> browser-এর popup-এ <b>Allow</b> বেছে নাও
+        (<b>“Only this time / শুধু এইবার”</b> নয়)। এই অনুমতি browser নিজে মনে রাখে —
+        একই Chrome-এ এই site খুললে আর চাইবে না। Messenger/WhatsApp-এর ভেতরে বা
+        Incognito-তে খুললে browser প্রতিবার ভুলে যায়।</p>
+      </div>
       <button id="allowBtn" class="btn primary big playBtn">▶&nbsp; PLAY — 📷 Allow করো</button>
       <button id="noCamBtn" class="btn ghost">ক্যামেরা ছাড়া খেলো</button>
     </div>
@@ -63,9 +70,9 @@
       <div class="help">
         <p><b>ঠিক করার উপায়:</b></p>
         <ol>
-          <li>Link-টা <b>Chrome</b> browser-এ খোলো (Messenger/WhatsApp-এর ভেতরে খুললে camera নাও চলতে পারে)</li>
-          <li>Address bar-এর পাশের 🔒 আইকনে tap করো → <b>Permissions → Camera ও Microphone → Allow</b></li>
-          <li>তারপর page reload করে আবার চেষ্টা করো</li>
+          <li>Link-টা <b>Chrome</b> browser-এ খোলো (Messenger/WhatsApp-এর ভেতরে বা Incognito-তে খুললে camera নাও চলতে পারে, অনুমতিও মনে থাকে না)</li>
+          <li>Address bar-এর পাশের 🔒 আইকনে tap করো → <b>Permissions → Camera ও Microphone → Allow</b> (Block বা “Only this time” থাকলে বদলে Allow করো — এটাই permanent)</li>
+          <li>তারপর এই page-এ ফিরে <b>আবার অনুমতি চাও</b> চাপো, অথবা page reload করো</li>
         </ol>
       </div>
       <button id="retryBtn" class="btn primary big">আবার অনুমতি চাও</button>
@@ -263,6 +270,6 @@
   </div>
 </div>
 <div id="toast" class="hidden"></div>
-<script src="app.js?v=20261229-11"></script>
+<script src="app.js?v=20261229-12"></script>
 </body>
 </html>
