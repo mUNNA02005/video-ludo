@@ -1160,8 +1160,8 @@ function renderDiceFace(v){
    Face order is seeded by the roll event seq, so every player sees
    the SAME sequence and the same final face. Total 1.35s; the final
    face appears at 1.18s and the last bounce settles by 1.35s. */
-const DICE_TUMBLE_MS=1350, DICE_FINAL_AT=1180;
-const DICE_FACE_TIMES=[0,70,140,215,295,385,485,595,720,860,1015];
+const DICE_TUMBLE_MS=1100, DICE_FINAL_AT=950;
+const DICE_FACE_TIMES=[0,45,95,150,210,275,350,435,535,650,780];
 let diceTumbleTimers=[], diceTumbleSeq=null;
 function diceFaceSequence(finalValue, seq){
   let a=((seq||1)*2654435761 ^ finalValue*97)>>>0;
