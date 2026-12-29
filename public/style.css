@@ -878,3 +878,34 @@ body{background:radial-gradient(760px 460px at 50% -6%,rgba(255,183,3,.22),trans
      box-shadow:0 3px 8px rgba(0,0,0,.4)}
   100%{transform:translate(var(--dx),var(--dy)) perspective(420px) rotateX(-720deg) scale(1);
      box-shadow:0 4px 12px rgba(0,0,0,.4)}}
+
+/* ===== Dice slot fixed, only inner dice flips 2026-12-29 (owner:
+   dice-er space/shape soho ghurtece, only dice-ta ghurbe, 1.30s).
+   Outer #dice is the fixed slot/tray in its line (slide transform
+   only, never rotates); inner .diceFace is the dice itself and does
+   the top-to-bottom flip + lift + bounce, total exactly 1.30s, then
+   settles back into the slot shape. ===== */
+#boardWrap .dice{background:rgba(0,0,0,.14);border:2px dashed rgba(0,0,0,.28);
+  border-radius:16%;box-shadow:inset 0 2px 6px rgba(0,0,0,.25);
+  perspective:420px;overflow:visible}
+#boardWrap .dice.rolling{animation:none}
+#boardWrap .diceFace{width:100%;height:100%;display:flex;align-items:center;
+  justify-content:center;border-radius:16%;line-height:1;
+  background:linear-gradient(150deg,#ffffff,#e8e2d2);color:#111;
+  box-shadow:0 4px 12px rgba(0,0,0,.4);will-change:transform;
+  transform-origin:center}
+#boardWrap .diceFace.skin-gold{background:linear-gradient(145deg,#ffe29a,#ffb703)}
+#boardWrap .diceFace.skin-neon{background:#111;color:#0ff;box-shadow:0 0 16px #0ff}
+#boardWrap .dice.rolling .diceFace{animation:diceFaceFlip 1.3s ease}
+@keyframes diceFaceFlip{
+  0%{transform:translateY(0) rotateX(0) scale(1);
+     box-shadow:0 4px 12px rgba(0,0,0,.4)}
+  30%{transform:translateY(-34%) rotateX(-300deg) scale(1.12);
+     box-shadow:0 16px 22px rgba(0,0,0,.35)}
+  55%{transform:translateY(-24%) rotateX(-540deg) scale(1.08);
+     box-shadow:0 12px 18px rgba(0,0,0,.35)}
+  78%{transform:translateY(4%) rotateX(-690deg) scale(.97);
+     box-shadow:0 3px 8px rgba(0,0,0,.4)}
+  90%{transform:translateY(-6%) rotateX(-715deg) scale(1.02)}
+  100%{transform:translateY(0) rotateX(-720deg) scale(1);
+     box-shadow:0 4px 12px rgba(0,0,0,.4)}}

@@ -706,7 +706,8 @@ function applyTheme() {
   document.body.classList.remove('theme-royal', 'theme-ocean', 'theme-forest');
   if (profile.theme !== 'classic') document.body.classList.add('theme-' + profile.theme);
   const diceWasHidden = $('dice').classList.contains('hidden');
-  $('dice').className = 'dice' + (profile.dice === 'classic' ? '' : ' skin-' + profile.dice) + (diceWasHidden ? ' hidden' : '');
+  $('dice').className = 'dice' + (diceWasHidden ? ' hidden' : '');
+  $('diceFace').className = 'diceFace' + (profile.dice === 'classic' ? '' : ' skin-' + profile.dice);
 }
 function renderShop() {
   const mk = (items, current, kind) => items.map(([id, label, price]) => {
@@ -1197,8 +1198,8 @@ function onState(r) {
       sfx.roll();
       if (ev.dice === 6) sfx.six();
     }
-    diceEl.textContent = DICE_FACES[r.dice - 1];
-  } else diceEl.textContent = '🎲';
+    $('diceFace').textContent = DICE_FACES[r.dice - 1];
+  } else $('diceFace').textContent = '🎲';
   if (newEvent && ev.kind === 'start') sfx.start();
   if (newEvent && ev.kind === 'move') {
     if (ev.leftBase && ev.dice === 6) { sfx.leaveBase(); setTimeout(() => sfx.laugh(), 140); }
