@@ -1862,3 +1862,34 @@ body{background:radial-gradient(760px 460px at 50% -6%,rgba(255,183,3,.22),trans
 .bottomNav{box-shadow:0 -10px 22px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.22)}
 .bottomNav button svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 .bottomNav button.on{transform:translateY(-4px);box-shadow:inset 0 0 0 1.5px rgba(233,199,102,.85),0 -6px 16px rgba(212,175,55,.18),inset 0 1px 0 rgba(255,255,255,.4)}
+
+/* ===== Lobby actual game map v51: in-game board in lobby, avatar faces in white yards ===== */
+.heroBoardWrap{width:256px;height:256px;top:8px}
+.heroBoard.mapBoard{display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);background:#fff;border:3px solid #d8dde6;border-radius:8px;transform:rotateX(10deg) rotateZ(-.5deg);box-shadow:0 14px 24px rgba(0,0,0,.42),0 0 0 2px rgba(233,199,102,.55)}
+.heroBoard.mapBoard::before{display:none}
+.mbCell{display:block;min-width:0;min-height:0}
+.mbTrack{background:#fff;border:.5px solid #c9ced8}
+.mbSafe{color:#222;font-size:9px;font-style:normal;display:grid;place-items:center;line-height:1}
+.mbCentre{background:conic-gradient(from 45deg,#009444 0 25%,#ffcc00 25% 50%,#159bd7 50% 75%,#ed1c24 75% 100%);border:.5px solid #c9ced8}
+/* avatar faces fill the empty white yard squares (inner 4x4 of each 6x6 yard) */
+.heroBoardWrap .liveAvatar{width:26.67%;height:26.67%;border-radius:6px;border:2px solid rgba(255,255,255,.9);overflow:visible;z-index:5;box-shadow:0 6px 14px -6px rgba(0,0,0,.55)}
+.heroBoardWrap .liveAvatar>img.laPhoto{border-radius:5px}
+.heroBoardWrap .liveAvatar::after{border-radius:6px}
+.heroBoardWrap .la-red{left:6.67%;top:6.67%;right:auto;bottom:auto}
+.heroBoardWrap .la-green{right:6.67%;top:6.67%;left:auto;bottom:auto}
+.heroBoardWrap .la-yellow{right:6.67%;bottom:6.67%;left:auto;top:auto}
+.heroBoardWrap .la-blue{left:6.67%;bottom:6.67%;right:auto;top:auto}
+.heroBoardWrap .laLive{bottom:-8px;font-size:8.5px;padding:1.5px 8px}
+.heroBoardWrap .laMic{width:20px;height:20px;right:-6px;bottom:4px}
+.heroBoardWrap .laMic svg{width:11px;height:11px}
+
+/* ===== 3D faces lobby v53 (owner: face gula 3d type hobe) =====
+   New 3D Pixar-style avatar portraits; cartoon filter reduced since
+   the source art is already stylized. Yard faces only. */
+.heroBoardWrap .liveAvatar>img.laPhoto{
+ filter:saturate(1.12) contrast(1.04) brightness(1.02);
+ image-rendering:auto}
+.heroBoardWrap .liveAvatar::after{
+ background:linear-gradient(125deg,rgba(255,255,255,.20),transparent 36%,transparent 66%,rgba(20,10,60,.22)),
+ radial-gradient(circle at 50% 34%,transparent 52%,rgba(0,0,0,.16) 100%);
+ mix-blend-mode:soft-light}
