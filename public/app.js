@@ -211,8 +211,9 @@ function knock(delay, freq, gain, dur) {
 }
 const sfx = {
   /* wooden dice: shake rattles then a final knock on the board */
-  roll: () => { for (let i = 0; i < 5; i++) knock(i * 0.07, 1400 + Math.random() * 900, 0.10, 0.04);
-                knock(0.38, 900, 0.20, 0.07); tone(190, 0.10, { type: 'triangle', gain: 0.10, delay: 0.38, slideTo: 130 }); },
+  roll: () => { [0,.07,.14,.22,.31,.41,.53,.67,.84,1.03].forEach((t,i)=>
+                  knock(t, 1400 + Math.random() * 900, 0.10 - i*0.004, 0.04));
+                knock(1.18, 900, 0.20, 0.07); tone(190, 0.10, { type: 'triangle', gain: 0.10, delay: 1.18, slideTo: 130 }); },
   /* one soft tick per square travelled */
   step: (n) => { const steps = Math.min(6, Math.max(1, n || 1));
                  for (let i = 0; i < steps; i++) knock(i * 0.09, 2100, 0.11, 0.035); },
@@ -236,7 +237,7 @@ const sfx = {
                  tone(880, 0.16, { type: 'triangle', gain: 0.07, delay: 0.52 });
                  tone(1175, 0.22, { type: 'triangle', gain: 0.07, delay: 0.62 }); },
   /* rolling a six: sparkle chime arpeggio */
-  six: () => [880, 1108, 1318, 1760].forEach((f, i) => tone(f, 0.22, { type: 'triangle', gain: 0.09, delay: 0.42 + i * 0.07 })),
+  six: () => [880, 1108, 1318, 1760].forEach((f, i) => tone(f, 0.22, { type: 'triangle', gain: 0.09, delay: i * 0.07 })),
   /* safe/star square: bright positive "ta-ding!" major chime */
   safe: () => { [784, 1046, 1318].forEach((f, i) => tone(f, 0.34, { type: 'triangle', gain: 0.10, delay: i * 0.08 }));
                 tone(2093, 0.40, { gain: 0.04, delay: 0.16 });
@@ -914,7 +915,7 @@ function renderTokens() {
         el.onclick = () => {
           if (!room) return;
           const seatNow = room.seats.findIndex(s => s.id === myId);
-          if (room.turn === seatNow && room.phase === 'move' && room.movable.includes(ti)) {
+          if (diceTumbleSeq === null && room.turn === seatNow && room.phase === 'move' && room.movable.includes(ti)) {
             send({ type: 'move', token: ti });
           }
         };
@@ -1144,9 +1145,63 @@ function diceSVG(v){
    dice.png untouched; 2-6 = same cube, only top-face pips changed. */
 const DICE_IMG={1:'dice.png',2:'dice-2.png',3:'dice-3.png',4:'dice-4.png',5:'dice-5.png',6:'dice-6.png'};
 Object.values(DICE_IMG).forEach(src=>{ const i=new Image(); i.src=src; });
-function renderDiceFace(v){ const el=$('diceFace'); if(el) el.innerHTML=`<img class="diceImg" src="${DICE_IMG[v]||DICE_IMG[6]}" alt="Dice ${v}" draggable="false">`; }
+function renderDiceFace(v){
+  const el=$('diceFace'); if(!el) return;
+  let img=el.querySelector('img.diceImg');
+  if(!img){ el.innerHTML='<img class="diceImg" alt="" draggable="false">'; img=el.querySelector('img.diceImg'); }
+  const src=DICE_IMG[v]||DICE_IMG[6];
+  if(!img.src.endsWith(src)) img.src=src;
+  img.alt='Dice '+v;
+}
+/* Real ludo dice roll (owner 2026-12-29: Ludo King-e dice kivabe
+   ghure dekhe thik kor): the dice TUMBLES in place — faces CHANGE
+   rapidly while it shakes/bounces, the changes slow down, then it
+   settles on the rolled value. Not one face flipping.
+   Face order is seeded by the roll event seq, so every player sees
+   the SAME sequence and the same final face. Total 1.35s; the final
+   face appears at 1.18s and the last bounce settles by 1.35s. */
+const DICE_TUMBLE_MS=1350, DICE_FINAL_AT=1180;
+const DICE_FACE_TIMES=[0,70,140,215,295,385,485,595,720,860,1015];
+let diceTumbleTimers=[], diceTumbleSeq=null;
+function diceFaceSequence(finalValue, seq){
+  let a=((seq||1)*2654435761 ^ finalValue*97)>>>0;
+  const rnd=()=>{ a=(a+0x6D2B79F5)>>>0; let t=a;
+    t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61);
+    return ((t^(t>>>14))>>>0)/4294967296; };
+  const faces=[]; let prev=0;
+  for(let i=0;i<DICE_FACE_TIMES.length;i++){
+    let v=1+Math.floor(rnd()*6);
+    while(v===prev || (i===DICE_FACE_TIMES.length-1 && v===finalValue))
+      v=1+Math.floor(rnd()*6);
+    faces.push(v); prev=v;
+  }
+  return faces;
+}
+function cancelDiceTumble(){
+  diceTumbleTimers.forEach(clearTimeout); diceTumbleTimers=[];
+  diceTumbleSeq=null;
+  const d=$('dice'); if(d) d.classList.remove('rolling');
+}
+function startDiceTumble(finalValue, seq){
+  cancelDiceTumble();
+  diceTumbleSeq=seq;
+  const diceEl=$('dice');
+  diceEl.classList.remove('rolling'); void diceEl.offsetWidth;
+  diceEl.classList.add('rolling');
+  const faces=diceFaceSequence(finalValue, seq);
+  DICE_FACE_TIMES.forEach((t,i)=>{
+    diceTumbleTimers.push(setTimeout(()=>renderDiceFace(faces[i]),t));
+  });
+  diceTumbleTimers.push(setTimeout(()=>renderDiceFace(finalValue),DICE_FINAL_AT));
+  diceTumbleTimers.push(setTimeout(()=>{
+    diceTumbleTimers=[]; diceTumbleSeq=null;
+    diceEl.classList.remove('rolling');
+    renderDiceFace(finalValue);
+  },DICE_TUMBLE_MS));
+}
 function showGame() { showScreen('game'); }
 function showLobby() {
+  cancelDiceTumble();
   closeInviteModal();
   showScreen('lobby');
   send({ type: 'leaderboard' }); renderWallet();
@@ -1261,12 +1316,13 @@ function onState(r) {
   if (newEvent) lastSoundSeq = ev.seq;
   if (r.dice) {
     if (newEvent && ev.kind === 'roll') {
-      diceEl.classList.remove('rolling'); void diceEl.offsetWidth; diceEl.classList.add('rolling');
+      startDiceTumble(r.dice, ev.seq);
       sfx.roll();
-      if (ev.dice === 6) sfx.six();
-    }
-    renderDiceFace(r.dice);
-  } else renderDiceFace(6);
+      if (ev.dice === 6) setTimeout(() => sfx.six(), DICE_FINAL_AT);
+    } else if (diceTumbleSeq === null) {
+      renderDiceFace(r.dice); // not tumbling: show settled face
+    } // else: tumble in progress — its timers own the face
+  } else { cancelDiceTumble(); renderDiceFace(6); }
   if (newEvent && ev.kind === 'start') sfx.start();
   if (newEvent && ev.kind === 'move') {
     if (ev.leftBase && ev.dice === 6) { sfx.leaveBase(); setTimeout(() => sfx.laugh(), 140); }
@@ -1345,7 +1401,7 @@ function scheduleAutoMove(r, mySeat) {
         room.phase === 'move' && singleMovableToken(room.movable) === token) {
       send({ type: 'move', token });
     }
-  }, 950);
+  }, DICE_TUMBLE_MS + 250); // dice settles first, then auto-move
 }
 function confetti() {
   const box = $('confetti'); box.innerHTML = '';

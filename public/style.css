@@ -1007,3 +1007,28 @@ body{background:radial-gradient(760px 460px at 50% -6%,rgba(255,183,3,.22),trans
 #boardWrap .diceImg{display:block;width:100%;height:100%;object-fit:contain;background:transparent;filter:drop-shadow(0 6px 6px rgba(0,0,0,.38));pointer-events:none;-webkit-user-drag:none}
 #boardWrap .diceFace.skin-gold .diceImg{filter:sepia(.55) saturate(2.2) hue-rotate(-12deg) drop-shadow(0 6px 6px rgba(0,0,0,.38))}
 #boardWrap .diceFace.skin-neon .diceImg{filter:invert(.92) hue-rotate(150deg) saturate(2) drop-shadow(0 0 7px rgba(0,255,255,.8))}
+
+/* ===== Real ludo dice tumble 2026-12-29 (owner: Ludo King-e dice
+   kivabe ghure dekhe thik kor). Dice tumbles/bounces IN PLACE in its
+   own line while JS cycles the face PNGs fast -> slow; shake/wobble
+   (rotateZ), tumble (rotateX/rotateY), lift + bounce landings with
+   squash, amplitude dies down, settles flat on the final face.
+   Total 1.35s = DICE_TUMBLE_MS. Transform only on inner .diceFace;
+   outer box stays invisible/transparent — no background/shape,
+   no layout move, screen cannot jump. ===== */
+#boardWrap .dice.rolling .diceFace{animation:diceTumble 1.35s linear}
+@keyframes diceTumble{
+  0%{transform:translate(0,0) rotate(0deg) rotateX(0deg) rotateY(0deg) scale(1,1)}
+  7%{transform:translate(-10%,-48%) rotate(-24deg) rotateX(-28deg) rotateY(24deg) scale(1.15,1.15)}
+  14%{transform:translate(9%,-5%) rotate(19deg) rotateX(16deg) rotateY(-22deg) scale(1.09,.88)}
+  22%{transform:translate(-8%,-54%) rotate(-21deg) rotateX(-30deg) rotateY(-18deg) scale(1.16,1.16)}
+  30%{transform:translate(8%,-7%) rotate(17deg) rotateX(14deg) rotateY(20deg) scale(1.08,.9)}
+  39%{transform:translate(-7%,-45%) rotate(-16deg) rotateX(-24deg) rotateY(16deg) scale(1.13,1.13)}
+  48%{transform:translate(6%,-6%) rotate(13deg) rotateX(12deg) rotateY(-16deg) scale(1.06,.92)}
+  58%{transform:translate(-5%,-35%) rotate(-11deg) rotateX(-18deg) rotateY(-12deg) scale(1.1,1.1)}
+  68%{transform:translate(4%,-4%) rotate(8deg) rotateX(9deg) rotateY(11deg) scale(1.04,.95)}
+  78%{transform:translate(-3%,-23%) rotate(-6deg) rotateX(-12deg) rotateY(-8deg) scale(1.06,1.06)}
+  87%{transform:translate(2%,-2%) rotate(4deg) rotateX(6deg) rotateY(6deg) scale(1.02,.97)}
+  93%{transform:translate(0,-10%) rotate(-2deg) rotateX(-5deg) rotateY(-3deg) scale(1.03,1.03)}
+  97%{transform:translate(0,1%) rotate(1deg) rotateX(2deg) rotateY(1deg) scale(1,.99)}
+  100%{transform:translate(0,0) rotate(0deg) rotateX(0deg) rotateY(0deg) scale(1,1)}}
