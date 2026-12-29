@@ -87,9 +87,12 @@ const TOKEN_SVG = '<svg viewBox="0 0 60 86" aria-hidden="true">' +
 const DICE_CORNER = ['tl', 'tr', 'br', 'bl']; // by colour
 function placeDice(color) {
   const d = $('dice'); if (!d) return;
-  d.dataset.corner = DICE_CORNER[color] || 'tl';
-  const wrap = $('boardWrap');
-  if (wrap) wrap.dataset.diceCorner = d.dataset.corner;
+  const corner = DICE_CORNER[color] || 'tl';
+  if (d.dataset.corner !== corner) {
+    d.dataset.corner = corner;
+    const wrap = $('boardWrap');
+    if (wrap) wrap.dataset.diceCorner = corner;
+  }
   d.classList.remove('hidden');
 }
 
@@ -123,12 +126,24 @@ const SCREEN_IDS = ['splash', 'profileScreen', 'gate', 'lobby', 'modeScreen',
   'game', 'resultScreen'];
 let currentScreen = 'splash';
 function showScreen(id) {
-  currentScreen = id;
-  SCREEN_IDS.forEach(x => { const el = $(x); if (el) el.classList.toggle('hidden', x !== id); });
+  /* ROOT-CAUSE FIX (screen jumping every move, 2026-12-29): onState
+     calls showGame() on EVERY server state (each roll/move/bot turn).
+     Re-running the screenIn entrance animation + scrollTo there made
+     the whole board slide/fade on every move (measured headless:
+     20 animation restarts in 18s, board shifting 27.5px). Showing
+     the screen that is already visible must be a no-op: no
+     animation restart, no scroll, no class churn. The entrance
+     animation runs only on a real screen change. */
   const el = $(id);
+  if (id === currentScreen && el && !el.classList.contains('hidden')) return;
+  currentScreen = id;
+  SCREEN_IDS.forEach(x => { const s = $(x); if (s) s.classList.toggle('hidden', x !== id); });
   if (el) { el.classList.remove('screenIn'); void el.offsetWidth; el.classList.add('screenIn'); }
   window.scrollTo(0, 0);
 }
+/* Write text only when it actually changes, so a state update that
+   repeats the same status/name cannot trigger layout work. */
+function setText(el, text) { if (el && el.textContent !== text) el.textContent = text; }
 
 /* ---------- professional sound pack (WebAudio, no files, free) ----------
    Royal Adda Night palette: wooden dice, soft token ticks, drum thump
@@ -904,16 +919,27 @@ function renderTokens() {
         };
         wrap.appendChild(el); tokenEls[key] = el;
       }
-      el.style.setProperty('--tc', COLORS[seat.color]);
-      el.style.setProperty('--tc-light', COLOR_LIGHT[seat.color]);
-      el.style.setProperty('--tc-dark', COLOR_DARK[seat.color]);
+      if (el._color !== seat.color) {
+        el._color = seat.color;
+        el.style.setProperty('--tc', COLORS[seat.color]);
+        el.style.setProperty('--tc-light', COLOR_LIGHT[seat.color]);
+        el.style.setProperty('--tc-dark', COLOR_DARK[seat.color]);
+      }
       let [x, y] = tokenXY(seat.color, p, ti, seat.tokens.length);
       el.classList.toggle('base', p === -1);
       const sk = x.toFixed(1) + ',' + y.toFixed(1);
       const n = stackCount[sk] = (stackCount[sk] || 0) + 1;
       if (n > 1 && p !== -1) { x += (n - 1) * .22; y -= (n - 1) * .22; }
-      el.style.left = (x / 15 * 100) + '%';
-      el.style.top = (y / 15 * 100) + '%';
+      /* Transform-only movement: position lives in --tx/--ty (cqw of
+         the square board) and CSS transitions those registered
+         custom properties. No left/top writes, so a move never
+         reflows the board. Unchanged tokens are not touched. */
+      const pos = (x / 15 * 100).toFixed(3) + '|' + (y / 15 * 100).toFixed(3);
+      if (el._pos !== pos) {
+        el._pos = pos;
+        el.style.setProperty('--tx', (x / 15 * 100) + 'cqw');
+        el.style.setProperty('--ty', (y / 15 * 100) + 'cqw');
+      }
       el.classList.toggle('movable', si === mySeat && room.turn === mySeat && room.phase === 'move' && room.movable.includes(ti));
     });
   });
@@ -997,7 +1023,7 @@ function renderTiles() {
         }
       });
     }
-    t.querySelector('.tname').textContent = seat.name + (seat.id === myId ? ' (তুমি)' : '');
+    setText(t.querySelector('.tname'), seat.name + (seat.id === myId ? ' (তুমি)' : ''));
     { const v = t.querySelector('video');
       if (v) v.muted = seat.id === myId || !speakerOn || blocked.has(seat.id); }
     if (seat.id === myId && localStream) {
@@ -1101,16 +1127,17 @@ function renderWaiting(r, mySeat) {
   showScreen('waitingScreen');
   document.querySelector('.controls').classList.add('hidden');
   $('emojiRow').classList.add('hidden');
-  $('matchInfo').textContent = '👥 Play with Friends • ' + (r.mode === 'quick' ? 'Quick' : 'Classic') + ' • ' + r.players + 'P' + (r.entry ? ' • Prize 🪙' + r.prize : ' • Free');
+  setText($('matchInfo'), '👥 Play with Friends • ' + (r.mode === 'quick' ? 'Quick' : 'Classic') + ' • ' + r.players + 'P' + (r.entry ? ' • Prize 🪙' + r.prize : ' • Free'));
   const humans = r.seats.filter(s => s.name && !s.isBot);
   const isHost = r.hostId ? r.hostId === myId : mySeat === 0;
   const friends = humans.filter(s => s.id !== myId);
   if (isHost && friends.length > lastWaitingFriends) sfx.joined();
   lastWaitingFriends = friends.length;
-  $('waitingSeats').innerHTML = r.seats.map(s =>
+  const seatsHtml = r.seats.map(s =>
     '<div class="seat' + (s.name ? '' : ' empty') + '">' +
     (s.name ? escapeHtml(s.name) + (s.id === myId ? ' (তুমি)' : '') + (s.id === r.hostId ? ' 👑' : '') : '⏳ খালি আসন') +
     '</div>').join('');
+  if ($('waitingSeats')._html !== seatsHtml) { $('waitingSeats')._html = seatsHtml; $('waitingSeats').innerHTML = seatsHtml; }
   if (isHost) {
     if (!friends.length) {
       $('waitingTitle').innerHTML = '<span class="waitPulse">⏳ Waiting for your friend…</span>';
@@ -1137,7 +1164,7 @@ function renderWaiting(r, mySeat) {
     $('startWithBotsBtn').classList.add('hidden');
     closeInviteModal();
   }
-  $('statusLine').textContent = '';
+  setText($('statusLine'), '');
   $('dice').classList.add('hidden');
   if (pendingJoin) { // arrived via invite link: clean URL, hide banner
     $('joinBanner').classList.add('hidden');
@@ -1155,7 +1182,7 @@ function onState(r) {
   document.querySelector('.controls').classList.remove('hidden');
   $('emojiRow').classList.remove('hidden');
   showGame();
-  $('matchInfo').textContent = (r.mode === 'quick' ? 'Quick' : 'Classic') + ' • ' + r.players + 'P' + (r.entry ? ' • Prize 🪙' + r.prize : ' • Free');
+  setText($('matchInfo'), (r.mode === 'quick' ? 'Quick' : 'Classic') + ' • ' + r.players + 'P' + (r.entry ? ' • Prize 🪙' + r.prize : ' • Free'));
   if (countedRoom !== r.id) { countedRoom = r.id; profile.games++; profile.xp += 10; saveProfile(); }
   if (r.entry > 0 && deductedRoom !== r.id) { deductedRoom = r.id; profile.coins -= r.entry; saveProfile(); }
   renderTiles(); renderTokens(); ensureMesh();
@@ -1192,7 +1219,7 @@ function onState(r) {
     $('winText').textContent = iWon ? '🎉 তুমি জিতেছ!' : '🏆 ' + r.seats[r.winner].name + ' জিতেছে';
     $('winPrize').textContent = iWon && r.prize ? 'Prize: 🪙' + r.prize + ' coins' : '';
     showScreen('resultScreen');
-    $('statusLine').textContent = 'Match শেষ';
+    setText($('statusLine'), 'Match শেষ');
     if (awardedRoom !== r.id) {
       awardedRoom = r.id;
       if (iWon) { profile.wins++; profile.xp += 50; profile.coins += r.prize; profile.gems += 1; sfx.win(); confetti(); }
@@ -1200,11 +1227,11 @@ function onState(r) {
     }
   } else {
     if (currentScreen === 'resultScreen') showGame();
-    $('statusLine').textContent = r.turn === mySeat
+    setText($('statusLine'), r.turn === mySeat
       ? (r.phase === 'roll' ? '👉 তোমার চাল — Dice ফেলো!'
         : singleMovableToken(r.movable) !== null ? '🎲 একটাই গুটি চলতে পারে — auto চাল হচ্ছে…'
         : '👉 গুটি বেছে নাও (ঝলমলে গুটি)')
-      : '⏳ ' + turnSeat.name + '-এর চাল…';
+      : '⏳ ' + turnSeat.name + '-এর চাল…');
   }
   $('rollBtn').disabled = !(r.status === 'playing' && r.turn === mySeat && r.phase === 'roll');
   renderTurnTimer();

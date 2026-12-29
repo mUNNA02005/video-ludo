@@ -788,3 +788,39 @@ body{background:radial-gradient(760px 460px at 50% -6%,rgba(255,183,3,.22),trans
 .leader li{padding:9px 4px;border-bottom:1px solid rgba(170,178,221,.14)}
 .shop button{flex:1 1 42%;padding:17px 10px;font-size:16px;border-radius:17px}
 @media(max-width:380px){.splashTitle{font-size:54px}.homeTitle{font-size:44px}.playCard b{font-size:19px}.playIcon{width:54px;height:54px;font-size:30px}.profileBar .wallet span{display:none}.profileBar .wallet span#coinBal{display:inline-block}}
+
+/* ===== Screen-jump fix 2026-12-29 (owner: proti chale screen
+   laffacce, mobile+PC). Root cause was JS re-running the screenIn
+   entrance animation on every state; CSS here removes the other
+   layout-shift sources so a move cannot reflow the page:
+   - board is a size container with fixed aspect + layout containment
+   - tokens/dice move by transform only (registered --tx/--ty/--dx/--dy
+     custom properties transition; no left/top animation)
+   - status/timer lines have fixed height, text wrapping inside them
+     can never push the controls (or pull the board) around. ===== */
+@property --tx{syntax:'<length>';inherits:false;initial-value:0px}
+@property --ty{syntax:'<length>';inherits:false;initial-value:0px}
+@property --dx{syntax:'<length>';inherits:false;initial-value:0px}
+@property --dy{syntax:'<length>';inherits:false;initial-value:0px}
+#boardWrap{container-type:inline-size;contain:layout;aspect-ratio:1}
+.token{left:0;top:0;will-change:transform;
+  transform:translate(calc(var(--tx) - 50%),calc(var(--ty) - 80%));
+  transition:--tx .38s ease,--ty .38s ease}
+@keyframes pinGlow{from{transform:translate(calc(var(--tx) - 50%),calc(var(--ty) - 80%)) scale(1)}
+  to{transform:translate(calc(var(--tx) - 50%),calc(var(--ty) - 88%)) scale(1.08)}}
+@keyframes autoGlow{from{transform:translate(calc(var(--tx) - 50%),calc(var(--ty) - 80%)) scale(1.06)}
+  to{transform:translate(calc(var(--tx) - 50%),calc(var(--ty) - 90%)) scale(1.18)}}
+#boardWrap .dice{left:0;top:0;right:auto;bottom:auto;will-change:transform;
+  transform:translate(var(--dx),var(--dy));
+  transition:--dx .45s ease,--dy .45s ease}
+#boardWrap .dice[data-corner="tl"]{--dx:17.1cqw;--dy:7.1cqw}
+#boardWrap .dice[data-corner="tr"]{--dx:77.1cqw;--dy:7.1cqw}
+#boardWrap .dice[data-corner="bl"]{--dx:17.1cqw;--dy:87.1cqw}
+#boardWrap .dice[data-corner="br"]{--dx:77.1cqw;--dy:87.1cqw}
+@keyframes diceSpin{0%{transform:translate(var(--dx),var(--dy)) rotate(0) scale(1)}
+  30%{transform:translate(var(--dx),var(--dy)) rotate(160deg) scale(1.18)}
+  60%{transform:translate(var(--dx),var(--dy)) rotate(280deg) scale(1.1)}
+  100%{transform:translate(var(--dx),var(--dy)) rotate(360deg) scale(1)}}
+#statusLine{height:52px;min-height:52px;margin:6px 0 0;display:flex;
+  align-items:center;justify-content:center;overflow:hidden}
+#turnTimer{height:18px;min-height:18px;overflow:hidden}
