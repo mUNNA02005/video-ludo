@@ -4,12 +4,12 @@
    served stale from cache (owner saw old board from cached files);
    cached copies are only an offline fallback. Icons/manifest are
    cache-first. Multiplayer/video still need internet. */
-const CACHE = 'live-ludo-shell-v59';
+const CACHE = 'live-ludo-shell-v60';
 const SHELL = [
   './',
   'index.html',
-  'style.css?v=20261230-59',
-  'app.js?v=20261230-59',
+  'style.css?v=20261230-60',
+  'app.js?v=20261230-60',
   'manifest.webmanifest',
   'icon-192.png',
   'icon-512.png',

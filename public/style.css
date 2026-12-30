@@ -2141,3 +2141,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{
 .gridIcon svg{filter:drop-shadow(0 5px 5px rgba(0,0,0,.45))}
 @media(max-width:640px){.gridCard .gridIcon{width:56px;height:56px;flex-basis:56px}.gridIcon svg{width:50px;height:50px}}
 @media(min-width:700px){.gridCard .gridIcon{width:76px;height:76px;flex-basis:76px}.gridIcon svg{width:68px;height:68px}}
+
+/* v60: APK download inside Settings only */
+.apkDownloadBtn{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin:10px 0 6px;padding:12px 14px;border-radius:18px;text-decoration:none;text-align:left;color:#fff;border:1px solid rgba(46,230,111,.55);background:linear-gradient(160deg,rgba(10,92,52,.92),rgba(8,48,38,.96));box-shadow:0 10px 24px rgba(0,0,0,.35),0 0 18px rgba(46,230,111,.22),inset 0 1px 0 rgba(255,255,255,.12)}
+.apkDownloadBtn span:nth-child(2){display:flex;flex-direction:column;flex:1;min-width:0}
+.apkDownloadBtn small{color:#8ff5b2;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:10px}
+.apkDownloadBtn b{font-size:16px;letter-spacing:.02em}
+.apkIcon{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:50%;font-size:24px;font-weight:900;color:#06351d;background:radial-gradient(circle at 32% 24%,#d8ffe2,#2ee66f 58%,#0d9b4a);box-shadow:inset 0 2px 5px rgba(255,255,255,.7),0 6px 14px rgba(0,0,0,.35)}
+.apkDownloadBtn .devArrow{color:#8ff5b2}
+.apkNote{margin:4px 2px 8px;line-height:1.45}
