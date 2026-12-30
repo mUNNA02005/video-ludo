@@ -2090,3 +2090,54 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{
  #boardWrap{width:min(100%,620px,calc(100dvh - 292px))}
  .emojis{margin:6px 0}
 }
+
+/* ===== v59 live (approved preview hubohu): neon title, gold coin, emerald gem, game vibe ===== */
+.homeTitle{background:none!important;filter:none!important}
+.homeTitle .logoLive,.homeTitle .logoLudo{
+ background:linear-gradient(180deg,#ffffff 0%,#c9f4ff 22%,#5fd8ff 48%,#119dff 74%,#0066ff 100%)!important;
+ -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
+ filter:drop-shadow(0 0 6px rgba(95,216,255,.95)) drop-shadow(0 0 18px rgba(0,157,255,.75)) drop-shadow(0 3px 0 rgba(0,35,110,.9)) drop-shadow(0 12px 22px rgba(0,0,0,.65));
+ animation:neonPulse59 2.6s ease-in-out infinite}
+@keyframes neonPulse59{0%,100%{filter:drop-shadow(0 0 6px rgba(95,216,255,.9)) drop-shadow(0 0 16px rgba(0,157,255,.65)) drop-shadow(0 3px 0 rgba(0,35,110,.9))}50%{filter:drop-shadow(0 0 10px rgba(140,235,255,1)) drop-shadow(0 0 30px rgba(0,170,255,.95)) drop-shadow(0 3px 0 rgba(0,35,110,.9))}}
+.homeHero .tagline{border:1px solid rgba(95,216,255,.75)!important;color:#d9f6ff!important;
+ box-shadow:0 0 16px rgba(0,157,255,.45),inset 0 0 14px rgba(0,157,255,.22)!important;background:rgba(0,45,110,.55)!important}
+.liveDot{background:#ff3355!important;box-shadow:0 0 0 4px rgba(255,51,85,.22),0 0 14px #ff3355!important}
+/* coin = rich gold, gem = emerald green */
+.coinIcon{position:relative;background:radial-gradient(circle at 34% 26%,#fffbe0 0%,#ffe98a 28%,#ffc61a 55%,#e08a00 82%,#9a5a00 100%)!important;
+ border:2px solid #fff0a8!important;box-shadow:0 0 14px rgba(255,198,26,.65),0 7px 14px -5px rgba(0,0,0,.8),inset 0 2px 4px rgba(255,255,255,.95),inset 0 -6px 10px rgba(122,77,0,.65)!important}
+.coinIcon::after{content:"★";position:absolute;inset:0;display:grid;place-items:center;color:#9a5a00;font-size:14px;font-weight:1000;text-shadow:0 1px 0 rgba(255,255,255,.75)}
+.gemIcon{background:linear-gradient(145deg,#eafff2 0%,#7dffb0 26%,#18d967 52%,#079647 78%,#045c2c 100%)!important;
+ filter:drop-shadow(0 0 10px rgba(24,217,103,.8)) drop-shadow(0 7px 9px rgba(0,0,0,.65))!important}
+.coinPill{border-color:rgba(255,210,63,.95)!important;box-shadow:0 0 16px rgba(255,198,26,.28),inset 0 1px 0 rgba(255,255,255,.35)!important}
+.gemPill{border-color:rgba(46,230,120,.95)!important;box-shadow:0 0 16px rgba(24,217,103,.32),inset 0 1px 0 rgba(255,255,255,.35)!important}
+.coinPill .walletText small{color:#ffd94d!important}.gemPill .walletText small{color:#5df59a!important}
+.coinPill .plusBtn{background:linear-gradient(180deg,#ffe98a,#f5a800)!important;color:#5c3800!important}
+.gemPill .plusBtn{background:linear-gradient(180deg,#8affba,#0bb85a)!important;color:#043d1e!important}
+/* game vibe: arena halo + sparkles + card accents + active nav */
+.stageHalo{background:radial-gradient(circle,rgba(0,180,255,.42) 0%,rgba(0,110,255,.18) 45%,transparent 72%)!important;filter:blur(2px)}
+.lobbyStage::before{content:"✦  ·  ✦";position:absolute;top:6px;left:18px;color:#9be9ff;font-size:15px;letter-spacing:26px;text-shadow:0 0 12px #00b4ff;z-index:5;pointer-events:none}
+.lobbyStage::after{content:"·  ✦  ·";position:absolute;top:44px;right:10px;color:#ffe98a;font-size:14px;letter-spacing:22px;text-shadow:0 0 12px #ffc61a;z-index:5;pointer-events:none}
+.gridCard{position:relative;overflow:hidden}
+.gridCard::before{content:"";position:absolute;top:0;left:0;right:0;height:4px}
+.publicCard::before{background:linear-gradient(90deg,transparent,#00c2ff,transparent)}
+.friendsCard::before{background:linear-gradient(90deg,transparent,#ff4d7d,transparent)}
+.computerCard::before{background:linear-gradient(90deg,transparent,#2ee66f,transparent)}
+.publicCard{box-shadow:0 14px 30px -14px rgba(0,194,255,.75),inset 0 1px 0 rgba(255,255,255,.3)!important}
+.friendsCard{box-shadow:0 14px 30px -14px rgba(255,77,125,.7),inset 0 1px 0 rgba(255,255,255,.3)!important}
+.computerCard{box-shadow:0 14px 30px -14px rgba(46,230,111,.65),inset 0 1px 0 rgba(255,255,255,.3)!important}
+.bottomNav button.on{color:#8fe6ff!important;text-shadow:0 0 12px rgba(0,180,255,.95)}
+.bottomNav button.on svg{filter:drop-shadow(0 0 8px rgba(0,180,255,.95))}
+.stageDice{filter:drop-shadow(0 0 18px rgba(95,216,255,.55)) drop-shadow(0 16px 18px rgba(0,0,0,.6))}
+/* title brightness fix: uniform neon tube */
+.homeTitle .logoLive,.homeTitle .logoLudo{background:none!important;color:#bdf1ff!important;-webkit-text-fill-color:#bdf1ff!important;
+ text-shadow:0 0 4px #fff,0 0 10px #6fe0ff,0 0 22px #00a8ff,0 0 42px rgba(0,120,255,.85),0 3px 0 rgba(0,35,110,.9)!important;animation:none!important;filter:none!important}
+.homeTitle .logoLive,.homeTitle .logoLudo{color:#8fe6ff!important;-webkit-text-fill-color:#8fe6ff!important}
+
+/* v59 update: colorful 3D play icons */
+.gridCard .gridIcon{background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.34),rgba(255,255,255,.06) 42%,rgba(0,0,0,.34) 100%)!important;border:2px solid rgba(255,233,138,.95)!important;box-shadow:0 10px 20px -8px rgba(0,0,0,.85),inset 0 2px 5px rgba(255,255,255,.55),inset 0 -8px 14px rgba(0,0,0,.42)!important;overflow:visible}
+.publicCard .gridIcon{box-shadow:0 0 22px rgba(0,194,255,.55),0 10px 20px -8px rgba(0,0,0,.85),inset 0 2px 5px rgba(255,255,255,.55)!important}
+.friendsCard .gridIcon{box-shadow:0 0 22px rgba(255,77,125,.55),0 10px 20px -8px rgba(0,0,0,.85),inset 0 2px 5px rgba(255,255,255,.55)!important}
+.computerCard .gridIcon{box-shadow:0 0 22px rgba(46,230,111,.5),0 10px 20px -8px rgba(0,0,0,.85),inset 0 2px 5px rgba(255,255,255,.55)!important}
+.gridIcon svg{filter:drop-shadow(0 5px 5px rgba(0,0,0,.45))}
+@media(max-width:640px){.gridCard .gridIcon{width:56px;height:56px;flex-basis:56px}.gridIcon svg{width:50px;height:50px}}
+@media(min-width:700px){.gridCard .gridIcon{width:76px;height:76px;flex-basis:76px}.gridIcon svg{width:68px;height:68px}}
