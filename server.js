@@ -167,7 +167,7 @@ function makeRoom(opts) {
     players, entry: [0, 50, 200, 1000].includes(opts.entry) ? opts.entry : 0,
     difficulty: ['easy', 'medium', 'hard'].includes(opts.difficulty) ? opts.difficulty : 'medium',
     status: 'waiting', turn: 0, dice: null, phase: 'roll', movable: [],
-    winner: null, deadline: null, lastEvent: null, eventSeq: 0, timer: null, botTimer: null,
+    winner: null, deadline: null, lastEvent: null, eventSeq: 0, timer: null, botTimer: null, pendingTimer: null,
     seats: colorIdx.map(c => ({ color: c, name: null, client: null, isBot: false, tokens: [] }))
   };
   room.prize = room.entry * players;
@@ -196,6 +196,7 @@ function fillBots(room) {
   });
 }
 function startRoom(room) {
+  if (room.status !== 'waiting') return; // never restart a live/finished match
   fillBots(room);
   room.status = 'playing';
   room.turn = Math.floor(Math.random() * room.seats.length);
@@ -208,7 +209,8 @@ function startRoom(room) {
 function clearTimers(room) {
   if (room.timer) clearTimeout(room.timer);
   if (room.botTimer) clearTimeout(room.botTimer);
-  room.timer = room.botTimer = null;
+  if (room.pendingTimer) clearTimeout(room.pendingTimer);
+  room.timer = room.botTimer = room.pendingTimer = null;
 }
 function scheduleTurn(room) {
   clearTimers(room);
@@ -240,7 +242,7 @@ function doRoll(room) {
   if (!room.movable.length) {
     room.phase = 'wait'; // no re-roll while the turn passes
     broadcastState(room);
-    setTimeout(() => { if (room.status === 'playing') nextTurn(room); }, 1100); // cube dice tumble settles (0.85s) first
+    room.pendingTimer = setTimeout(() => { room.pendingTimer = null; if (room.status === 'playing') nextTurn(room); }, 1100); // cube dice tumble settles (0.85s) first
     return;
   }
   room.phase = 'move';
@@ -276,8 +278,8 @@ function doMove(room, tokenIdx) {
   broadcastState(room);
   // turn passes only after token finishes hopping square-by-square
   const hopMs = (ev.leftBase ? 1 : Math.max(1, to - from)) * 190 + 320;
-  if (ev.extraTurn) setTimeout(() => { if (room.status === 'playing') scheduleTurn(room); }, hopMs);
-  else setTimeout(() => { if (room.status === 'playing') nextTurn(room); }, hopMs);
+  room.pendingTimer = setTimeout(() => { room.pendingTimer = null; if (room.status !== 'playing') return;
+    if (ev.extraTurn) scheduleTurn(room); else nextTurn(room); }, hopMs);
 }
 function nextTurn(room) {
   room.turn = (room.turn + 1) % room.seats.length;
@@ -302,7 +304,8 @@ function leaveRoom(client, silent) {
     rooms.delete(room.id);
     return;
   }
-  const seat = room.seats.find(s => s.client === client);
+  const seatIdx = room.seats.findIndex(s => s.client === client);
+  const seat = seatIdx >= 0 ? room.seats[seatIdx] : null;
   if (seat) {
     if (room.status === 'waiting') { seat.client = null; seat.name = null; }
     else { seat.isBot = true; seat.name = (seat.name || 'Player') + ' (Bot)'; seat.client = null; }
@@ -313,9 +316,16 @@ function leaveRoom(client, silent) {
     clearTimers(room);
     if (room.code) invites.delete(room.code);
     rooms.delete(room.id);
+  } else if (room.status === 'playing' && seatIdx === room.turn) {
+    /* Current player left: seat is a bot now, give it a fresh turn.
+       (clearTimers inside scheduleTurn also cancels any pending
+       hop/no-move timeout, so the turn cannot advance twice.) */
+    scheduleTurn(room);
   } else {
-    if (room.status === 'playing') scheduleTurn(room);
-    else broadcastState(room);
+    /* Non-current player left: do NOT reset the turn. The old code
+       called scheduleTurn unconditionally, wiping the current
+       player's dice/move phase and letting them roll again. */
+    broadcastState(room);
   }
 }
 function tryQueue() {
@@ -375,6 +385,10 @@ wss.on('connection', ws => {
   ws.on('message', raw => {
     let msg;
     try { msg = JSON.parse(raw.toString()); } catch { return; }
+    /* Full audit 2026-12-30: a bare 'null' (or number/string) frame
+       crashed the whole server for every player via msg.type.
+       Only plain objects with a string type are valid messages. */
+    if (!msg || typeof msg !== 'object' || Array.isArray(msg) || typeof msg.type !== 'string') return;
     const room = rooms.get(client.roomId);
     switch (msg.type) {
       case 'name': {
@@ -399,7 +413,7 @@ wss.on('connection', ws => {
       case 'botMatch': {  // start now against computer
         leaveRoom(client, true);
         queue = queue.filter(q => q.client !== client);
-        const r = makeRoom(msg);
+        const r = makeRoom({ mode: msg.mode, players: msg.players, entry: msg.entry, difficulty: msg.difficulty });
         seatClient(r, client);
         startRoom(r);
         break;
@@ -440,6 +454,7 @@ wss.on('connection', ws => {
         if (!r) { send(client, { type: 'error', code: 'not_found', text: 'এই invite link-এর match আর নেই (সময় শেষ বা host চলে গেছে)। Play with Friends, Public Match বা Computer-এর সঙ্গে খেলো।' }); break; }
         if (r.seats.some(s => s.client === client)) { broadcastState(r); break; } // already in: link re-opened
         if (r.status !== 'waiting') { send(client, { type: 'error', code: 'started', text: 'এই match ইতিমধ্যে শুরু হয়ে গেছে। Play with Friends, Public Match বা Computer-এর সঙ্গে খেলো।' }); break; }
+        if (!r.seats.some(s => !s.client && !s.isBot)) { send(client, { type: 'error', code: 'full', text: 'এই room ভরে গেছে। Play with Friends, Public Match বা Computer-এর সঙ্গে খেলো।' }); break; }
         leaveRoom(client, true);
         queue = queue.filter(q => q.client !== client);
         if (!seatClient(r, client)) { send(client, { type: 'error', code: 'full', text: 'এই room ভরে গেছে। Play with Friends, Public Match বা Computer-এর সঙ্গে খেলো।' }); break; }
