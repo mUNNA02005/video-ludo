@@ -100,6 +100,11 @@ function placeDice(color) {
 let profile;
 try { profile = JSON.parse(localStorage.getItem('vl_profile')) || null; } catch { profile = null; }
 if (!profile) profile = { name: '', avatar: '🦁', coins: 1000, gems: 10, xp: 0, wins: 0, games: 0, lastDaily: '', theme: 'classic', dice: 'classic', owned: ['classic'] };
+/* Older saved profiles may miss newer fields (e.g. owned): fill
+   defaults so a missing field can never crash the whole script
+   before the lobby/match handlers are wired. */
+profile = Object.assign({ name: '', avatar: '🦁', coins: 1000, gems: 10, xp: 0, wins: 0, games: 0, lastDaily: '', theme: 'classic', dice: 'classic', owned: ['classic'] }, profile);
+if (!Array.isArray(profile.owned)) profile.owned = ['classic'];
 function saveProfile() { localStorage.setItem('vl_profile', JSON.stringify(profile)); renderWallet(); }
 function level() { return 1 + Math.floor(profile.xp / 200); }
 function renderWallet() {
@@ -594,12 +599,21 @@ function connect() {
   ws.onopen = () => {
     sendName();
     ws.send(JSON.stringify({ type: 'leaderboard' }));
+    /* flush anything tapped while the socket was still connecting
+       (e.g. START MATCH right after the lobby opened) instead of
+       silently dropping it and leaving a dead screen */
+    const queued = pendingSends; pendingSends = [];
+    queued.forEach(o => ws.send(JSON.stringify(o)));
     maybeAutoJoin();
   };
   ws.onmessage = ev => handle(JSON.parse(ev.data));
   ws.onclose = () => { setTimeout(connect, 2500); };
 }
-function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
+let pendingSends = [];
+function send(obj) {
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj));
+  else { pendingSends.push(obj); connect(); }
+}
 function sendName() {
   const n = $('nameInput').value.trim() || profile.name;
   if (n) { profile.name = n; saveProfile(); } // remembered: invite join is one-tap
