@@ -103,8 +103,23 @@ if (!profile) profile = { name: '', avatar: '🦁', coins: 1000, gems: 10, xp: 0
 /* Older saved profiles may miss newer fields (e.g. owned): fill
    defaults so a missing field can never crash the whole script
    before the lobby/match handlers are wired. */
+if (!profile || typeof profile !== 'object' || Array.isArray(profile)) profile = {};
 profile = Object.assign({ name: '', avatar: '🦁', coins: 1000, gems: 10, xp: 0, wins: 0, games: 0, lastDaily: '', theme: 'classic', dice: 'classic', owned: ['classic'] }, profile);
+/* Full audit 2026-12-30: a corrupt/old saved profile (wrong types,
+   e.g. avatarImg:123) crashed renderWallet before initGate, leaving
+   a stuck splash. Normalise every field's type, never trust storage. */
 if (!Array.isArray(profile.owned)) profile.owned = ['classic'];
+profile.owned = profile.owned.filter(x => typeof x === 'string');
+['coins', 'gems', 'xp', 'wins', 'games'].forEach(k => {
+  const n = Number(profile[k]);
+  profile[k] = Number.isFinite(n) && n >= 0 ? Math.floor(n) : (k === 'coins' ? 1000 : k === 'gems' ? 10 : 0);
+});
+profile.name = typeof profile.name === 'string' ? profile.name.slice(0, 24) : '';
+profile.avatar = typeof profile.avatar === 'string' && profile.avatar ? profile.avatar : '🦁';
+profile.lastDaily = typeof profile.lastDaily === 'string' ? profile.lastDaily : '';
+if (!['classic', 'royal', 'ocean', 'forest'].includes(profile.theme)) profile.theme = 'classic';
+if (!['classic', 'gold', 'neon'].includes(profile.dice)) profile.dice = 'classic';
+if (!(typeof profile.avatarImg === 'string' && profile.avatarImg.startsWith('data:image/'))) delete profile.avatarImg;
 function saveProfile() { localStorage.setItem('vl_profile', JSON.stringify(profile)); renderWallet(); }
 function level() { return 1 + Math.floor(profile.xp / 200); }
 function renderWallet() {
@@ -168,7 +183,12 @@ let soundOn = localStorage.getItem('vl_sound') !== 'off';
    language, camera/mic/speaker defaults. Theme/dice live in profile. */
 let settings = { volume: 55, vibrate: true, token: 'pin', lang: 'bn',
                  camDef: true, micDef: true, speakerDef: true };
-try { Object.assign(settings, JSON.parse(localStorage.getItem('vl_settings')) || {}); } catch {}
+try { const s = JSON.parse(localStorage.getItem('vl_settings')); if (s && typeof s === 'object' && !Array.isArray(s)) Object.assign(settings, s); } catch {}
+{ const v = Number(settings.volume);
+  settings.volume = Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : 55;
+  if (!['pin', 'pawn', 'orb'].includes(settings.token)) settings.token = 'pin';
+  if (!['bn', 'en'].includes(settings.lang)) settings.lang = 'bn';
+  ['vibrate', 'camDef', 'micDef', 'speakerDef'].forEach(k => { settings[k] = settings[k] !== false; }); }
 function saveSettings() { localStorage.setItem('vl_settings', JSON.stringify(settings)); }
 function buzz(pattern) {
   if (settings.vibrate && navigator.vibrate) { try { navigator.vibrate(pattern); } catch {} }
@@ -690,16 +710,25 @@ $('joinBotBtn').onclick = () => { $('joinBanner').classList.add('hidden'); $('bo
 $('whatsappBtn').onclick = () => {
   window.open('https://wa.me/?text=' + encodeURIComponent(inviteText().text), '_blank');
 };
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch {}
+  try { const ta = document.createElement('textarea'); ta.value = t;
+    ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta);
+    ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch { return false; }
+}
 $('messengerBtn').onclick = async () => {
-  await navigator.clipboard.writeText(inviteText().text);
-  toast('💙 Copy হয়েছে! Messenger-এ paste করে বন্ধুকে পাঠাও');
+  toast(await copyText(inviteText().text)
+    ? '💙 Copy হয়েছে! Messenger-এ paste করে বন্ধুকে পাঠাও'
+    : '⚠️ Copy হয়নি — উপরের link-টা চেপে ধরে copy করো');
 };
 $('shareInviteBtn').onclick = async () => {
   const { text, url } = inviteText();
   if (navigator.share) { try { await navigator.share({ title: 'Live Ludo', text, url }); } catch {} }
-  else { await navigator.clipboard.writeText(text); toast('Invite copy হয়েছে!'); }
+  else toast(await copyText(text) ? 'Invite copy হয়েছে!' : '⚠️ Copy হয়নি — উপরের link-টা চেপে ধরে copy করো');
 };
-$('copyInviteBtn').onclick = async () => { await navigator.clipboard.writeText(inviteText().url); toast('📋 Invite link copy হয়েছে!'); };
+$('copyInviteBtn').onclick = async () => {
+  toast(await copyText(inviteText().url) ? '📋 Invite link copy হয়েছে!' : '⚠️ Copy হয়নি — উপরের link-টা চেপে ধরে copy করো');
+};
 $('dailyBtn').onclick = () => {
   const today = new Date().toDateString();
   if (profile.lastDaily === today) return;
