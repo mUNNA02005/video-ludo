@@ -1929,3 +1929,164 @@ body{background:radial-gradient(760px 460px at 50% -6%,rgba(255,183,3,.22),trans
 .bottomNav button{color:#e3cb85}
 .bottomNav button.on{background:linear-gradient(180deg,rgba(242,205,107,.44),rgba(212,175,55,.14));color:#fff0b3}
 @media(max-width:380px){.homeTitle{margin-top:12px}}
+
+/* ===== Professional responsive polish v58 (2026-12-30) =====
+   Approved navy/gold lobby, actual map, 3D yard faces, dice and all
+   features stay hubohu. This layer only fixes layout/typography:
+   mobile lobby fits one viewport with bottom nav visible, desktop is
+   centred with a wider professional stage, touch/focus states clear. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+button,input,select{font:inherit}
+button{-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{
+ outline:3px solid rgba(242,205,107,.95);outline-offset:3px}
+.screen{width:100%}
+.appScreen{min-height:100svh;min-height:100dvh}
+/* wallet inner labels must not inherit the old generic wallet pill */
+.topGameBar .walletText,.topGameBar .walletText small,.topGameBar .walletText b{
+ background:none;border:0;padding:0;margin:0;box-shadow:none}
+.topGameBar{gap:10px}
+.profilePill{flex:1.12;min-width:0}
+.topGameBar .wallet{flex:1;min-width:0}
+.homeProfileTextBtn{min-width:0}
+.homeTitle .logoLive,.homeTitle .logoLudo{
+ background:linear-gradient(180deg,#fff6cf 0%,#f7dc8a 30%,#d9a92e 52%,#8a6420 72%,#f2cd6b 100%);
+ -webkit-background-clip:text;background-clip:text;color:transparent}
+.bottomNav{width:min(520px,100%);min-height:70px;align-items:stretch}
+.bottomNav button{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.gridCard{min-height:78px}
+.screenHead h2,.stepHead h2{line-height:1.12;letter-spacing:.1px}
+.modePanel,.card2{border-radius:22px}
+.seg button,.shop button{min-height:48px}
+.controls{gap:9px}
+.controls .btn.round{width:52px;height:52px;flex:none}
+#rollBtn{min-height:54px}
+
+/* Phones: complete lobby in the first viewport, nav always visible */
+@media(max-width:640px){
+ .screen{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+ .homeScreen{height:100svh;height:100dvh;min-height:0;overflow:hidden;
+  padding-top:max(10px,env(safe-area-inset-top));padding-bottom:82px}
+ .homeScreen .ornateFrame{inset:5px;border-radius:19px}
+ .topGameBar{gap:7px}
+ .profilePill{padding:4px 9px 4px 4px;border-radius:15px;gap:7px}
+ .homeAvatarBtn{width:46px;height:46px;font-size:17px}
+ .homeProfileTextBtn b{font-size:14.5px}
+ .homeProfileTextBtn small{font-size:10.5px}
+ .xpBar{width:58px;height:5px;margin-top:3px}
+ .profileStar{display:none}
+ .topGameBar .wallet{gap:6px}
+ .topGameBar .walletPill{padding:5px 6px;border-radius:14px;gap:4px}
+ .coinIcon{width:23px;height:23px}.gemIcon{width:22px;height:22px}
+ .walletText small{font-size:9.5px}.walletText b{font-size:14.5px}
+ .homeHero{margin:2px 0 7px}
+ .lobbyStage{height:min(292px,35dvh);width:min(352px,94vw)}
+ .heroBoardWrap{top:2px;transform:translateX(-50%) scale(.92);transform-origin:50% 0}
+ .stageDice{top:82px;width:82px;height:82px;right:-2px}
+ .homeTitle{margin-top:8px;font-size:clamp(38px,11.5vw,50px);letter-spacing:2px}
+ .homeHero .tagline{margin-top:7px;padding:6px 18px;font-size:11.5px;letter-spacing:2.2px}
+ .playGrid{gap:9px;margin-top:2px}
+ .gridCard{min-height:66px;padding:10px 13px;gap:12px;border-radius:17px}
+ .gridCard .gridIcon{width:48px;height:48px;flex-basis:48px}
+ .gridIcon svg{width:33px;height:33px}
+ .gridCard b{font-size:clamp(14px,4.2vw,17px)}
+ .gridCard small{font-size:12px;margin-top:1px}
+ .cardArrow{width:40px;height:40px;flex-basis:40px;font-size:28px}
+ .bottomNav{min-height:68px;padding:5px 6px calc(5px + env(safe-area-inset-bottom));border-radius:19px 19px 0 0}
+ .bottomNav button{min-height:54px;font-size:11px;padding:3px 1px}
+ .bottomNav button svg{width:25px;height:25px}
+ .bottomNav button.on svg{width:28px;height:28px}
+ #game{padding-bottom:18px}
+ #boardWrap{width:min(100%,calc(100dvh - 238px));margin:0 auto}
+ .emojis{margin:5px 0}
+ .emojis button{padding:5px 8px;font-size:21px}
+}
+@media(max-width:640px) and (max-height:760px){
+ .lobbyStage{height:31dvh}
+ .heroBoardWrap{transform:translateX(-50%) scale(.80)}
+ .stageDice{top:66px;width:70px;height:70px}
+ .homeTitle{font-size:38px;margin-top:4px}
+ .homeHero .tagline{padding:5px 15px}
+ .gridCard{min-height:59px;padding:8px 11px}
+ .gridCard .gridIcon{width:43px;height:43px;flex-basis:43px}
+ .cardArrow{width:36px;height:36px;flex-basis:36px}
+}
+@media(max-width:360px){
+ .homeProfileTextBtn small{display:none}
+ .walletText small{display:none}
+ .gridCard b{font-size:13.5px;letter-spacing:0}
+ .bottomNav button{font-size:10px}
+}
+
+/* Tablets / PC: centred stage, wider lobby, three play choices in a row */
+@media(min-width:700px){
+ .screen{max-width:640px;padding:22px 22px 44px}
+ .homeScreen{max-width:820px;min-height:100dvh;padding:22px 26px 112px;
+  border-left:1px solid rgba(233,199,102,.35);border-right:1px solid rgba(233,199,102,.35);
+  box-shadow:0 0 70px rgba(0,0,0,.55)}
+ .bottomNav{width:min(820px,100%);min-height:76px}
+ .topGameBar{gap:14px}
+ .profilePill{flex:1.15;padding:6px 16px 6px 6px}
+ .homeAvatarBtn{width:58px;height:58px}
+ .homeProfileTextBtn b{font-size:18px}
+ .topGameBar .walletPill{padding:8px 12px}
+ .walletText b{font-size:18px}
+ .homeHero{margin:8px 0 16px}
+ .lobbyStage{height:330px;width:430px}
+ .heroBoardWrap{top:12px;transform:translateX(-50%) scale(1.08);transform-origin:50% 0}
+ .stageDice{top:104px;right:8px;width:104px;height:104px}
+ .homeTitle{margin-top:20px;font-size:64px;letter-spacing:4px}
+ .homeHero .tagline{font-size:14px;padding:9px 30px}
+ .playGrid{grid-template-columns:repeat(3,1fr);gap:14px}
+ .gridCard{flex-direction:column;justify-content:center;text-align:center;min-height:168px;padding:20px 14px;gap:12px}
+ .gridCard .gridIcon{width:64px;height:64px;flex-basis:64px}
+ .gridIcon svg{width:44px;height:44px}
+ .cardText{text-align:center}
+ .gridCard b{white-space:normal;font-size:18px;line-height:1.2}
+ .gridCard small{font-size:13px}
+ .cardArrow{margin:0;width:42px;height:42px;flex-basis:42px;font-size:29px}
+ #game{max-width:720px}
+ #boardWrap{width:min(100%,640px,calc(100dvh - 238px))}
+ .modePanel{padding:24px 22px}
+ .card{max-width:460px}
+ .overlay{padding:24px}
+}
+@media(min-width:1100px){
+ .homeScreen{max-width:880px}
+ .bottomNav{width:min(880px,100%)}
+}
+@media(hover:hover){
+ .gridCard,.bottomNav button,.btn,.seg button,.shop button{transition:transform .16s ease,filter .16s ease,background .16s ease}
+ .gridCard:hover{transform:translateY(-2px);filter:brightness(1.07)}
+ .bottomNav button:hover{filter:brightness(1.18)}
+ .btn:hover,.seg button:hover,.shop button:hover{filter:brightness(1.08)}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+/* v58 nav containing-block fix: .homeScreen>* made nav relative */
+.homeScreen>.bottomNav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:40}
+@media(min-width:700px) and (max-height:860px){
+ .homeScreen{padding-top:14px;padding-bottom:96px}
+ .homeAvatarBtn{width:50px;height:50px}
+ .homeHero{margin:2px 0 10px}
+ .lobbyStage{height:272px}
+ .heroBoardWrap{top:2px;transform:translateX(-50%) scale(.88)}
+ .stageDice{top:78px;width:88px;height:88px}
+ .homeTitle{margin-top:8px;font-size:52px}
+ .homeHero .tagline{margin-top:7px;padding:7px 24px}
+ .gridCard{min-height:138px;padding:14px 12px;gap:8px}
+ .gridCard .gridIcon{width:54px;height:54px;flex-basis:54px}
+ .cardArrow{width:38px;height:38px;flex-basis:38px}
+}
+@media(max-width:640px){
+ .controls .btn.big{font-size:16px;padding:13px 8px;white-space:nowrap}
+ .emojis{flex-wrap:nowrap;gap:5px}
+ .emojis button{flex:1;min-width:0;padding:6px 2px;font-size:20px}
+}
+@media(min-width:700px){
+ #boardWrap{width:min(100%,620px,calc(100dvh - 292px))}
+ .emojis{margin:6px 0}
+}
